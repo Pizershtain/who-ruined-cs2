@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { getReplayMetadata, getReplayRound } from './api.js';
 
 export const replayKeys = {
   metadata: (matchId: string | undefined) => ['replay-metadata', matchId] as const,
+  roundPrefix: (matchId: string) => ['replay-round', matchId] as const,
   round: (matchId: string | undefined, roundId: string | null) => ['replay-round', matchId, roundId] as const,
 };
 
@@ -24,8 +25,8 @@ export function useReplayMetadata(matchId: string | undefined) {
   });
 }
 
-export function useReplayRound(matchId: string | undefined, roundId: string | null) {
-  return useQuery({
+export function replayRoundOptions(matchId: string | undefined, roundId: string | null) {
+  return queryOptions({
     queryKey: replayKeys.round(matchId, roundId),
     enabled: !!matchId && !!roundId,
     queryFn: ({ signal }) => {
@@ -33,7 +34,11 @@ export function useReplayRound(matchId: string | undefined, roundId: string | nu
       return getReplayRound(matchId, roundId, signal);
     },
     staleTime: 5 * 60_000,
-    gcTime: 15 * 60_000,
+    gcTime: 5 * 60_000,
     retry: retryReplay,
   });
+}
+
+export function useReplayRound(matchId: string | undefined, roundId: string | null) {
+  return useQuery(replayRoundOptions(matchId, roundId));
 }

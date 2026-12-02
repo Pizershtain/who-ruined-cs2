@@ -10,6 +10,7 @@
   },
   "include": [
     "src",
+    "replay-tools",
     "vite.config.ts",
     "i18next.config.ts"
   ]

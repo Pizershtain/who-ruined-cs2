@@ -11,7 +11,7 @@ export function MatchReplayPage() {
   const [search] = useSearchParams();
   return <div className="replay-page">
     <header className="replay-page-header">
-      <h1>{t('replay-title', '2D reconstruction')}</h1>
+      <h1>{t('replay-match-title', 'Match replay')}</h1>
       <Link className="button secondary" to={`/matches/${encodeURIComponent(matchId)}`}><Icon name="back" size={18}/>{t('report', 'Match report')}</Link>
     </header>
     <MatchReplay matchId={matchId} initialRoundId={search.get('round')} focusTick={parseReplayTick(search.get('tick'))}

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { parseMapManifest, readSceneBundle, sourceAim, sourcePosition, validateGlb } from './asset.js';
+import { parseMapManifest, source2ViewerCalibration, sourceAim, sourcePosition, validateGlb, verifySceneBuffer } from './asset.js';
 
 // Synthetic coordinate measurements and GLB container, with no Valve geometry.
 const fixture = {
@@ -26,8 +26,24 @@ function glb(overrides: object = {}): ArrayBuffer {
 }
 
 describe('local 3D asset and calibration', () => {
+  it('uses the pinned export axes and prevents imported maps from claiming demo verification', () => {
+    const imported = {
+      schemaVersion: 'wrc-replay-3d-map@2', map: 'de_nuke', revision: 'export-only',
+      glbSha256: 'a'.repeat(64), sourceSha256: 'b'.repeat(64),
+      calibrationSource: 'source2viewer-21.2', calibration: source2ViewerCalibration, verifiedDemoSha256: [],
+    };
+    const manifest = parseMapManifest(imported);
+    const actual = sourcePosition(100, 200, -300, manifest.calibration);
+    expect(actual[0]).toBeCloseTo(5.08);
+    expect(actual[1]).toBeCloseTo(-7.62);
+    expect(actual[2]).toBeCloseTo(2.54);
+    expect(() => parseMapManifest({ ...imported, verifiedDemoSha256: ['c'.repeat(64)] })).toThrow('bundle');
+    expect(() => parseMapManifest({ ...imported, calibration: { ...imported.calibration, yawDegrees: 0 } })).toThrow('bundle');
+  });
+
   it('projects horizontal rotation, vertical height, and downward aim in the same scene coordinates', () => {
     const manifest = parseMapManifest(fixture);
+    if (manifest.schemaVersion !== 'wrc-replay-3d-map@1') throw new Error('Expected the measured map manifest.');
     for (const { game, scene } of manifest.checkpoints) {
       const actual = sourcePosition(...game, manifest.calibration);
       scene.forEach((value, index) => expect(actual[index]).toBeCloseTo(value));
@@ -39,8 +55,9 @@ describe('local 3D asset and calibration', () => {
     expect(manifest.verifiedDemoSha256).toEqual([]);
   });
 
-  it('rejects unsupported maps, collinear checks, and inconsistent calibration', () => {
-    expect(() => parseMapManifest({ ...fixture, map: 'de_mirage' })).toThrow('bundle');
+  it('accepts other map keys and rejects paths, collinear checks, and inconsistent calibration', () => {
+    expect(parseMapManifest({ ...fixture, map: 'de_mirage' }).map).toBe('de_mirage');
+    expect(() => parseMapManifest({ ...fixture, map: '../de_mirage' })).toThrow('bundle');
     expect(() => parseMapManifest({ ...fixture, checkpoints: [fixture.checkpoints[0], fixture.checkpoints[1], fixture.checkpoints[1]] })).toThrow('bundle');
     expect(() => parseMapManifest({ ...fixture, calibration: { ...fixture.calibration, scale: .03 } })).toThrow('bundle');
   });
@@ -52,12 +69,11 @@ describe('local 3D asset and calibration', () => {
     expect(() => validateGlb(glb().slice(0, -1))).toThrow('bundle');
   });
 
-  it('pairs local files by the exact GLB checksum', async () => {
+  it('verifies a downloaded scene against the exact GLB checksum', async () => {
     const bytes = glb();
     const digest = createHash('sha256').update(Buffer.from(bytes)).digest('hex');
-    const binary = new File([bytes], 'synthetic.glb');
-    const manifest = new File([JSON.stringify({ ...fixture, glbSha256: digest })], 'synthetic.json');
-    await expect(readSceneBundle({ glb: binary, manifest })).resolves.toMatchObject({ manifest: { glbSha256: digest } });
-    await expect(readSceneBundle({ glb: binary, manifest: new File([JSON.stringify(fixture)], 'mismatch.json') })).rejects.toThrow('bundle');
+    const manifest = parseMapManifest({ ...fixture, glbSha256: digest });
+    await expect(verifySceneBuffer(manifest, bytes)).resolves.toBeUndefined();
+    await expect(verifySceneBuffer(parseMapManifest(fixture), bytes)).rejects.toThrow('bundle');
   });
 });

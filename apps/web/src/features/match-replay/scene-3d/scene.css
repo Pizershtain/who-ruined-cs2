@@ -17,12 +17,59 @@
   inline-size: 100%;
   block-size: 100%;
 }
-.replay-3d-camera {
+.replay-3d-canvas > canvas:focus-visible { outline-offset: -4px; }
+.replay-3d-camera, .replay-3d-player-switch, .replay-3d-seek-buttons {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: .5rem;
 }
-.replay-3d-camera > bdi {
+.replay-3d-camera > label {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+  color: var(--text-2);
+  font-size: .79rem;
+}
+.replay-3d-camera input { inline-size: min(9rem, 100%); accent-color: var(--accent); }
+.replay-viewer-layout .replay-3d .replay-transport { grid-area: auto; }
+.replay-3d-seek-buttons { margin-block-start: .45rem; }
+.replay-3d .replay-event-marks { direction: ltr; }
+[dir="rtl"] .replay-3d .replay-mark { translate: -50% 0; }
+.replay-3d .replay-mark.tactical { border-radius: 2px; }
+.replay-3d [aria-pressed="true"] { border-color: var(--accent); }
+.replay-3d-hud { display: grid; gap: .55rem; min-inline-size: 0; }
+.replay-3d-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; }
+.replay-3d-team { display: grid; align-content: start; gap: .35rem; min-inline-size: 0; }
+.replay-3d-team > strong { display: flex; flex-wrap: wrap; gap: .4rem; overflow-wrap: anywhere; }
+.replay-3d-team > strong span { color: var(--text-2); }
+.replay-3d-team[data-side="CT"] > strong { color: var(--team-a); }
+.replay-3d-team[data-side="T"] > strong { color: var(--team-b); }
+.replay-3d-team > div { display: grid; gap: .25rem; }
+.replay-3d-team button {
+  min-inline-size: 0;
+  min-block-size: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .15rem .5rem;
+  padding: .2rem .55rem;
+  text-align: start;
+}
+.replay-3d-team button bdi { min-inline-size: 0; overflow-wrap: anywhere; }
+.replay-3d-team button small { color: var(--text-2); }
+.replay-3d-equipment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .7rem;
+  min-inline-size: 0;
+  padding: .5rem;
+  border-block-start: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
+.replay-3d-equipment span { display: flex; flex-wrap: wrap; gap: .22rem; }
+.replay-3d-equipment svg { inline-size: 1.15rem; block-size: 1.15rem; fill: var(--text-2); }
+.replay-3d-equipment svg[data-active="true"] { fill: var(--accent); }
+.replay-3d-help { font-size: .82rem; }
+.replay-3d-help > summary { cursor: pointer; }

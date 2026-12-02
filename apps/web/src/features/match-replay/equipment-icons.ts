@@ -47,6 +47,10 @@ function resolveEquipment(name: string) {
   return { key, icon };
 }
 
+export function activeReplayEquipmentIcon(active: string | null): EquipmentIcon | undefined {
+  return active ? resolveEquipment(active).icon : undefined;
+}
+
 export function replayEquipmentItems(equipment: Equipment) {
   const active = equipment.active ? resolveEquipment(equipment.active) : null;
   const inventory = (equipment.inventory ?? []).map(resolveEquipment);

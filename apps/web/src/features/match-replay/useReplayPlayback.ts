@@ -4,14 +4,19 @@ import { clampReplayTick, initialReplayTick, resumeReplayTick, type ReplayRange 
 const interactive = 'input, select, textarea, button, a, summary, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
 const seekSeconds = 5;
 
-export function useReplayPlayback({ startTick, endTick, tickRate }: ReplayRange & { tickRate: number }, focusTick: number | null, speed: number, keyboard: boolean, canPlay = true) {
+export function useReplayPlayback({ startTick, endTick, tickRate }: ReplayRange & { tickRate: number }, focusTick: number | null, speed: number, keyboard: boolean, canPlay = true, roundId = '') {
   const [tick, setTick] = useState(() => initialReplayTick(startTick, endTick, tickRate, focusTick));
+  const [previousRound, setPreviousRound] = useState({ id: roundId, focusTick });
+  if (previousRound.id !== roundId || previousRound.focusTick !== focusTick) {
+    setPreviousRound({ id: roundId, focusTick });
+    setTick(initialReplayTick(startTick, endTick, tickRate, focusTick));
+  }
   const tickRef = useRef(tick);
   const [playing, setPlaying] = useState(false);
   useLayoutEffect(() => { tickRef.current = tick; }, [tick]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !canPlay) return;
     let frame = 0;
     let previous = performance.now();
     let cursor = tickRef.current;
@@ -25,13 +30,12 @@ export function useReplayPlayback({ startTick, endTick, tickRate }: ReplayRange 
     };
     frame = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(frame);
-  }, [playing, endTick, speed, tickRate]);
+  }, [playing, canPlay, endTick, speed, tickRate, roundId, focusTick]);
 
   const seek = useCallback((value: number) => {
     setPlaying(false);
     setTick(clampReplayTick(value, startTick, endTick));
   }, [startTick, endTick]);
-  const pause = useCallback(() => setPlaying(false), []);
   const toggle = useCallback(() => {
     if (!canPlay) return;
     setTick(value => resumeReplayTick(value, startTick, endTick));
@@ -39,7 +43,7 @@ export function useReplayPlayback({ startTick, endTick, tickRate }: ReplayRange 
   }, [canPlay, startTick, endTick]);
 
   useEffect(() => {
-    if (!keyboard) return;
+    if (!keyboard || !canPlay) return;
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
         || (event.target instanceof Element && event.target.closest(interactive))) return;
@@ -56,7 +60,7 @@ export function useReplayPlayback({ startTick, endTick, tickRate }: ReplayRange 
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [endTick, keyboard, startTick, tickRate, toggle]);
+  }, [canPlay, endTick, keyboard, startTick, tickRate, toggle]);
 
-  return { tick, playing, seek, toggle, pause };
+  return { tick, playing, seek, toggle };
 }

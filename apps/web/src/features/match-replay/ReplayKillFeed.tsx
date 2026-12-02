@@ -10,7 +10,7 @@ export const ReplayKillFeed = memo(function ReplayKillFeed({ metadata, events, r
   reachedCount: number;
   time: (tick: number) => string | null;
   showTime: boolean;
-  seekEvent: (tick: number) => void;
+  seekEvent: (tick: number, eventId: string) => void;
 }) {
   const { t } = useTranslation('match');
   const players = useMemo(() => {
@@ -48,7 +48,7 @@ export const ReplayKillFeed = memo(function ReplayKillFeed({ metadata, events, r
       const kill = event.kind === 'KILL';
       const planted = event.kind === 'BOMB_PLANTED';
       return <li key={event.id}>
-        <button type="button" onClick={() => seekEvent(event.tick)}>
+        <button type="button" onClick={() => seekEvent(event.tick, event.id)}>
           {stamp !== null && <time dir="ltr">{stamp}</time>}
           {kill ? <>
             {participant(event.actorId)}
