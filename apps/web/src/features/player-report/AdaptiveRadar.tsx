@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ShareButton } from '../../shared/ui/ShareButton.js';
 import {
   adaptivePlayerStyleSchema, adaptiveRadarMinimumSideRounds, playerStyleScopeSchema,
   type AdaptivePlayerStyle, type MatchData, type PlayerStyleScope, type StoredParticipationRating,
@@ -49,6 +50,21 @@ function point(i: number, length: number, radius: number) {
 
 function StyleChart({ rows, scale }: { rows: AxisRow[]; scale: number }) {
   const { t, i18n } = useTranslation('player');
+  const area = useRef<SVGPolygonElement>(null);
+  useEffect(() => {
+    const shape = area.current;
+    if (!shape || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        shape.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: 540, easing: 'cubic-bezier(.2,.8,.25,1)' });
+      }
+    });
+    observer.observe(shape);
+    return () => observer.disconnect();
+  }, []);
   const [selectedId, select] = useState(rows[0]?.axis.metricId);
   const selected = rows.find(row => row.axis.metricId === selectedId) ?? rows[0]!;
   const numbering = new Intl.NumberFormat(i18n.resolvedLanguage);
@@ -61,7 +77,7 @@ function StyleChart({ rows, scale }: { rows: AxisRow[]; scale: number }) {
         const end = point(i, max, frame.radius);
         return <line key={axis.metricId} x1={frame.x} y1={frame.y} x2={end.x} y2={end.y} className="radar-grid"/>;
       })}
-      <polygon className="radar-area radar-edge" points={points.map(p => p.x + ',' + p.y).join(' ')}/>
+      <polygon ref={area} style={{ transformOrigin: 'center' }} className="radar-area radar-edge" points={points.map(p => p.x + ',' + p.y).join(' ')}/>
       {points.map((p, i) => <circle key={rows[i]!.axis.metricId} cx={p.x} cy={p.y} r={rows[i] === selected ? 9 : 5} className="radar-point"/>)}
       {rows.map(({ axis }, i) => {
         const label = point(i, max, frame.radius + 22);
@@ -143,6 +159,7 @@ function StyleCatalog({ metrics }: { metrics: AdaptivePlayerStyle['metrics'] }) 
 function StyleContent({ style, ...player }: MatchPlayer & { style: AdaptivePlayerStyle }) {
   const { t, i18n } = useTranslation('player');
   const [whyOpen, setWhyOpen] = useState(false);
+  const [showRole, setShowRole] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const label = useMemo(() => createStyleLabels(t), [t]);
   const metrics = new Map(style.metrics.map(datum => [datum.measurement.metricId, datum]));
@@ -156,6 +173,13 @@ function StyleContent({ style, ...player }: MatchPlayer & { style: AdaptivePlaye
       return datum ? [{ id, label: label(datum), value: formatStyleValue(datum.measurement.rawValue, datum.measurement.unit, i18n.resolvedLanguage, t) }] : [];
     }).slice(0, 3);
   return <>
+    <details className="adaptive-radar-disclosure" onToggle={event => setShowRole(event.currentTarget.open)}>
+      <summary>{t('player-role', 'Role in this match')}</summary>
+      {showRole && <><p>{t('player-role-missing', 'No role was reported for this match. The radar shows measured performance.')}</p>
+        <dl className="adaptive-radar-compact">{compact.slice(0, 3).map(item =>
+          <div className="adaptive-radar-value" key={item.id}><dt>{item.label}</dt><dd><bdi>{item.value}</bdi></dd></div>)}</dl>
+      </>}
+    </details>
     {style.scope !== 'MATCH' && (style.exposure.verifiedRounds ?? 0) < adaptiveRadarMinimumSideRounds
       && <p className="muted">{styleVocabulary(t)['four-rounds']}</p>}
     {rows.length >= 3 ? <StyleChart rows={rows} scale={style.normalization.maximum}/> : compact.length > 0 ? <dl className="adaptive-radar-compact">
@@ -196,9 +220,12 @@ export function AdaptiveRadar({ match, playerId, rating }: MatchPlayer & { ratin
     { id: 'classic', text: t('adaptive-classic', 'Classic') },
   ] as const;
   const scopes = [{ id: 'MATCH', text: t('adaptive-match', 'Whole match') }, { id: 'T', text: 'T' }, { id: 'CT', text: 'CT' }] as const;
-  return <section className="panel radar-panel adaptive-radar" aria-label={t('radar-title', 'Player radar')}>
+  const name = match.players.find(player => player.id === playerId)?.displayName || t('unnamed', 'Unnamed player');
+  return <section id="player-radar" className="panel radar-panel adaptive-radar" aria-label={t('radar-title', 'Player radar')}>
     <div className="adaptive-radar-toolbar">
       {!classic && <h2>{t('radar-title', 'Player radar')}</h2>}
+      <ShareButton context={name} title={t('radar-title', 'Player radar')}
+        url={`${location.pathname}?radar=${classic ? 'classic' : 'adaptive'}&scope=${selectedScope}#player-radar`}/>
       <label className="select-label adaptive-radar-player">
         <span>{t('adaptive-player', 'Player')}</span>
         <select value={playerId} onChange={event => navigate({

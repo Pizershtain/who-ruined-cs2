@@ -1,0 +1,49 @@
+.report-view { min-width: 0; scroll-margin-block-start: 6rem; }
+.match-view .report-view { margin-block: 36px 22px; }
+.view-row, .view-mode, .report-view button { display: flex; align-items: center; gap: .6rem; }
+.view-row { justify-content: space-between; flex-wrap: wrap; }
+.view-row > .mr-link { font-size: .9rem; }
+.view-mode { background: var(--panel-base); border: 1px solid var(--line); padding: 5px; gap: 2px; border-radius: 9px; max-width: 100%; }
+.report-view button { justify-content: center; min-width: 0; min-height: 44px; border-radius: 6px; background: transparent; padding: 8px 15px; color: var(--text); font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
+.report-view button:hover { background-color: #3a2b20; }
+.report-view button img { width: 17px; height: 17px; }
+.view-mode button[aria-pressed=true] { background: #36271a; color: var(--accent); }
+.view-mode button[aria-pressed=false] img { filter: grayscale(1); }
+.view-tabs { display: grid; grid-template-columns: 44px repeat(4, minmax(0,1fr)) 44px; margin-block-start: 32px; gap: 8px; }
+.view-tabs button { background: var(--panel-base); min-height: 44px; padding: 8px; }
+.view-tabs button:not(.view-tab) { border: 1px solid var(--line); }
+[dir=rtl] .view-tabs img { transform: scaleX(-1); }
+.view-tabs button[aria-pressed=true] { color: #28170e; background: var(--accent); }
+.view-tab span { font-variant-numeric: tabular-nums; }
+.report-view > p { text-align: center; margin: 10px 0 0; color: var(--caption); font-size: .84rem; }
+
+/* Keep mounted panels so changing the view preserves the chosen player, filters and chart state. */
+.match-view[data-slide]:not([data-slide="0"]) > :is(#scoreboard,#discipline),
+.match-view[data-slide]:not([data-slide="1"]) > :is(#rounds,#progress),
+.match-view[data-slide]:not([data-slide="2"]) > :is(#metrics,#statistics,#fields),
+.match-view[data-slide]:not([data-slide="3"]) > #moments,
+.pr-report[data-slide]:not([data-slide="0"]) > :is(#player-radar,#player-rating,#player-sides),
+.pr-report[data-slide]:not([data-slide="1"]) > #player-events,
+.pr-report[data-slide]:not([data-slide="2"]) > :is(#player-statistics,#player-comparison),
+.pr-report[data-slide]:not([data-slide="3"]) > :is(#player-timeline,.pr-archive) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .report-view button { transition: color .18s, background-color .18s; }
+  [data-slide] > section:not(#awards,#player-overview,.ban-details) { animation: report-in .36s ease-out; }
+  @keyframes report-in { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (max-width: 720px) {
+  .view-tabs { grid-template-columns: 44px 1fr 1fr 44px; gap: 5px; margin-block-start: 18px; }
+  .view-tabs button:first-child { grid-column: 1; grid-row: 1/3; }
+  .view-tabs button:last-child { grid-column: 4; grid-row: 1/3; }
+  .report-view button { font-size: .8125rem; gap: 5px; padding-inline: 8px; }
+  .view-tab span { display: none; }
+  .view-mode { width: 100%; }
+  .view-mode button { flex: 1; }
+}
+.moment-stage.replay-page { padding: 0; margin-bottom: 1.25rem; scroll-margin-block-start: 6rem; }
+.moment-stage .wr-event-list { display: none; }
+.moment-stage .replay-skeleton { display: block; min-height: min(60vh, 500px); }
+.moment-caption { margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
+.mr-event:has(> button[aria-pressed=true]) { border-color: var(--accent); background: #2b2119; }
+.mr-event > button:disabled { opacity: 1; cursor: default; }
+.mr-event:has(> button:disabled):hover { border-color: var(--line); }

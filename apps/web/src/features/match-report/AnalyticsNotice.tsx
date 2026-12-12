@@ -12,7 +12,7 @@ export function AnalyticsNotice({ loading, error, data, retry }: { loading: bool
   if (loading && !data) return <div className="analytics-notice muted" role="status"><span className="spinner"/>{t('analytics-loading', 'Loading match metrics…')}</div>;
   if (error) {
     const legacy = error instanceof ApiClientError && error.status === 409;
-    return <div className="inline-alert analytics-notice" role="status"><Icon name="warning"/><div><p>{legacy ? t('analytics-legacy', 'Metrics are unavailable for this report. Upload the demo again to run the current analysis.') : errorMessage(error, common)}</p>{data && <small>{common('refresh-failed', 'Could not refresh. Your last loaded data is still shown.')}</small>}</div>{legacy ? <Link className="button secondary" to="/">{t('upload-again', 'Upload demo')}</Link> : <button className="button secondary" disabled={loading} onClick={retry}>{common('retry', 'Try again')}</button>}</div>;
+    return <div className="inline-alert analytics-notice" role="status"><Icon name="warning"/><div><p>{legacy ? t('analytics-legacy', 'Metrics are unavailable for this report. Upload the demo again to run the current analysis.') : errorMessage(error, common)}</p>{data && <small>{common('refresh-failed', 'Could not refresh. Your last loaded data is still shown.')}</small>}</div>{legacy ? <Link className="button secondary" to="/analyze">{t('upload-again', 'Upload demo')}</Link> : <button className="button secondary" disabled={loading} onClick={retry}>{common('retry', 'Try again')}</button>}</div>;
   }
   if (!data?.availability) return null;
   const complete = Object.values(data.availability).every((value) => value === 'AVAILABLE');

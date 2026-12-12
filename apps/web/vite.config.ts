@@ -10,6 +10,19 @@ const manifest: { maps: Record<string, { calibration: { imageUrl: string } }> } 
 );
 const covers = Object.fromEntries(Object.entries(manifest.maps).map(([name, entry]) => [name, entry.calibration.imageUrl]));
 
+// Only ship paths to checked-in artwork. Demo map names never become request URLs.
+const artworkRoot = new URL('./public/who-ruined/maps/', import.meta.url);
+const artwork = Object.fromEntries(readdirSync(artworkRoot).filter(map => /^[a-z0-9_]+$/.test(map)).map(map => {
+  const files = readdirSync(new URL(map + '/', artworkRoot));
+  const url = (file: string) => '/who-ruined/maps/' + map + '/' + file;
+  const asset = (name: string) => files.includes(name) ? url(name) : undefined;
+  const angles = files.filter(file => /^background(?:-\d{2})?\.(webp|png)$|^background-\d{2}\.jpg$/.test(file));
+  return [map, {
+    icon: asset('icon.png'), background: asset('background.jpg'), thumbnail: asset('cover.jpg'),
+    cover: asset('cover.webp'), angles: angles.sort().map(url),
+  }];
+}));
+
 function apiProxy(): ProxyOptions {
   return {
     target: process.env.API_URL ?? 'http://127.0.0.1:5173',
@@ -53,7 +66,7 @@ const replayRoute: Plugin = {
 export default defineConfig({
   plugins: [react(), replayRoute],
   optimizeDeps: { include: ['three/addons/utils/SkeletonUtils.js', 'three-mesh-bvh'] },
-  define: { __MATCH_MAP_COVERS__: JSON.stringify(covers) },
+  define: { __MATCH_MAP_COVERS__: JSON.stringify(covers), __MAP_ARTWORK__: JSON.stringify(artwork) },
   server: { port: 5174, strictPort: true, proxy },
   preview: { host: '0.0.0.0', port: 5174, strictPort: true, proxy }
 });

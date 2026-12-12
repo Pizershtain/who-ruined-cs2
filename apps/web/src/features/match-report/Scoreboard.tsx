@@ -1,33 +1,85 @@
-import { Disclosure } from '../../shared/ui/Disclosure.js';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { MatchBanStatus, MatchData } from '@who-ruined/contracts';
 import type { MatchAnalytics, PlayerMetrics } from '../../entities/match/types.js';
-import { finalScore, playerPath } from '../../entities/match/presentation.js';
-import { playerProfilePath, steamProfileUrl } from '../../entities/match/player.js';
-import { demoBuild } from '../../shared/env.js';
+import { finalScore, teamOutcome } from '../../entities/match/presentation.js';
 import { Skeleton } from '../../shared/ui/Skeleton.js';
-import { metricGroups, compareMetricValues, type MetricColumn } from '../../entities/match/metric-groups.js';
+import { compareMetricValues, metricGroups } from '../../entities/match/metric-groups.js';
+import { ScopePicker, useMatchScope, type MatchScope } from '../../entities/match/ScopePicker.js';
 import { bansForPlayer, hasSanctions, SanctionsBadge } from '../match-bans/index.js';
+import { ShareButton } from '../../shared/ui/ShareButton.js';
+import { mapCover } from '../../shared/map-art.js';
+import { useMatchFormat } from './ReportFields.js';
 
 export type ScoreboardAwards = { mvpPlayerId: string | null; evpPlayerIds: readonly string[] };
+type Sort = { id: string; direction: 'asc' | 'desc' };
+type Column = { id: string; label: string };
 
-export function Scoreboard({ match, analytics, base, awards, banStatus, notice, loading = false }: {
-  match: MatchData; analytics?: MatchAnalytics; base: string; awards?: ScoreboardAwards;
+function initialSort(scope: MatchScope, ranked: boolean): Sort {
+  return { id: scope === 'MATCH' && ranked ? 'rating' : 'adr', direction: 'desc' };
+}
+
+function scoreboardSearch(search: string) {
+  const params = new URLSearchParams(search);
+  const single = (key: string) => {
+    const values = params.getAll(key);
+    return values.length === 1 ? values[0] : undefined;
+  };
+  const scope = single('scoreScope');
+  if (scope !== 'MATCH' && scope !== 'CT' && scope !== 'T') return null;
+  return { scope, metric: single('scoreSort'), direction: single('scoreDir') } as const;
+}
+
+export function Scoreboard({ match, analytics, awards, base, banStatus, notice, loading = false, context, rating, selectedPlayerId,
+  openPlayer, openFields, selectPlayer }: {
+  match: MatchData; analytics?: MatchAnalytics | undefined; base: string; awards?: ScoreboardAwards | undefined;
   banStatus?: MatchBanStatus | undefined; notice?: ReactNode; loading?: boolean;
+  selectedPlayerId?: string | undefined;
+  selectPlayer?: (id: string) => void;
+  context?: string; rating?: string; openPlayer?: (id: string, sanctions?: boolean) => void; openFields?: () => void;
 }) {
   const { t, i18n } = useTranslation('match');
-  const [groupId, setGroupId] = useState('combat');
-  const [selectedId, setSelectedId] = useState(match.players[0]?.id);
-  const selected = match.players.find(player => player.id === selectedId) ?? match.players[0];
-  const [sort, setSort] = useState({ id: 'rating', direction: 'desc' as 'asc' | 'desc' });
-  const groups = metricGroups(t);
-  const group = groups.find(item => item.id === groupId) ?? groups[0]!;
+  const location = useLocation();
+  const [shared] = useState(() => scoreboardSearch(location.search));
+  const [scope, setScope] = useMatchScope('scoreScope');
+  const ranked = match.quality === 'VALID';
+  const whole = scope === 'MATCH';
+  const format = useMatchFormat();
   const collator = new Intl.Collator(i18n.resolvedLanguage, { numeric: true, sensitivity: 'base' });
-  const changeSort = (id: string) => setSort(current => ({ id, direction: current.id === id && current.direction === 'desc' ? 'asc' : 'desc' }));
-  const number = (value: number | null | undefined, digits = 1) => value === null || value === undefined ? '—' : new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: digits }).format(value);
+  const roster = new Map(match.players.map(player => [player.id, player]));
+  const selected = selectedPlayerId && roster.get(selectedPlayerId);
+  const title = t('scoreboard', 'Player scoreboard');
+  const ratingName = rating ?? t('rating', 'Rating');
+  const columns: Column[] = [
+    { id: 'name', label: t('player', 'Player') }, { id: 'kills', label: 'K / D / A' }, { id: 'adr', label: 'ADR' },
+    ...(whole ? [{ id: 'kast', label: 'KAST' }] : [{ id: 'headshots', label: 'HS' }]),
+    ...(whole && ranked ? [{ id: 'rating', label: ratingName }] : []),
+  ];
+  const extra = whole ? metricGroups(t).flatMap(group => group.columns).filter(column => !columns.some(item => item.id === column.id)) : [];
+  const sortLabels = [...columns.slice(0, 3), { id: 'deaths', label: 'D' }, { id: 'assists', label: 'A' },
+    ...columns.slice(3), ...extra];
+  const [sort, setSort] = useState<Sort>(() => {
+    const column = sortLabels.find(item => item.id === shared?.metric);
+    const direction = shared?.direction;
+    return column && (direction === 'asc' || direction === 'desc')
+      ? { id: column.id, direction } : initialSort(scope, ranked);
+  });
+  const selectedMetric = extra.find(metric => metric.id === sort.id);
+  const sortedBy = sortLabels.find(column => column.id === sort.id)?.label ?? ratingName;
+  const changeSort = (id: string) => {
+    if (!sortLabels.some(column => column.id === id)) return;
+    setSort(current => ({ id, direction: current.id === id
+      ? current.direction === 'desc' ? 'asc' : 'desc' : id === 'name' ? 'asc' : 'desc' }));
+  };
+  const setSide = (next: MatchScope) => {
+    if (scope === next) return;
+    setScope(next);
+    setSort(initialSort(next, ranked));
+  };
+  // Share only the table state, never unrelated parameters from the current URL.
+  const tableSearch = new URLSearchParams({ scoreScope: scope, scoreSort: sort.id, scoreDir: sort.direction });
+  if (selectedPlayerId && roster.has(selectedPlayerId)) tableSearch.set('focusPlayer', selectedPlayerId);
   const ratingStatus = (metrics: PlayerMetrics | undefined) => {
     switch (metrics?.ratingAvailability) {
       case 'PARTICIPATION_ABSENT_GT_2_ROUNDS': return t('rating-absent', 'Player was absent for too many verified rounds');
@@ -38,86 +90,98 @@ export function Scoreboard({ match, analytics, base, awards, banStatus, notice, 
       default: return t('ratings-unavailable', 'Rating not available yet');
     }
   };
-  const columns: MetricColumn[] = [
-    { id: 'kills', label: 'K', value: p => p?.kills },
-    { id: 'deaths', label: 'D', value: p => p?.deaths },
-    { id: 'assists', label: 'A', value: p => p?.assists },
-    ...group.columns,
-    { id: 'rating', label: t('rating', 'Rating'), value: p => p?.rating?.value },
-  ];
-  const valueFor = (id: string, column: MetricColumn) => {
-    const metrics = analytics?.players[id];
-    if (!metrics && (column.id === 'kills' || column.id === 'deaths' || column.id === 'assists')) return match.players.find(p => p.id === id)?.scoreboard?.[column.id];
-    return column.value(metrics);
-  };
-  const sortValue = (id: string) => sort.id === 'name' ? match.players.find(p => p.id === id)?.displayName : valueFor(id, columns.find(c => c.id === sort.id) ?? columns[0]!);
-  const sortedPlayerIds = (ids: string[]) => [...ids].sort((a, b) => compareMetricValues(sortValue(a), sortValue(b), sort.direction, collator));
-  const selectGroup = (id: string) => { setGroupId(id); setSort({ id: 'rating', direction: 'desc' }); };
-  const playerIdentity = (id: string, teamIndex: number, ordinal: number) => {
-    const player = match.players.find(item => item.id === id);
-    const steam = steamProfileUrl(player?.steamId ?? null);
-    const profile = !demoBuild && base.startsWith('/matches/') ? playerProfilePath(player?.steamId ?? null) : null;
-    const award = awards?.mvpPlayerId === id ? 'MVP' : awards?.evpPlayerIds.includes(id) ? 'EVP' : null;
-    return <div className="player-cell">
-      <button type="button" className={`player-avatar team-${teamIndex}`} aria-pressed={selected?.id === id}
-        aria-label={t('replay-player', 'Highlight player') + ' · ' + (player?.displayName || t('unknown-player', 'Unknown player'))}
-        onClick={() => setSelectedId(id)}>{new Intl.NumberFormat(i18n.resolvedLanguage, { minimumIntegerDigits: 2 }).format(ordinal + 1)}</button>
-      <span className="player-identity">
-        <span className="player-name-row">
-          {player ? <Link to={playerPath(base, id)}><bdi>{player.displayName || t('unnamed-player', 'Unnamed player')}</bdi></Link> : <span>{t('unknown-player', 'Unknown player')}</span>}
-          {award && <b className={`report-award ${award.toLowerCase()}`}>{award}</b>}
-          {player && hasSanctions(bansForPlayer(banStatus, player)) && <SanctionsBadge/>}
-        </span>
-        {steam && <a className="steam-link" href={steam} target="_blank" rel="noreferrer" aria-label={t('steam-profile', 'Steam profile: {{name}}', { name: player?.displayName })}>Steam ↗</a>}
-        {profile && <Link className="steam-link scoreboard-profile-link" to={profile}>{t('persistent-profile', { ns: 'player', defaultValue: 'Player profile' })}</Link>}
-      </span>
-    </div>;
-  };
-  const metricValue = (id: string, column: MetricColumn) => {
-    const metrics = analytics?.players[id];
-    if (loading && !analytics) return <Skeleton className="skeleton-metric"/>;
-    if (column.id === 'rating' && !metrics?.rating) return <span title={ratingStatus(metrics)} aria-label={ratingStatus(metrics)}>—</span>;
-    return <>{number(valueFor(id, column), column.id === 'rating' ? 3 : 1)}{column.id === 'rating' && metrics?.rating && <small title={t('rating-rank-title', 'Overall rank {{rank}}', { rank: metrics.rating.rank })}>#{number(metrics.rating.rank, 0)}</small>}</>;
-  };
-  return <section className="scoreboards"><div className="section-heading"><div><p className="eyebrow">{t('rosters', 'The full picture')}</p><h2>{t('scoreboard', 'Player scoreboard')}</h2></div><span className="muted">{t('scoreboard-help', 'Select a player to explore their match')}</span></div>
 
-    {notice}
-    <div className="roster-layout">
-    {selected && <aside className="roster-player">
-      <label className="eyebrow">{t('player', 'Player')}
-        <select value={selected.id} onChange={event => setSelectedId(event.target.value)}>{match.players.map(player =>
-          <option value={player.id} key={player.id}>{player.displayName || t('unnamed-player', 'Unnamed player')}</option>)}</select>
+  function values(id: string) {
+    const metrics = analytics?.players[id];
+    const split = !whole ? metrics?.analytics?.splits?.[scope] : undefined;
+    const combat = whole ? metrics ?? roster.get(id)?.scoreboard : split;
+    const numbers: Record<string, number | null | undefined> = {
+      kills: combat?.kills, deaths: combat?.deaths, assists: combat?.assists, headshots: split?.headshots,
+      adr: whole ? metrics?.adr : split?.adr, kast: whole ? metrics?.kast : null, rating: whole && ranked ? metrics?.rating?.value : null,
+    };
+    if (selectedMetric) numbers[selectedMetric.id] = selectedMetric.value(metrics);
+    return { numbers, combat, split, metrics };
+  }
+  const direction = sort.direction === 'asc' ? '↑' : '↓';
+  const playerCount = t('player-count', '{{count}} players', { count: match.players.length, defaultValue_one: '{{count}} player', defaultValue_other: '{{count}} players' });
+  const hint = t('mr-sort-hint', 'Sorted by {{metric}} within each roster.', { metric: sortedBy });
+  const hasScope = whole || match.players.some(player => values(player.id).split?.roundsPlayed);
+  return <section className="mr-section" id="scoreboard">
+    <div className="mr-heading"><div><h2>{title}</h2><p aria-live="polite">{playerCount} · {hint}</p></div>
+      {context && <ShareButton context={context} title={title} label={t('mr-share-table', 'Share table')} image={mapCover(match.map)}
+        url={base + '?' + tableSearch.toString() + '#scoreboard'}/>}
+    </div>
+    {selectPlayer && selected && <p className="mr-selection" aria-live="polite" data-share-exclude="">
+      {t('replay-selected', 'Selected')} <bdi>{selected.displayName || t('unnamed-player', 'Unnamed player')}</bdi>
+    </p>}
+    <div className="mr-actions mr-filters" data-share-exclude="">
+      <ScopePicker scope={scope} change={setSide} label={title}/>
+      <label className="mr-chip mr-sort">{sortedBy}
+        <select value={sort.id} aria-label={t('metrics-sort', 'Sort by')} onChange={event => changeSort(event.target.value)}>
+          {sortLabels.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+        </select>
       </label>
-      <h3><Link to={playerPath(base, selected.id)}><bdi>{selected.displayName || t('unnamed-player', 'Unnamed player')}</bdi> <span aria-hidden="true">↗</span></Link></h3>
-      <dl className="roster-figures">{columns.slice(0, 3).map(column =>
-        <div key={column.id}><dt>{column.label}</dt><dd>{metricValue(selected.id, column)}</dd></div>)}</dl>
-      {match.rounds.length > 0 && <div className="roster-round-summary">
-        <p>{t('momentum', 'Round by round')}</p>
-        <div className="roster-round-strip" aria-hidden="true">{match.rounds.map(round => {
-          const winner = match.teams.findIndex(team => team.id === round.winnerTeamId);
-          return <i key={round.id} className={round.isValid ? `team-${winner}` : undefined}/>;
-        })}</div>
-        <div className="round-legend">{match.teams.map((team, index) => <span key={team.id}><i className={`team-${index}`}/><bdi>{team.label}</bdi></span>)}</div>
-      </div>}
-    </aside>}
-    <div className="roster-boards">
-
-    <div className="metric-tabs" role="group" aria-label={t('metrics-group', 'Metric group')}>{groups.map(item => <button className="button secondary" type="button" key={item.id} aria-pressed={groupId === item.id} onClick={() => selectGroup(item.id)}>{item.label}</button>)}</div>
-    <label className="scoreboard-group-select">{t('metrics-group', 'Metric group')}<select value={groupId} onChange={event => selectGroup(event.target.value)}>{groups.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-    <div className="scoreboard-sort"><label>{t('metrics-sort', 'Sort by')}<select value={sort.id} onChange={event => setSort({ id: event.target.value, direction: event.target.value === 'name' ? 'asc' : 'desc' })}><option value="name">{t('player', 'Player')}</option>{columns.map(column => <option key={column.id} value={column.id}>{column.label}</option>)}</select></label><button type="button" className="button secondary" onClick={() => setSort(current => ({ ...current, direction: current.direction === 'asc' ? 'desc' : 'asc' }))}>{sort.direction === 'asc' ? t('metrics-ascending', 'Ascending') : t('metrics-descending', 'Descending')} <span aria-hidden="true">{sort.direction === 'asc' ? '↑' : '↓'}</span></button></div>
-    {!match.teams.length && <div className="panel empty-state">{t('no-teams', 'No confirmed rosters are available.')}</div>}
-    {match.teams.map((team, teamIndex) => <article className="panel team-board" key={team.id}>
-      <header><div className={`team-marker team-${teamIndex}`}/><h3>{team.label}</h3><span className="side-label">{match.rounds.at(-1)?.sideByTeamId[team.id] ?? '—'}</span><span className="team-score">{number(finalScore(match, team.id), 0)}</span></header>
-      <div className="table-scroll" onScroll={event => event.currentTarget.classList.toggle('is-scrolled', Math.abs(event.currentTarget.scrollLeft) > 1)} role="region" tabIndex={0} aria-label={t('team-scoreboard', '{{team}} scoreboard', { team: team.label })}><table><thead><tr><th scope="col" aria-sort={sort.id === 'name' ? sort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}><button type="button" onClick={() => changeSort('name')}>{t('player', 'Player')}</button></th>{columns.map(column => <th scope="col" key={column.id} aria-sort={sort.id === column.id ? sort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}><button type="button" onClick={() => changeSort(column.id)}>{column.label}<span aria-hidden="true">{sort.id === column.id ? sort.direction === 'asc' ? ' ↑' : ' ↓' : ' ↕'}</span></button></th>)}</tr></thead>
-        <tbody>{sortedPlayerIds(team.playerIds).map(id => <tr key={id} className={id === selected?.id ? 'is-selected-player' : undefined}><th scope="row">{playerIdentity(id, teamIndex, team.playerIds.indexOf(id))}</th>{columns.map(column => <td key={column.id} className={column.id === 'rating' ? 'accent-stat' : ''}>{metricValue(id, column)}</td>)}</tr>)}</tbody></table></div>
-      <ul className="mobile-team-list">{sortedPlayerIds(team.playerIds).map(id => <li key={id} className={id === selected?.id ? 'is-selected-player' : undefined}>
-        {playerIdentity(id, teamIndex, team.playerIds.indexOf(id))}
-        <dl className="mobile-player-summary"><div><dt>K / D / A</dt><dd>{loading && !analytics ? <Skeleton className="skeleton-metric"/> : <bdi dir="ltr">{columns.slice(0, 3).map(column => number(valueFor(id, column), 0)).join('/')}</bdi>}</dd></div><div><dt>{group.columns[0]!.label}</dt><dd>{metricValue(id, group.columns[0]!)}</dd></div><div><dt>{t('rating', 'Rating')}</dt><dd className="accent-stat">{metricValue(id, columns.at(-1)!)}</dd></div></dl>
-        <Disclosure key={group.id} className="mobile-player-metrics" variant="quiet" level={3} title={group.label}><dl className="detail-stats">{group.columns.map(column => <div key={column.id}><dt>{column.label}</dt><dd>{metricValue(id, column)}</dd></div>)}</dl></Disclosure>
-      </li>)}</ul>
-    </article>)}
-    <Disclosure className="metric-guide" variant="quiet" level={3} title={t('metric-guide', 'What do these metrics mean?')}><p>{t('metric-definitions-rating', 'ADR is average damage per verified round. KAST is the percentage of rounds with a kill, assist, survival or trade. The dimensionless rating is experimental, uncalibrated and not a claim of intentional harm.')}</p>{group.note && <p>{group.note}</p>}</Disclosure>
-    </div></div>
+      <button type="button" className="mr-chip mr-direction" onClick={() => changeSort(sort.id)}
+        aria-label={sort.direction === 'asc' ? t('metrics-descending', 'Descending') : t('metrics-ascending', 'Ascending')}>{direction}</button>
+      {openFields && <button type="button" className="mr-help" aria-haspopup="dialog" onClick={openFields} aria-label={t('metric-guide', 'What do these metrics mean?')}>?</button>}
+    </div>
+    {notice}
+    {!loading && !hasScope && <p className="mr-note" role="status">{t('source-unavailable', 'Unavailable')}</p>}
+    {!match.teams.length && <div className="mr-panel mr-card">{t('no-teams', 'No confirmed rosters are available.')}</div>}
+    {match.teams.map((team, teamIndex) => {
+      const offset = match.teams.slice(0, teamIndex).reduce((sum, item) => sum + item.playerIds.length, 0);
+      const outcome = teamOutcome(match, team.id);
+      const result = outcome === 'win' ? t('mr-win', 'Victory') : outcome === 'loss' ? t('mr-loss', 'Defeat')
+        : outcome === 'draw' ? t('outcome-draw', 'Draw') : null;
+      const score = finalScore(match, team.id);
+      const teamRounds = score === null ? null : t('round-count', '{{count}} rounds', { count: score, defaultValue_one: '{{count}} round', defaultValue_other: '{{count}} rounds' });
+      const entries = team.playerIds.map(id => {
+        const player = roster.get(id);
+        const row = values(id);
+        const sortValue = sort.id === 'name' ? player?.displayName : row.numbers[sort.id];
+        return { id, player, sortValue, ...row };
+      }).sort((a, b) => compareMetricValues(a.sortValue, b.sortValue, sort.direction, collator));
+      return <article className={`mr-panel mr-team mr-team-${teamIndex}`} key={team.id}>
+        <header><h3><bdi>{team.label}</bdi></h3><span>{whole ? [result, teamRounds].filter(Boolean).join(' · ') || '—' : t('mr-side', 'As {{side}}', { side: scope })}</span></header>
+        <table className="mr-table mr-scoreboard" aria-label={t('team-scoreboard', '{{team}} scoreboard', { team: team.label })}>
+          <thead><tr>{columns.map(column => {
+            const active = sort.id === column.id || column.id === 'kills' && ['assists', 'deaths'].includes(sort.id);
+            return <th scope="col" key={column.id} data-metric={column.id} aria-sort={active ? sort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}>
+              <button type="button" onClick={() => changeSort(active ? sort.id : column.id)}>{column.label}{active && <span aria-hidden="true"> {direction}</span>}</button>
+            </th>;
+          })}</tr></thead>
+          <tbody>{entries.map(({ id, player, numbers, metrics, combat, split }, index) => {
+            const award = !whole || !ranked ? null : awards?.mvpPlayerId === id ? 'MVP' : awards?.evpPlayerIds.includes(id) ? 'EVP' : null;
+            const name = player ? player.displayName || t('unnamed-player', 'Unnamed player') : t('unknown-player', 'Unknown player');
+            return <tr key={id} data-selected={selectedPlayerId === id} onClick={player ? () => (selectPlayer ?? openPlayer)?.(id) : undefined}>
+              <th scope="row">
+                <div className="mr-identity">
+                  {selectPlayer && <button className="mr-number" type="button" disabled={!player} aria-pressed={selectedPlayerId === id}
+                    aria-label={t('select-player', 'Select player') + ' · ' + name}>{format.number(offset + index + 1)}</button>}
+                  <div>
+                    <button type="button" className="mr-nick" disabled={!player} aria-haspopup="dialog" aria-label={t('mr-card', 'Open {{name}}’s card', { name })}
+                      onClick={event => { event.stopPropagation(); openPlayer?.(id); }}><bdi>{name}</bdi></button>
+                    {selectedMetric && <small className="mr-exposure">{selectedMetric.label} · <bdi>{format.value(selectedMetric.id, numbers[selectedMetric.id])}</bdi></small>}
+                    {award && <small className="mr-award" data-award={award}>
+                      <img src={award === 'MVP' ? '/who-ruined/ui/mvp.svg' : '/who-ruined/ui/evp.svg'} alt="" width="15" height="15"/>{award}
+                    </small>}
+                    {player && hasSanctions(bansForPlayer(banStatus, player)) && <button type="button" className="mr-ban" aria-haspopup="dialog"
+                      onClick={event => { event.stopPropagation(); openPlayer?.(id, true); }}><SanctionsBadge/></button>}
+                    {split && <small className="mr-exposure">{t('round-count', '{{count}} rounds', { count: split.roundsPlayed, defaultValue_one: '{{count}} round', defaultValue_other: '{{count}} rounds' })}{split.partial && <> · {t('partial', 'Partial data')}</>}</small>}
+                  </div>
+                </div>
+              </th>
+              {columns.slice(1).map(column => <td key={column.id} className={column.id === 'rating' ? 'mr-rating' : undefined}>
+                {loading && (!analytics || !whole && !split || column.id === 'rating' && !metrics?.rating)
+                  ? <Skeleton className="skeleton-metric"/>
+                  : column.id === 'rating' && !metrics?.rating ? <span title={ratingStatus(metrics)} aria-label={ratingStatus(metrics)}>—</span>
+                    : <bdi dir="ltr">{column.id === 'kills' ? format.kda(combat) : format.value(column.id, numbers[column.id])}</bdi>}
+              </td>)}
+            </tr>;
+          })}</tbody>
+        </table>
+      </article>;
+    })}
   </section>;
 }
 

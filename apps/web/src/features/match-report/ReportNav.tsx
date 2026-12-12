@@ -1,156 +1,157 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { revealSection } from '../../shared/ui/Disclosure.js';
-import { Icon } from '../../shared/ui/Icon.js';
 import { demoBuild } from '../../shared/env.js';
+import './report-nav.css';
 
-const sections = ['awards', 'scoreboard', 'rounds', 'statistics', 'moments'] as const;
-// Once stuck, the nav keeps following for this far down before it folds into a strip while reading.
-const COLLAPSE_AFTER_PX = 280;
-// After the strip was opened by hand, this much reading down folds it again.
-const RECOLLAPSE_AFTER_PX = 48;
+type ReportSection = readonly [id: string, label: string, title?: string];
+type MarkerPosition = { top: number; insetInlineEnd: number };
+const motion = (): ScrollBehavior => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 
-function scrollToSection(section: HTMLElement, behavior: ScrollBehavior) {
-  const heading = section.id === 'statistics' ? section.querySelector<HTMLElement>('.story-copy h2') : null;
-  if (heading) {
-    // A smooth scroll keeps its original destination while the replay above Statistics is loading.
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-  }
-  section.scrollIntoView({ behavior: heading ? 'instant' : behavior, block: 'start' });
+function moveFocus(event: KeyboardEvent<HTMLElement>, vertical: boolean) {
+  const links = [...event.currentTarget.querySelectorAll('a')];
+  const index = links.findIndex(link => link === event.target);
+  if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+  const rtl = document.documentElement.dir === 'rtl';
+  const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+  const previous = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+  const dest = event.key === next ? index + 1 : event.key === previous ? index - 1
+    : event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1 : null;
+  if (dest === null) return;
+  event.preventDefault();
+  links[(dest + links.length) % links.length]?.focus();
 }
 
-/** Lands on a section: scrolls there and briefly lights the stage edge once the scroll has settled. */
-function land(id: string) {
-  const section = document.getElementById(id);
-  if (!section) return;
-  revealSection(id);
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  scrollToSection(section, reducedMotion ? 'instant' : 'smooth');
-  const stage = section.querySelector('.stage');
-  if (!stage || reducedMotion) return;
-  let done = false;
-  const glow = () => {
-    if (done) return;
-    done = true;
-    stage.classList.remove('is-landing');
-    void (stage as HTMLElement).offsetWidth;
-    stage.classList.add('is-landing');
-    window.setTimeout(() => stage.classList.remove('is-landing'), 900);
-  };
-  window.addEventListener('scrollend', glow, { once: true });
-  window.setTimeout(glow, 900);
-}
-
-export function ReportNav({ focus, score, initialSection }: {
-  focus?: { name: string; clear: () => void } | undefined;
-  score?: { map: string; parts: Array<{ value: string; team: number }> } | undefined;
-  initialSection?: typeof sections[number] | undefined;
+export function ReportNav({ sections, ready, player = false, initialSection }: {
+  sections: Array<ReportSection | false | undefined>; ready: boolean; player?: boolean; initialSection?: string | undefined;
 }) {
   const { t } = useTranslation('match');
-  const [active, setActive] = useState<string>(sections[0]);
-  const [docked, setDocked] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const motion = useRef({ anchorY: 0, peeked: false, landing: false });
-  const navRef = useRef<HTMLElement>(null);
-  // Zero-height marker at the nav's place in the flow: tells when the nav has left it and is sticking.
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const initialSectionRef = useRef(initialSection);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const items = sections.filter((item): item is ReportSection => !!item);
+  const ids = items.map(([id]) => id).join(' ');
+  const [active, setActive] = useState(items[0]?.[0]);
+  const [markers, setMarkers] = useState<MarkerPosition | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const strip = useRef<HTMLElement>(null);
+  const requested = useRef<string | null>(null);
+  const initial = useRef(initialSection);
+  const handled = useRef<string | null>(null);
 
-  useEffect(() => {
-    const requested = demoBuild ? '' : window.location.hash.slice(1);
-    const landing = sections.find(id => id === requested) ?? initialSectionRef.current;
-    const section = landing && document.getElementById(landing);
-    if (section) scrollToSection(section, 'instant');
-    const visible = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target);
-      }
-      const nearest = [...visible].sort((a, b) => Math.abs(a.getBoundingClientRect().top - 100) - Math.abs(b.getBoundingClientRect().top - 100))[0];
-      if (nearest) setActive(nearest.id);
-    }, { rootMargin: '-80px 0px -55% 0px' });
-    for (const id of sections) { const element = document.getElementById(id); if (element) observer.observe(element); }
-    return () => observer.disconnect();
-  }, []);
-
-  // While the nav sits in its place in the flow it stays put. Only once it sticks to the top and
-  // follows the scroll does it carry the match score, and after following for a while on the way
-  // down it folds into a thin strip; any scroll up, a hover on the strip or focus opens it again.
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let stuck = false;
+  // The actual gutter depends on the header scale, scrollbar and report max-width.
+  useLayoutEffect(() => {
+    const nav = strip.current;
+    const report = nav?.parentElement;
+    if (!nav || !report) return;
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const targets = ids.split(' ').reverse();
     let frame = 0;
-    const state = motion.current;
     const update = () => {
       frame = 0;
-      const nav = navRef.current, sentinel = sentinelRef.current;
-      if (!nav || !sentinel) return;
-      const y = window.scrollY;
-      const delta = y - lastY;
-      lastY = y;
-      const style = getComputedStyle(nav);
-      const isStuck = sentinel.getBoundingClientRect().top + (parseFloat(style.marginTop) || 0) < (parseFloat(style.top) || 0) - 0.5;
-      if (isStuck !== stuck) {
-        stuck = isStuck;
-        state.anchorY = y;
-        state.peeked = false;
-        setDocked(isStuck);
-        if (!isStuck) setCollapsed(false);
-      }
-      if (!stuck || Math.abs(delta) < 6) return;
-      if (delta < 0) { state.anchorY = y; state.peeked = false; setCollapsed(false); return; }
-      if (state.landing) return;
-      // Never fold away under the pointer or the keyboard focus. A link that merely kept focus after a
-      // click does not count, otherwise the nav would never fold again after picking a section.
-      if (y - state.anchorY > (state.peeked ? RECOLLAPSE_AFTER_PX : COLLAPSE_AFTER_PX) && !nav.querySelector(':focus-visible') && !nav.matches(':hover')) {
-        state.peeked = false;
-        setCollapsed(true);
-      }
+      const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      // Selecting a player replaces both detail sections, even when their IDs stay the same.
+      const target = targets.find(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= offset + 2);
+      const picked = requested.current;
+      const top = picked ? document.getElementById(picked)?.getBoundingClientRect().top : undefined;
+      if (atEnd && picked && top !== undefined && top >= offset - 2 && top < window.innerHeight) {
+        setActive(picked);
+      } else setActive(atEnd ? targets[0] : target ?? targets.at(-1));
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    update();
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
-  }, []);
-
-  const expand = () => {
-    if (!collapsed) return;
-    Object.assign(motion.current, { anchorY: window.scrollY, peeked: true });
-    setCollapsed(false);
-  };
-
-  // A picked section is flown to with the nav open; reading on from there folds it again.
-  const pick = (id: string) => {
-    const state = motion.current;
-    state.landing = true;
-    // The flight has settled once the page has been still for a moment (works without `scrollend`).
-    let timer = 0;
-    const settle = () => {
-      window.removeEventListener('scroll', wait);
-      Object.assign(state, { landing: false, anchorY: window.scrollY, peeked: true });
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const measure = () => {
+      const gutter = (document.documentElement.clientWidth - report.offsetWidth) / 2;
+      const top = (header?.offsetHeight ?? 0) + 12;
+      const height = targets.length * 40;
+      const available = window.innerHeight - height - 12;
+      const cover = document.getElementById(targets.at(-1) ?? '');
+      const center = cover ? cover.offsetTop - report.offsetTop + cover.offsetHeight / 2 + (header?.offsetHeight ?? 0) : window.innerHeight / 2;
+      const next = gutter >= 44 && available >= top ? {
+        top: Math.min(available, Math.max(top, Math.round(center - height / 2))), insetInlineEnd: Math.round(gutter / 2 - 20),
+      } : null;
+      setMarkers(current => current?.top === next?.top && current?.insetInlineEnd === next?.insetInlineEnd ? current : next);
+      queue();
     };
-    const wait = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, 160); };
-    window.addEventListener('scroll', wait, { passive: true });
-    timer = window.setTimeout(settle, 400);
+    const resize = new ResizeObserver(measure);
+    resize.observe(report);
+    if (header) resize.observe(header);
+    measure();
+    const release = () => { requested.current = null; };
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      release();
+      if (event.key === 'Escape') setDismissed(true);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('pointerdown', release);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('wheel', release);
+      window.removeEventListener('pointerdown', release);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [ids]);
+
+  const jump = (id: string, behavior: ScrollBehavior) => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    requested.current = id;
     setActive(id);
-    land(id);
+    const heading = section.querySelector<HTMLElement>('h1, h2') ?? section;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior, block: 'start' });
   };
 
-  const labels = {
-    awards: t('awards-nav', 'MVP and Who Ruined'),
-    scoreboard: t('scoreboard', 'Player scoreboard'),
-    rounds: t('round-history-short', 'Rounds'),
-    statistics: t('statistics', 'Statistics'),
-    moments: t('moments', 'Key moments'),
-  };
-  return <><div ref={sentinelRef} className="report-nav-sentinel" aria-hidden="true"/>{/* Portalled to the body: the route wrapper keeps a transform from its entry animation, which
-       would pin a fixed child to the top of the page instead of the viewport. */}
-    {createPortal(<div className={`report-nav-handle ${collapsed ? 'is-active' : ''}`} aria-hidden="true" onPointerEnter={expand} onClick={expand}/>, document.body)}<nav ref={navRef} className={`report-nav ${collapsed ? 'is-collapsed' : ''}`} aria-label={t('report-sections', 'Report sections')} onFocus={expand}>
-    {score && docked && <button type="button" className="nav-score" onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}><span>{score.map}</span><b dir="ltr">{score.parts.map((part, index) => <span key={index} className={`team-text-${part.team}`}>{part.value}{index < score.parts.length - 1 && <i>:</i>}</span>)}</b></button>}
-    {focus && <button type="button" className="focus-chip" onClick={focus.clear} title={t('clear-focus', 'Clear player selection')}><span>{t('focus-player', 'In focus: {{name}}', { name: focus.name })}</span><span className="sr-only">{t('clear-focus', 'Clear player selection')}</span><Icon name="close" size={14}/></button>}
-    {sections.map((id) => <a href={'#' + id} key={id} onClick={(event) => { event.preventDefault(); pick(id); if (!demoBuild) window.history.replaceState(null, '', '#' + id); }} aria-current={active === id ? 'location' : undefined}>{labels[id]}</a>)}
-  </nav></>;
+  // Restore deep links after the report is loaded. Refreshes must not interrupt reading.
+  useEffect(() => {
+    const hash = demoBuild ? '' : location.hash.slice(1);
+    const id = hash || initial.current;
+    if (!id || !ids.split(' ').includes(id)) { handled.current = null; return; }
+    if (!ready || handled.current === id) return;
+    const frame = requestAnimationFrame(() => {
+      handled.current = id;
+      initial.current = undefined;
+      jump(id, 'instant');
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, ids, ready]);
+
+  useEffect(() => {
+    const nav = strip.current;
+    const current = nav?.querySelector('a[aria-current]');
+    if (!nav || !current || nav.contains(document.activeElement)) return;
+    const rect = nav.getBoundingClientRect(), item = current.getBoundingClientRect();
+    const left = item.left < rect.left ? item.left - rect.left - 4 : item.right > rect.right ? item.right - rect.right + 4 : 0;
+    if (left) nav.scrollBy({ left, behavior: motion() });
+  }, [active, markers]);
+
+  const label = t('report-sections', 'Report sections');
+  const links = (vertical: boolean) => items.map(([id, short, title]) =>
+    <a key={id} href={'#' + id} aria-current={id === active ? 'location' : undefined}
+      onFocus={() => setDismissed(false)} onPointerEnter={() => setDismissed(false)}
+      onClick={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        initial.current = undefined;
+        handled.current = id;
+        if (!demoBuild) void navigate({ search: location.search, hash: '#' + id }, { replace: true, preventScrollReset: true });
+        jump(id, motion());
+      }}>
+      {vertical ? <span><bdi>{title ?? short}</bdi></span> : short}
+    </a>);
+
+  return <>
+    <nav ref={strip} className="report-nav" data-markers={!!markers} hidden={player && !!markers}
+      aria-label={label} onKeyDown={event => moveFocus(event, false)}>{links(false)}</nav>
+    {markers && createPortal(<nav className="report-markers" aria-label={label} data-dismissed={dismissed}
+      style={markers} onKeyDown={event => moveFocus(event, true)}>{links(true)}</nav>, document.body)}
+  </>;
 }
 

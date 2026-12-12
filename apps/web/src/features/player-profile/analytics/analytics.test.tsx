@@ -38,7 +38,14 @@ const i18n = createInstance();
 await i18n.init({
   lng: 'ru',
   fallbackLng: 'en',
-  resources: { ru: { translation: {}, player: {}, match: {} }, en: { translation: {}, player: {}, match: {} } },
+  resources: {
+    ru: {
+      translation: {},
+      player: JSON.parse(readFileSync(new URL('../../../shared/i18n/locales/ru/player.json', import.meta.url), 'utf8')) as Record<string, string>,
+      match: {},
+    },
+    en: { translation: {}, player: {}, match: {} },
+  },
 });
 const render = (child: React.ReactNode) =>
   renderToStaticMarkup(

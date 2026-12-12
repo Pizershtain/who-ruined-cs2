@@ -158,4 +158,18 @@ describe('Auth session on a shared browser origin', () => {
     await vi.advanceTimersByTimeAsync(5_000);
     await expect(a.login('fixture', 'synthetic-password')).resolves.toBe(true);
   });
+
+  it('keeps a registration cooldown across form changes without blocking sign-in', async () => {
+    const service = api();
+    const auth = new AuthSession(true, service, browser()());
+    const input = { username: 'fixture', password: 'synthetic-password' };
+    service.register.mockRejectedValueOnce(new ApiClientError('RATE_LIMITED', 429, undefined, undefined, '5'));
+    await expect(auth.register(input)).resolves.toBe(false);
+    expect(auth.retryDeadline('register')).toBe(Date.now() + 5000);
+    await expect(auth.register(input)).resolves.toBe(false);
+    expect(service.register).toHaveBeenCalledTimes(1);
+    await expect(auth.login(input.username, input.password)).resolves.toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(auth.retryDeadline('register')).toBe(0);
+  });
 });

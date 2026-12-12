@@ -1,0 +1,26 @@
+.account-form .account-claim-note { margin: -1rem 0 1.5rem; color: var(--muted); line-height: 1.55; }
+.account-form input[aria-invalid="true"], .account-form .password-control:has([aria-invalid="true"]) { border-color: var(--danger); }
+.account-form form > p[role="alert"]:not(.inline-alert) { color: var(--danger); font-size: .8125rem; line-height: 1.48; }
+.steam-return {
+  max-width: 43.125rem; margin-inline: auto; min-height: 27.5rem; padding-block: 5.25rem 6.25rem;
+  overflow-wrap: anywhere;
+}
+.steam-services, .steam-return-actions { display: flex; align-items: center; }
+.steam-services { margin-bottom: 2rem; }
+.steam-services b {
+  display: grid; place-items: center; min-height: 2.875rem; padding: 0 .75rem; border-radius: .5625rem;
+  color: var(--on-accent); background: var(--accent); font-size: 1rem; letter-spacing: -.05em;
+}
+.steam-services i { height: 1px; width: 2.625rem; background: var(--line-strong); }
+.steam-services b:last-child { background: #202c31; color: var(--team-a); }
+.steam-return h1 {
+  font: 800 clamp(2.125rem, 4vw, 3.8125rem)/1.12 var(--display-font);
+  letter-spacing: -.045em; margin: .875rem 0 1.125rem;
+}
+.steam-return h1 + p { max-width: 44ch; color: var(--text-2); font-size: 1.125rem; line-height: 1.55; }
+.steam-return-actions { flex-wrap: wrap; gap: .75rem; margin-block-start: 1.75rem; }
+.steam-return-actions .button { max-width: 100%; text-align: center; }
+@media (max-width: 48rem) {
+  .steam-return { min-height: 25rem; padding-block: 2.625rem 3.75rem; }
+  .steam-services { margin-bottom: 1.25rem; }
+}

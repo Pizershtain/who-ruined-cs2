@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon.js';
 
@@ -58,8 +58,11 @@ export function Story({ id, label, title, lead, aside, actions, expand, hero = f
 }
 
 /** Modal sheet with the full, uncompressed content of a section. Esc, the close button and the backdrop close it. */
-function Sheet({ title, origin, onClose, children }: { title: ReactNode; origin: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, origin = '50% 50%', className = '', onClose, children }: {
+  title: ReactNode; origin?: string; className?: string; onClose: () => void; children: ReactNode;
+}) {
   const { t } = useTranslation();
+  const headingId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -68,15 +71,15 @@ function Sheet({ title, origin, onClose, children }: { title: ReactNode; origin:
     // (it would fire the close event and loop back into onClose).
     if (!dialog.open) dialog.showModal();
     const box = dialog.getBoundingClientRect();
-    const [x = NaN, y = NaN] = origin.split(' ').map((value) => parseFloat(value));
+    const [x = NaN, y = NaN] = origin.split(' ').map((value) => value.endsWith('px') ? parseFloat(value) : NaN);
     if (Number.isFinite(x) && Number.isFinite(y)) dialog.style.setProperty('--sheet-origin', `${Math.round(x - box.left)}px ${Math.round(y - box.top)}px`);
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = previous; };
   }, [origin]);
-  return <dialog ref={ref} className="sheet" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <dialog ref={ref} aria-labelledby={headingId} className={`sheet ${className}`} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="sheet-frame">
-      <header className="sheet-head"><h2>{title}</h2><button type="button" className="icon-button" aria-label={t('close-dialog', 'Close')} onClick={onClose}><Icon name="close" size={18}/></button></header>
+      <header className="sheet-head"><h2 id={headingId}>{title}</h2><button type="button" className="icon-button" aria-label={t('close-dialog', 'Close')} onClick={onClose}><Icon name="close" size={18}/></button></header>
       <div className="sheet-body">{children}</div>
     </div>
   </dialog>;

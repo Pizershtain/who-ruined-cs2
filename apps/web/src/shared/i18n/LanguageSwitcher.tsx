@@ -11,7 +11,7 @@ function searchable(value: string) {
 }
 
 function LanguageBadge({ code }: { code: SupportedLanguage }) {
-  return <span className="language-badge" dir="ltr" aria-hidden="true">{code.toUpperCase()}</span>;
+  return <img className="language-badge" width="24" height="16" alt="" src={'/who-ruined/ui/flags/' + code + '.svg'}/>;
 }
 
 export function LanguageSwitcher() {
@@ -96,7 +96,7 @@ export function LanguageSwitcher() {
     }}>
       <span id={`${id}-label`} className="sr-only">{t('language', 'Language')}</span>
       <LanguageBadge code={current.code}/><span className="language-current" id={`${id}-current`} lang={current.code} dir={current.direction} title={current.name}>{current.name}</span>
-      {pending ? <span className="spinner"/> : <Icon name="chevron" size={14}/>}
+      {pending ? <span className="spinner"/> : <img src="/who-ruined/ui/chevron.svg" alt="" width="14" height="14"/>}
     </button>
     {menu.mounted && <div className="language-menu" inert={menu.leaving} data-leaving={menu.leaving} id={`${id}-dialog`} role="dialog" aria-labelledby={`${id}-title`}>
       <div className="language-menu-heading"><strong id={`${id}-title`}>{t('language', 'Language')}</strong><button type="button" className="language-close" aria-label={t('language-close', 'Close language menu')} onClick={() => closeMenu(true)}><Icon name="close" size={18}/></button></div>

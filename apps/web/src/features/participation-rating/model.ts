@@ -35,7 +35,8 @@ export function presentParticipationRating(match: MatchData, base: MatchAnalytic
       throw new ApiClientError('INVALID_RESPONSE');
     }
     seen.add(rated.playerId);
-    const analytics = rated.analytics;
+    const { splits, multiKillsBySide } = base?.players[rated.playerId]?.analytics ?? {};
+    const analytics = splits ? { ...rated.analytics, splits, multiKillsBySide } : rated.analytics;
     players[rated.playerId] = {
       ...(players[rated.playerId] ?? emptyMetrics()),
       analytics, participation: rated.coverage,

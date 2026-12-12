@@ -44,8 +44,8 @@
 .story-label { padding: 0; border: 0; border-radius: 0; color: var(--accent); }
 .story h2, .story.hero h1 { font-weight: 690; }
 .story > .stage, .sheet, .auth-panel, .profile-section, .profile-tabs,
-.family-detail, .state, .report-nav:not(.is-collapsed) { border-radius: var(--radius-sm); }
-.report-nav a, .profile-tabs button, .metric-tabs button { border-radius: var(--control-radius); }
+.family-detail, .state { border-radius: var(--radius-sm); }
+.profile-tabs button, .metric-tabs button { border-radius: var(--control-radius); }
 .auth-panel, .profile-section, .job-story .stage, .is-workspace .stage, .state {
   background-color: var(--panel-base); border: 1px solid var(--line);
 }
@@ -58,7 +58,7 @@
 .is-workspace .drop-zone { min-height: 12rem; }
 .job-stages [aria-current="step"] { box-shadow: inset 0 -2px color-mix(in srgb, var(--accent) 50%, transparent); }
 .round-chip.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
-.replay-launch, .report-nav a, .profile-tabs button { font-weight: 650; }
+.replay-launch, .profile-tabs button { font-weight: 650; }
 
 .match-cover {
   position: relative; isolation: isolate; overflow: hidden; display: grid;
@@ -112,8 +112,6 @@
 .team-board thead button { overflow-wrap: normal; hyphens: auto; }
 .match-cover ~ #scoreboard > .story-copy { gap: .45rem; }
 .scoreboards .metric-tabs .button { min-height: 2.65rem; padding: .45rem .8rem; }
-.report-skeleton .skeleton-match-hero { min-height: 12rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; padding: clamp(1rem, 4vw, 3.5rem); background: var(--panel-base); }
-.report-skeleton .skeleton-match-hero > .skeleton-score { height: 5rem; border-radius: var(--radius-sm); }
 
 @media (width < 56rem) {
   .header-navigation { flex: none; margin-inline-start: auto; }

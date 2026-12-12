@@ -9,6 +9,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono/index.css';
 import './index.css';
 import './app/arena.css';
+import './app/kit.css';
 
 await i18nReady;
 ReactDOM.createRoot(document.getElementById('root')!).render(

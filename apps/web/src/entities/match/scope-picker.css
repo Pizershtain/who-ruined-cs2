@@ -1,0 +1,19 @@
+.scope-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.scope-picker button {
+  min-height: 40px; padding: 8px 14px; border-radius: var(--control-radius);
+  background: var(--surface-solid); border: 1px solid var(--line-strong); color: var(--text-2);
+  font: 600 14px/1.35 var(--font-ui); overflow-wrap: anywhere;
+}
+.scope-picker button:hover { border-color: var(--accent); }
+.scope-picker button[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.scope-picker + :is(.mr-grid, .mr-comparison-panel) { margin-top: 12px; }
+.scope-picker + .mr-grid + .mr-note, .mr-comparison-panel + .mr-note { margin-top: 12px; }
+.mr-scoreboard [data-selected=true] { background: rgb(var(--glass) / .05); }
+.mr-scoreboard [data-selected=true] th { color: var(--accent); }
+.mr-scoreboard .mr-nick bdi { white-space: normal; overflow-wrap: anywhere; }
+.mr-comparison .mr-table thead th[data-team="0"] .mr-compare-choice { color: var(--team-a); }
+.mr-comparison .mr-table thead th[data-team="1"] .mr-compare-choice { color: var(--team-b); }
+@media (width <= 720px) {
+  .scope-picker { gap: 6px; }
+  .scope-picker button { padding: 7px 10px; font-size: 13px; }
+}

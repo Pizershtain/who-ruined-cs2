@@ -37,3 +37,6 @@ _local-archive/
 
 # Isolated localhost development data and resolved configuration.
 _local-dev/
+
+# Local design handoff, extracted production assets live in apps/web/public.
+/Who Ruined — дизайн для вёрстки.rar

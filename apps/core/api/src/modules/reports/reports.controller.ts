@@ -2,7 +2,12 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req } from '@nest
 import type { Request } from 'express';
 import { ApiAcceptedResponse, ApiBody, ApiConflictResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags, ApiUnprocessableEntityResponse } from '@nestjs/swagger';
 import type { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface.js';
-import { adaptivePlayerStyleOpenApiSchema, playerStyleScopeSchema, storedParticipationRatingOpenApiSchema, evpReportOpenApiSchema, storedParticipationExplanationOpenApiSchema, storedPlayerRadarOpenApiSchema, playerRadarWithConfirmedEvidenceOpenApiSchema, rescoreRequestSchema } from '@who-ruined/contracts';
+import {
+  adaptivePlayerStyleOpenApiSchema, playerStyleScopeSchema, storedParticipationRatingOpenApiSchema,
+  evpReportOpenApiSchema, storedParticipationExplanationOpenApiSchema, storedPlayerRadarOpenApiSchema,
+  playerRadarWithConfirmedEvidenceOpenApiSchema, rescoreRequestSchema, matchAnalyticsResponseOpenApiSchema,
+  playerAnalyticsResponseOpenApiSchema,
+} from '@who-ruined/contracts';
 import { PlayerStyleQueries } from '../../application/use-cases/player-style-queries.js';
 import { ReportQueries } from '../../application/use-cases/report-queries.js';
 import { RescoreMatch, type RescoreMatchRequest } from '../../application/use-cases/rescore-match.js';
@@ -30,6 +35,7 @@ export class ReportsController {
 
   @Get('matches/:id/analytics')
   @ApiOperation({ operationId: 'MatchesController_analytics', summary: 'Versioned factual M2 analytics without scores or blame labels' })
+  @ApiOkResponse({ description: 'M2 with optional side totals and cumulative round snapshots (player-splits@1)', schema: matchAnalyticsResponseOpenApiSchema as unknown as SchemaObject })
   analytics(@Param('id') id: string, @Req() request: Request) { assertExactQuery(request, []); return this.queries.analytics(assertOpaqueId(id, 'MATCH_NOT_FOUND')); }
 
   @Get('matches/:id/reconstruction')
@@ -42,6 +48,7 @@ export class ReportsController {
 
   @Get('matches/:id/players/:playerId/analytics')
   @ApiOperation({ operationId: 'MatchesController_playerAnalytics', summary: 'Factual M2 analytics for one match participant' })
+  @ApiOkResponse({ description: 'M2 player with optional player-splits@1', schema: playerAnalyticsResponseOpenApiSchema as unknown as SchemaObject })
   playerAnalytics(@Param('id') id: string, @Param('playerId') playerId: string, @Req() request: Request) { assertExactQuery(request, []); return this.queries.playerAnalytics(assertOpaqueId(id, 'MATCH_NOT_FOUND'), assertOpaqueId(playerId, 'PLAYER_NOT_FOUND')); }
 
   @Get('matches/:id/players/:playerId/style')
