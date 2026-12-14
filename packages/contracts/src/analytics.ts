@@ -45,5 +45,47 @@ export const matchAnalyticsSchema = z.object({
 });
 export type MatchAnalytics = z.infer<typeof matchAnalyticsSchema>;
 
+/** API-only projection. Stored M2 artifacts and clients predating the projection stay compatible. */
+const playerSplitSchema = z.strictObject({
+  roundsPlayed: z.number().int().nonnegative(),
+  kills: nullableCount, deaths: nullableCount, assists: nullableCount, headshots: nullableCount,
+  enemyDamage: nullableCount, adr: nullableMetric, heDamage: nullableCount, partial: z.boolean(),
+});
+export type PlayerSplit = z.infer<typeof playerSplitSchema>;
+export const playerSplitsSchema = z.strictObject({
+  schemaVersion: z.literal('player-splits@1'),
+  CT: playerSplitSchema, T: playerSplitSchema,
+  // Cumulative through roundId, only for rounds in the player's measured scope.
+  timeline: z.array(playerSplitSchema.extend({ roundId: id, roundKills: nullableCount })).max(128),
+}).refine(({ timeline, CT, T }) => CT.roundsPlayed + T.roundsPlayed <= timeline.length
+  && new Set(timeline.map(row => row.roundId)).size === timeline.length
+  && timeline.every((row, i) => row.roundsPlayed === i + 1));
+export type PlayerSplits = z.infer<typeof playerSplitsSchema>;
+// Keep player-splits@1 strict. Older API readers strip this optional sibling field.
+const sideMultiKills = z.strictObject({
+  schemaVersion: z.literal('side-multi-kills@1'),
+  CT: playerAnalyticsSchema.shape.multiKills.nullable(),
+  T: playerAnalyticsSchema.shape.multiKills.nullable(),
+});
+const playerAnalyticsResponseSchema = playerAnalyticsSchema.extend({
+  splits: playerSplitsSchema.optional(), multiKillsBySide: sideMultiKills.optional(),
+}).refine(player => {
+  const { splits, multiKillsBySide } = player;
+  if (!splits) return !multiKillsBySide;
+  if (splits.timeline.length !== player.roundsPlayed) return false;
+  return !multiKillsBySide || (['CT', 'T'] as const).every(side => {
+    const counts = multiKillsBySide[side];
+    return !counts || (splits[side].roundsPlayed > 0
+      && counts.two + counts.three + counts.four + counts.five <= splits[side].roundsPlayed);
+  });
+});
+export type PlayerAnalyticsResponse = z.infer<typeof playerAnalyticsResponseSchema>;
+export const matchAnalyticsResponseSchema = matchAnalyticsSchema.extend({ players: z.array(playerAnalyticsResponseSchema) });
+export type MatchAnalyticsResponse = z.infer<typeof matchAnalyticsResponseSchema>;
+export const matchAnalyticsResponseOpenApiSchema = z.toJSONSchema(matchAnalyticsResponseSchema, { target: 'openapi-3.0' });
+export const playerAnalyticsResponseOpenApiSchema = z.toJSONSchema(matchAnalyticsSchema
+  .pick({ schemaVersion: true, featureVersion: true, matchId: true }).extend({ player: playerAnalyticsResponseSchema }),
+{ target: 'openapi-3.0' });
+
 export const matchArtifactSchema = z.object({ schemaVersion: z.literal('m2-artifact-1'), match: matchDataSchema, analytics: matchAnalyticsSchema });
 export type MatchArtifact = z.infer<typeof matchArtifactSchema>;

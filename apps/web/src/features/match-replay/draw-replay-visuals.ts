@@ -131,14 +131,24 @@ export function drawGrenadeVisuals(
   return overlays;
 }
 
-export function drawPlayerDot(
-  ctx: CanvasRenderingContext2D, center: Point, color: string, alive: boolean, selected: boolean,
+export function drawPlayerAvatar(
+  ctx: CanvasRenderingContext2D, center: Point, color: string, radius: number, mark: string,
+  alive: boolean, selected: boolean,
   hp: number | null, blindRatio: number, overlays: ReturnType<typeof drawGrenadeVisuals>,
 ): void {
   const { x, y } = center;
-  const radius = selected ? 9 : 7;
+  if (!alive) {
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x - radius, y - radius, radius * 2, radius * 2, 3);
+    ctx.fillStyle = '#595654'; ctx.fill();
+    ctx.strokeStyle = selected ? '#fff1da' : '#292523'; ctx.lineWidth = selected ? 2 : 1; ctx.stroke();
+    ctx.font = `700 ${Math.round(radius * 1.3)}px Inter, sans-serif`;
+    ctx.fillStyle = '#ece4db'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(mark, x, y, radius * 1.6); ctx.restore();
+    return;
+  }
   disk(ctx, center, radius);
-  ctx.fillStyle = alive ? '#211c18' : '#615c57';
+  ctx.fillStyle = '#211c18';
   ctx.fill();
   if (alive) {
     ctx.save();
@@ -155,17 +165,25 @@ export function drawPlayerDot(
       ctx.globalAlpha = overlay.amount;
       ctx.fillRect(x - radius, y + radius - height, radius * 2, height);
     }
+    // Keep the health fill visible around a high-contrast monogram.
+    ctx.globalAlpha = 1;
+    disk(ctx, center, radius - (radius > 13 ? 3.5 : 2));
+    ctx.fillStyle = '#16161b';
+    ctx.fill();
+    ctx.font = `700 ${Math.max(10, Math.round(radius * .84))}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(mark, x, y + .5, radius * 1.3);
     ctx.restore();
-    if (hp === null) {
-      disk(ctx, center, radius - 1.25);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = color;
-      ctx.stroke();
-    }
+    disk(ctx, center, radius - .75);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
   }
   disk(ctx, center, radius);
   ctx.lineWidth = 1.7;
-  ctx.strokeStyle = alive ? '#120d0a' : '#b7aca1';
+  ctx.strokeStyle = '#120d0a';
   ctx.stroke();
   if (selected) {
     disk(ctx, center, radius + 4);
@@ -207,7 +225,7 @@ export function placeEquipmentChip(point: Point, bounds: readonly ChipBounds[], 
 }
 
 export function drawEquipmentChip(
-  ctx: CanvasRenderingContext2D, point: Point, gear: Equipment, bounds: ChipBounds[], size: number, selected: boolean,
+  ctx: CanvasRenderingContext2D, point: Point, gear: Equipment, bounds: ChipBounds[], size: number, selected: boolean, radius: number,
 ): void {
   const available = replayEquipmentItems(gear).slice(0, size < 360 ? 3 : 5);
   const iconSize = 14;
@@ -223,7 +241,8 @@ export function drawEquipmentChip(
       const anchorY = y > point.y ? y : y + h;
       const endX = Math.max(x + 4, Math.min(x + w - 4, point.x));
       ctx.beginPath();
-      ctx.moveTo(point.x, point.y);
+      const direction = Math.atan2(anchorY - point.y, endX - point.x);
+      ctx.moveTo(point.x + Math.cos(direction) * radius, point.y + Math.sin(direction) * radius);
       ctx.lineTo(endX, anchorY);
       ctx.lineWidth = 1;
       ctx.strokeStyle = '#f1e3c370';

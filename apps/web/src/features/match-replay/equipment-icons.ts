@@ -34,6 +34,24 @@ const equipmentGroups: Record<EquipmentIcon, readonly string[]> = {
 };
 const byName = new Map(Object.entries(equipmentGroups).flatMap(([icon, names]) => names.map(name => [name, icon as EquipmentIcon] as const)));
 const paths = new Map<EquipmentIcon, Path2D>();
+const images = new Map<EquipmentIcon, HTMLImageElement>();
+const artwork = {
+  silenced: '/who-ruined/interface/equipment/silenced.png',
+  smoke: '/who-ruined/interface/equipment/smoke.png',
+} as const;
+
+export function replayEquipmentImage(icon: EquipmentIcon): string | undefined {
+  return icon === 'silenced' || icon === 'smoke' ? artwork[icon] : undefined;
+}
+
+export function preloadEquipmentImages() {
+  for (const icon of ['silenced', 'smoke'] as const) {
+    if (images.has(icon)) continue;
+    const image = new Image();
+    image.src = artwork[icon];
+    images.set(icon, image);
+  }
+}
 const aliases = new Map([
   ['glock', 'glock18'], ['m4a1', 'm4a4'], ['m4a1silencer', 'm4a1s'], ['uspsilencer', 'usps'],
   ['knife', 'standardknife'], ['knifet', 'standardknife'], ['hegrenade', 'highexplosivegrenade'],
@@ -65,6 +83,11 @@ export function replayEquipmentItems(equipment: Equipment) {
 }
 
 export function drawReplayEquipmentIcon(ctx: CanvasRenderingContext2D, icon: EquipmentIcon, x: number, y: number, size: number): void {
+  const image = images.get(icon);
+  if (image?.complete && image.naturalWidth) {
+    ctx.drawImage(image, x, y, size, size);
+    return;
+  }
   let outline = paths.get(icon);
   if (!outline) {
     outline = new Path2D(equipmentIconPaths[icon]);

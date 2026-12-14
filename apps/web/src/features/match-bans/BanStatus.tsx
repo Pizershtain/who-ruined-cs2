@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FaceitSanction, MatchData, SteamBanStatus, FaceitBanStatus } from '@who-ruined/contracts';
 import { bansForPlayer, useMatchBanStatus } from './queries.js';
@@ -88,28 +88,88 @@ function Sanction({ item }: { item: FaceitSanction }) {
   </li>;
 }
 
-export function PlayerBanStatus({ matchId, player }: {
+function FaceitDetails({ faceit }: { faceit: FaceitBanStatus }) {
+  return <div className="ban-provider">
+    <h3>FACEIT</h3>
+    <SourceStatus source={faceit}/>
+    {!!faceit.data?.sanctions.length && <ul className="ban-faceit-list">
+      {faceit.data.sanctions.map((item, index) => <Sanction key={index} item={item}/>)}
+    </ul>}
+    <CheckedAt source={faceit}/>
+  </div>;
+}
+
+type ProviderStatus = SteamBanStatus | FaceitBanStatus;
+type Result = NonNullable<ReturnType<typeof bansForPlayer>>;
+
+function isUnavailable(source: ProviderStatus) {
+  return source.status === 'ERROR' || source.status === 'UNAVAILABLE' || source.status === 'NOT_CONFIGURED';
+}
+
+function InlineSources({ result, query }: { result: Result; query: BanStatusQuery }) {
+  const { t } = useTranslation('match');
+  // The endpoint returns both providers on each retry. A failed refresh of the
+  // other provider must not erase a verified result, or make it look current.
+  const [previous, setPrevious] = useState<Result>();
+  const steam = previous && isUnavailable(result.steam) && !isUnavailable(previous.steam) ? previous.steam : result.steam;
+  const faceit = previous && isUnavailable(result.faceit) && !isUnavailable(previous.faceit) ? previous.faceit : result.faceit;
+  const refresh = () => {
+    setPrevious({ ...result, steam, faceit });
+    void query.refetch({ cancelRefetch: false });
+  };
+  return <div className="ban-inline-sources" aria-busy={query.isFetching}>
+    {([steam, faceit] as const).map(source => {
+      const isSteam = source.source === 'STEAM';
+      const name = isSteam ? 'Steam' : 'FACEIT';
+      const current = isSteam ? result.steam : result.faceit;
+      const stale = current !== source || query.isError;
+      const failed = stale || isUnavailable(current) || current.status === 'PARTIAL';
+      const retryLabel = t('ban-refresh', 'Check {{provider}} again', { provider: name });
+      return <div className="ban-inline-source" key={source.source}>
+        <div className="ban-inline-provider" data-provider={source.source}>
+        <details>
+          <summary>
+            <img src={isSteam ? '/who-ruined/ui/steam-small.svg' : '/who-ruined/ui/faceit.svg'} width="24" height="24" alt=""/>
+            <strong>{name}</strong>
+            <span className="ban-outcome" data-status={source.status}>
+              {source.status === 'BANS_FOUND' ? <SanctionsBadge/>
+                : source.status === 'PARTIAL' ? <>{t('partial', 'Partial data')}{source.data.sanctions.length > 0 && <SanctionsBadge/>}</>
+                : source.status === 'NO_BANS' ? t('ban-none', 'No sanctions found.')
+                : source.status === 'ACCOUNT_NOT_FOUND' ? t('ban-no-account', 'No FACEIT account found for CS2.')
+                : t('source-unavailable', 'Unavailable')}
+              {stale && <small>{t('ban-previous', 'Last confirmed result')}</small>}
+            </span>
+          </summary>
+          {stale && <p role="status">{t('ban-error', 'Could not load ban information.')}</p>}
+          {source.source === 'STEAM' ? <SteamDetails steam={source}/> : <FaceitDetails faceit={source}/>}
+        </details>
+        {failed && <button className="ban-inline-retry" type="button" disabled={query.isFetching}
+          aria-label={retryLabel} title={retryLabel} onClick={refresh}>
+          <img alt="" src="/who-ruined/ui/retry.svg" width="18" height="18"/>
+        </button>}
+        </div>
+        <CheckedAt source={source}/>
+      </div>;
+    })}
+  </div>;
+}
+
+export function PlayerBanStatus({ matchId, player, inline = false }: {
   matchId: string; player: Pick<MatchData['players'][number], 'id' | 'steamId'>;
+  inline?: boolean;
 }) {
   const { t } = useTranslation('match');
   const titleId = useId();
   const query = useMatchBanStatus(player.steamId ? matchId : undefined);
-  const result = bansForPlayer(query.data, player);
+  const result = query.data?.matchId === matchId ? bansForPlayer(query.data, player) : undefined;
   const unverified = !player.steamId || query.data?.unverifiedPlayerIds.includes(player.id);
-  return <section className="panel ban-details" aria-labelledby={titleId}>
+  return <section className={inline ? 'ban-inline' : 'panel ban-details'} aria-labelledby={titleId}>
     <h2 id={titleId}>{t('ban-check', 'Ban check')}</h2>
     {unverified ? <p>{t('ban-unverified', 'SteamID64 is unavailable.')}</p> : <>
-      <BanStatusFeedback query={query}/>
-      {result ? <div className="ban-provider-grid">
+      {(!inline || !result) && <BanStatusFeedback query={query}/>}
+      {result ? inline ? <InlineSources key={JSON.stringify([matchId, player.id, player.steamId])} result={result} query={query}/> : <div className="ban-provider-grid">
         <SteamDetails steam={result.steam}/>
-        <div className="ban-provider">
-          <h3>FACEIT</h3>
-          <SourceStatus source={result.faceit}/>
-          {!!result.faceit.data?.sanctions.length && <ul className="ban-faceit-list">
-            {result.faceit.data.sanctions.map((item, index) => <Sanction key={index} item={item}/>)}
-          </ul>}
-          <CheckedAt source={result.faceit}/>
-        </div>
+        <FaceitDetails faceit={result.faceit}/>
       </div> : query.data && !query.isError && <p>{t('source-unavailable', 'Unavailable')}</p>}
     </>}
   </section>;

@@ -3,12 +3,14 @@ import { eventHistoryComplete, hasExternalDamageSource, isDeathState, type Match
 import type { PlayerRoundScope } from './kast.js';
 import { prepareMatchStatistics } from './match-statistics.js';
 import { TRADE_WINDOW_SECONDS } from './trades.js';
+import { recordMultiKill } from './player-splits.js';
 
 export { buildCanonicalTradeLinks, H2_E2_TRADE_CONTRACT_VERSION, TRADE_WINDOW_SECONDS,
   type CanonicalTradeLink, type CanonicalTradeResult, type SameTickPolicy } from './trades.js';
 export { measureKastRounds, playerRoundScope, statisticsTrades, storedKastRoundCount, type PlayerRoundScope } from './kast.js';
 export { healthDamage, measureEnemyDamage, numericAttribute, prepareDamageMeasurements } from './damage.js';
 export { prepareMatchStatistics, type PreparedMatchStatistics } from './match-statistics.js';
+export { withPlayerSplits } from './player-splits.js';
 
 export const FEATURE_VERSION = 'm2-0.1.0' as const;
 
@@ -288,7 +290,7 @@ export function computeMatchAnalytics(
       : current.economy.freezeRoundsObserved === current.roundsPlayed ? 'AVAILABLE' : 'PARTIAL';
     for (const round of match.rounds) {
       const count = killsByRoundPlayer.get(`${round.id}:${current.playerId}`) ?? 0;
-      if (count === 2) current.multiKills.two += 1; else if (count === 3) current.multiKills.three += 1; else if (count === 4) current.multiKills.four += 1; else if (count >= 5) current.multiKills.five += 1;
+      recordMultiKill(current.multiKills, count);
     }
   }
 

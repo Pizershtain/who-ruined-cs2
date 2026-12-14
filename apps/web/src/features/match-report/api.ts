@@ -1,4 +1,4 @@
-import { matchAnalyticsSchema, matchDataSchema, scoringReportSchema, type MatchData, type ScoringReport } from '@who-ruined/contracts';
+import { matchAnalyticsResponseSchema, matchDataSchema, scoringReportSchema, type MatchData, type ScoringReport } from '@who-ruined/contracts';
 import { ApiClientError, request } from '../../shared/api/transport.js';
 
 export async function getMatch(id: string, signal: AbortSignal): Promise<MatchData> {
@@ -8,7 +8,7 @@ export async function getMatch(id: string, signal: AbortSignal): Promise<MatchDa
 }
 
 export async function getMatchAnalytics(id: string, signal: AbortSignal) {
-  const result = await request(`/api/v1/matches/${encodeURIComponent(id)}/analytics`, { signal }, matchAnalyticsSchema);
+  const result = await request(`/api/v1/matches/${encodeURIComponent(id)}/analytics`, { signal }, matchAnalyticsResponseSchema);
   if (result.matchId !== id) throw new ApiClientError('INVALID_RESPONSE');
   return result;
 }

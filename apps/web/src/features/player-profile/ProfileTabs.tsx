@@ -1,48 +1,43 @@
-import { useId, type KeyboardEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-export type ProfileTab = 'stats' | 'matches' | 'about';
-
-export function useProfileTabs(personal: boolean, linked: boolean) {
-  const [search, setSearch] = useSearchParams();
-  const requested = search.get('tab');
-  const tab: ProfileTab = requested === 'stats' || requested === 'matches' || (personal && requested === 'about')
-    ? requested : personal && !linked ? 'about' : 'stats';
-  const select = (next: ProfileTab, replace = false) => {
-    const params = new URLSearchParams(search);
-    params.set('tab', next);
-    setSearch(params, { preventScrollReset: true, replace });
-  };
-  return { tab, select, id: useId() };
+// Existing Steam callbacks and bookmarks still target ?tab=about or ?tab=matches.
+export function useProfileSection(ready: boolean) {
+  const [search] = useSearchParams();
+  const target = search.get('tab');
+  const current = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !target || !['about', 'matches', 'stats'].includes(target)) {
+      current.current = null;
+      return;
+    }
+    if (current.current === target) return;
+    const element = document.getElementById('ac-' + target);
+    if (!element) return;
+    current.current = target;
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ block: 'start' });
+  }, [ready, target]);
 }
 
-export function ProfileTabs({ id, personal, tab, select }: {
-  id: string; personal: boolean; tab: ProfileTab; select: (tab: ProfileTab) => void;
-}) {
-  const { t, i18n } = useTranslation('player');
-  const options = [
-    { tab: 'stats', label: t('profile-tab-stats', 'Statistics') },
-    { tab: 'matches', label: t('profile-tab-matches', 'All matches') },
-    ...(personal ? [{ tab: 'about' as const, label: t('profile-tab-about', 'About me') }] : []),
-  ] as const;
-  function focusTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const key = event.key;
-    if (key !== 'Home' && key !== 'End' && key !== 'ArrowLeft' && key !== 'ArrowRight') return;
-    event.preventDefault();
-    const forward = key === (i18n.dir() === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
-    const next = key === 'Home' ? 0 : key === 'End' ? options.length - 1 : (index + (forward ? 1 : -1) + options.length) % options.length;
-    const option = options[next];
-    if (!option) return;
-    document.getElementById(`${id}-tab-${option.tab}`)?.focus();
-    select(option.tab);
-  }
+export type ProfileSide = 'all' | 'CT' | 'T';
 
-  return <div className="profile-tabs" role="tablist" aria-label={t('persistent-profile', 'Player profile')}>
-    {options.map((option, index) => <button key={option.tab} type="button" role="tab" id={`${id}-tab-${option.tab}`}
-      aria-selected={tab === option.tab} aria-controls={`${id}-panel-${option.tab}`}
-      tabIndex={tab === option.tab ? 0 : -1} onClick={() => select(option.tab)} onKeyDown={event => focusTab(event, index)}>
-      {option.label}
-    </button>)}
-  </div>;
+export function SideTabs({ side, onChange }: { side: ProfileSide; onChange: (side: ProfileSide) => void }) {
+  const { t } = useTranslation('player');
+  return (
+    <div className="ac-actions ac-segments" role="group" aria-label={t('profile-side', 'Player side')}>
+      {(['all', 'CT', 'T'] as const).map((item) => (
+        <button
+          key={item}
+          type="button"
+          className="button secondary"
+          aria-pressed={side === item}
+          onClick={() => onChange(item)}
+        >
+          {item === 'all' ? t('profile-overall', 'Overall') : item}
+        </button>
+      ))}
+    </div>
+  );
 }

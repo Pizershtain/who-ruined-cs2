@@ -1,0 +1,77 @@
+/* Keep the compact strip available while scrolling when the side column does not fit. */
+html:has(.report-nav[data-markers="false"]) { scroll-padding-block-start: calc(var(--site-header-height) + 76px); }
+.report-nav:not([hidden]) {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  border: 1px solid #493a30;
+  background: var(--panel-base);
+  border-radius: 10px;
+}
+.report-nav[data-markers="false"] { position: sticky; inset-block-start: calc(var(--site-header-height) + 6px); z-index: 6; }
+.match-view > .report-nav { margin-block-start: 20px; }
+.match-view > .report-nav + .mr-section { margin-block-start: 28px; }
+.pr-report > .report-nav { margin-block: -1.75rem -1.5rem; }
+.pr-report #player-comparison .mr-comparison { margin-block: 0; }
+.report-nav a {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  padding-inline: 12px;
+  min-height: 44px;
+  font: 600 14px/20px var(--font-ui);
+  color: var(--text-2);
+  border-radius: 6px;
+}
+.report-nav a:hover { background: var(--surface-solid); color: var(--text); }
+.report-nav a[aria-current] { color: var(--on-accent); background: var(--accent); }
+.report-nav a:focus-visible { outline-offset: -3px; }
+.report-nav a[aria-current]:focus-visible { outline-color: var(--on-accent); }
+@media (width < 48rem) {
+  .report-nav:not([hidden]) { padding: 3px; }
+  .report-nav a { font-size: 13px; line-height: 18px; }
+  .pr-report > .report-nav { margin-block: -.75rem -.5rem; }
+}
+.report-markers {
+  position: fixed;
+  z-index: 6;
+  background: linear-gradient(#493a30, #493a30) center / 1px calc(100% - 40px) no-repeat;
+}
+.report-markers a { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; }
+.report-markers a::before, .report-markers a::after { content: ''; position: absolute; border-radius: 50%; }
+.report-markers a::before { width: 16px; height: 16px; background: var(--bg); }
+.report-markers a::after { width: 8px; height: 8px; background: #877261; }
+.report-markers a:is([aria-current], :focus-visible, :hover)::before { width: 18px; height: 18px; border: 1px solid var(--accent); }
+.report-markers a:is([aria-current], :focus-visible, :hover)::after {
+  background: var(--accent); transform: scale(1.25); box-shadow: 0 0 12px #ffc47373;
+}
+.report-markers span {
+  position: absolute;
+  inset-inline-end: 100%;
+  width: max-content;
+  max-width: min(22rem, 55vw);
+  padding: 10px 14px;
+  background: var(--panel-base);
+  border: 1px solid #493a30;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+}
+.report-markers[data-dismissed="false"] a:is(:hover, :focus-visible) span { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .report-markers span { transition: opacity var(--dur) var(--ease-out); }
+  .report-nav a, .report-markers a::after {
+    transition: color var(--dur), background-color var(--dur), box-shadow var(--dur), transform var(--dur);
+  }
+}

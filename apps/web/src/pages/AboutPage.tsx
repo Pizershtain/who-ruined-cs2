@@ -1,41 +1,43 @@
 import { AnalysisSteps } from '../shared/ui/AnalysisSteps.js';
+import { mapRadar } from '../shared/map-art.js';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Disclosure, Icon, SignalIllustration, Story } from '../shared/ui/index.js';
+import './about.css';
 
-/** How the analysis works, told as stories: pipeline, what is visible today, what stays open. */
 export function AboutPage() {
   const { t } = useTranslation('about');
   const { t: home } = useTranslation('home');
   const { t: match } = useTranslation('match');
-  const facts = [
-    { icon: 'rounds' as const, title: t('facts', 'What you can see today'), text: t('facts-text', 'Parsed players, roster-based teams, rounds, K/D/A and recorded events. Additional match metrics appear when the analysis service provides them. Teams stay together when T and CT sides switch.') },
-    { icon: 'chart' as const, title: match('active-rating', 'Experimental participation rating'), text: match('rating-noncausal', 'This uncalibrated score describes measured participation. It is not proof of tactical blame or intent.') },
-    { icon: 'warning' as const, title: t('uncertainty', 'Gaps stay visible'), text: t('uncertainty-text', 'A dash means unavailable, not zero. Partial matches show their quality issues. An ordinary death is never presented as a proven mistake.') },
-    { icon: 'upload' as const, title: t('data', 'Where your data goes'), text: home('recent-note', 'Stored on this analysis server') },
-  ];
-  return <article className="about-page">
-    <Story hero label={t('eyebrow', 'Behind the analysis')} title={t('title', 'Evidence over assumptions.')} lead={t('intro', 'A scoreboard describes what happened. Understanding why takes context. We keep those two things separate.')}
-      actions={<Link className="button primary" to="/analyze">{t('start', 'Analyze a match')}<Icon name="arrow" size={18}/></Link>}>
-      <SignalIllustration/>
-    </Story>
-    <Story alt band label={home('workflow', 'How analysis works')} title={t('pipeline-title', 'From demo to report')} lead={home('step-understand-text', 'Available facts, with gaps clearly marked.')}>
-      <AnalysisSteps/>
-    </Story>
-    <Story label={t('facts', 'What you can see today')} title={t('uncertainty', 'Gaps stay visible')} lead={t('uncertainty-text', 'A dash means unavailable, not zero. Partial matches show their quality issues. An ordinary death is never presented as a proven mistake.')}>
-      <div className="about-grid">{facts.map((fact) => <section key={fact.title}><Icon name={fact.icon}/><h3>{fact.title}</h3><p>{fact.text}</p></section>)}</div>
-    </Story>
-    <Story alt band label={t('faq-title', 'Questions, answered')} title={t('faq-title', 'Questions, answered')} lead={t('faq-metrics', 'How should I read the metrics?')}>
-      <div className="faq">{[
-        { question: t('faq-missing', 'Why are some values unavailable?'), answer: t('uncertainty-text', 'A dash means unavailable, not zero. Partial matches show their quality issues. An ordinary death is never presented as a proven mistake.') },
-        { question: t('faq-ratings', 'Where are the ratings?'), answer: match('rating-noncausal', 'This uncalibrated score describes measured participation. It is not proof of tactical blame or intent.') },
-        { question: t('faq-metrics', 'How should I read the metrics?'), answer: match('metric-definitions-rating', 'ADR is average damage per verified round. KAST is the percentage of rounds with a kill, assist, survival or trade. The dimensionless rating is experimental, uncalibrated and not a claim of intentional harm.') },
-        { question: t('faq-storage', 'Where is my demo stored?'), answer: home('recent-note', 'Stored on this analysis server') },
-      ].map((item) => <Disclosure variant="quiet" className="faq-item" level={3} key={item.question} title={item.question}><p>{item.answer}</p></Disclosure>)}</div>
-    </Story>
+  const { t: common } = useTranslation();
+  const questions = [
+    [t('guide-files', 'Which recordings can I upload?'), t('guide-files-answer', 'Choose up to three unpacked CS2 .dem files of up to 512 MiB each.')],
+    [t('faq-ratings', 'Where are the ratings?'), t('guide-rating-answer', 'Select a name in the scoreboard and open the player report. The rating section shows the starting value and how each group of actions affected it.')],
+    [t('faq-metrics', 'How should I read the metrics?'), match('metric-definitions-rating', 'ADR is average damage per verified round. KAST is the percentage of rounds with a kill, assist, survival or trade. The dimensionless rating is experimental, uncalibrated and not a claim of intentional harm.')],
+    [t('faq-missing', 'Why are some values unavailable?'), t('uncertainty-text', 'A dash means unavailable, not zero. Partial matches show their quality issues. An ordinary death is never presented as a proven mistake.')],
+    [t('faq-storage', 'Where is my demo stored?'), home('recent-note', 'Stored on this analysis server')],
+  ] as const;
+  return <article className="guide-page">
+    <header>
+      <p className="kit-eyebrow">{home('upload-kicker', 'Demo analysis')}</p>
+      <h1>{common('nav-method', 'How it works')}</h1>
+    </header>
+    <AnalysisSteps/>
+    <section className="guide-help">
+      <div><p className="kit-eyebrow">{t('guide-help', 'Help')}</p><h2>{t('faq-title', 'Questions, answered')}</h2></div>
+      <dl>{questions.map(([question, answer]) => <div key={question}><dt>{question}</dt><dd>{answer}</dd></div>)}</dl>
+    </section>
+    <footer><Link className="button primary" to="/analyze">{t('guide-go', 'Go to upload')}</Link></footer>
   </article>;
 }
 export function NotFoundPage() {
+  const radar = mapRadar('de_cache');
   const { t } = useTranslation();
-  return <section className="not-found"><div className="lost-coordinate" aria-hidden="true">404</div><SignalIllustration mode="lost"/><p className="eyebrow">404</p><h1>{t('page-not-found', 'Page not found')}</h1><p>{t('page-not-found-note', 'This link does not lead to a report. Head back and choose a match.')}</p><Link className="button primary" to="/"><Icon name="back" size={18}/>{t('return-home', 'Back to home')}</Link></section>;
+  return <section className="lost-page">
+    <div><p className="kit-eyebrow">{t('error-404', 'Error 404')}</p>
+      <h1>{t('page-not-found', 'Page not found')}</h1>
+      <p>{t('page-not-found-note', 'This link does not lead to a report. Head back and choose a match.')}</p>
+      <Link className="button primary" to="/">{t('return-home', 'Back to home')}</Link>
+    </div>
+    <div aria-hidden="true">{radar && <img alt="" src={radar}/>}404</div>
+  </section>;
 }

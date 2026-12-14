@@ -102,12 +102,12 @@ describe('synthetic comparison rendering', () => {
         { id: 'sub', displayName: 'Synthetic substitute', teamId: 'team-2', steamId },
       ],
     };
-    const html = renderToStaticMarkup(<MatchPlayerComparison match={match}/>);
+    const html = renderToStaticMarkup(<MemoryRouter><MatchPlayerComparison match={match}/></MemoryRouter>);
     expect(html.match(/<select/g)).toHaveLength(2);
     expect(html).toContain('Synthetic substitute');
     expect(html).toContain('Not available yet');
     expect(html).not.toContain('comparison-track');
-    expect(renderToStaticMarkup(<MatchPlayerComparison match={{ ...match, players: match.players.slice(0, 1) }}/>)).not.toContain('<select');
+    expect(renderToStaticMarkup(<MemoryRouter><MatchPlayerComparison match={{ ...match, players: match.players.slice(0, 1) }}/></MemoryRouter>)).not.toContain('<select');
   });
 
   it('requires an authenticated account before loading comparison history', () => {

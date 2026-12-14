@@ -1,8 +1,12 @@
 export { AnalyticsNotice } from './AnalyticsNotice.js';
 export { Charts } from './Charts.js';
 export { MatchReport } from './MatchReport.js';
+export { MetricCards } from './PlayerDetails.js';
 export { Scoreboard } from './Scoreboard.js';
 export { ReportNav } from './ReportNav.js';
 export { RoundHistory } from './RoundHistory.js';
-export { getScoringReport } from './api.js';
+export { RoundTimeline } from './RoundTimeline.js';
+export { ReportFields, reportTitle, useMatchFormat } from './ReportFields.js';
+export { getMatchAnalytics, getScoringReport } from './api.js';
 export { useAnalytics, useMatch, matchReportKeys } from './queries.js';
+export { ReportView, useReportView } from './ReportView.js';

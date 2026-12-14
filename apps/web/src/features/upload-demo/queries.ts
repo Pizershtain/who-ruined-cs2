@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { getJob, getMatches } from './api.js';
+import { uploadQueue } from './upload-queue.js';
 
 export const uploadDemoKeys = {
   matches: ['matches'] as const,
@@ -16,9 +18,10 @@ export function useRecentMatches() {
   });
 }
 
-export function useAnalysisJob(jobId: string) {
-  return useQuery({
+export function useAnalysisJob(jobId: string, enabled = true) {
+  const query = useQuery({
     queryKey: uploadDemoKeys.job(jobId),
+    enabled,
     queryFn: ({ signal }) => getJob(jobId, signal),
     refetchOnWindowFocus: true,
     refetchInterval: (state) => {
@@ -26,4 +29,8 @@ export function useAnalysisJob(jobId: string) {
       return state.state.data && ['COMPLETED', 'PARTIAL', 'FAILED', 'CANCELLED'].includes(state.state.data.status) ? false : 2000;
     },
   });
+  useEffect(() => {
+    if (query.data) uploadQueue.finish(query.data);
+  }, [query.data]);
+  return query;
 }

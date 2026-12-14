@@ -8,15 +8,16 @@ The frontend owns routing, interaction, accessibility, localization, responsive 
 
 Server DTOs come from `@who-ruined/contracts`. A view adapter may reorganize a DTO for rendering, but it must preserve roster `teamId`, `null`, availability, coverage and typed errors.
 
-## Arena interface
+## Product interface
 
-The shared [tokens](../apps/web/src/index.css) set the warm palette, type scales, focus ring, surfaces and motion durations. The [Arena layout](../apps/web/src/app/arena.css) applies them across routes. Use Inter for prose and JetBrains Mono for scores and aligned measurements. Use amber for primary actions and selection, roster colours for team identity and labelled status colours for availability.
+The [base tokens](../apps/web/src/index.css) and [UI kit](../apps/web/src/app/kit.css) define the palette, focus ring, surfaces and type scale. Use the bundled Montserrat for headings, Inter for prose and JetBrains Mono for aligned measurements. Use amber for primary actions and selection, roster colours for team identity and labelled status colours for availability.
 
 - Use `.button.primary` for the main action, `.secondary` for alternatives, `.ghost` for low-emphasis actions such as showing a password, and `.destructive` for removing a binding. Icon-only controls need accessible names. Use `Disclosure` for inline details and `Sheet` for modal content. A loading placeholder occupies the same region as the result. Transfers use XHR progress and jobs use their reported stage.
 - The sticky header groups navigation and account controls behind one disclosure below 56rem. The language control stays visible. Both controls support keyboard operation, Escape and focus return. Position overlays with logical insets and keep translated labels wrappable.
-- The match cover pairs each roster label with its reported final score. Vite reads the active [radar catalogue](../scripts/radar-catalog.json) at build time. Known maps use their shipped decorative radar. Unknown maps use the same textured surface. Replay uses its own version-bound calibration.
-- The scoreboard opens ahead of awards. Its player card links to the match-specific player report and reads the same metrics as the table. Round strips use confirmed winning roster IDs. Wide tables scroll inside their labelled region. At narrow widths, use the player list with expandable metrics.
-- Keep the ASCII landing background, use solid surfaces under dense content and reserve prominent display type for the match identity. Use the existing 120–240 ms motion tokens for controls. Respect reduced motion, including programmatic scrolling. The Full HD and wider type tiers remain in the base stylesheet.
+- The [map artwork adapter](../apps/web/src/shared/map-art.ts) selects a background, thumbnail or icon from files catalogued by Vite under `public/who-ruined/maps`. Report headers choose one of the map’s full-size views on entry. Reuse it across filters. Unknown maps keep their supplied name and a neutral fallback. The [artwork inventory](map-art-sources.json) records dimensions, source URLs and SHA-256 for 210 backgrounds and 51 covers. Replay uses its own version-bound [radar catalogue](../scripts/radar-catalog.json).
+- Report navigation uses stable section IDs for deep links. Wide screens show side markers when the gutter fits them. The match report also has an opening strip. The [view switcher](../apps/web/src/features/match-report/ReportView.tsx) starts on the full report. Four cyclic sections retain independent side filters, the selected player and the chosen round. The compact navigation supports arrow keys, Home and End.
+- [Sharing](../apps/web/src/shared/ui/ShareButton.tsx) captures the selected block locally as a PNG. Its heading includes the map and score or the public nickname. Keep private settings outside the capture and mark controls with `data-share-exclude`. A browser without native file sharing can download the image.
+- The [walkthrough](../apps/web/src/shared/ui/AnalysisSteps.tsx) follows document scrolling through four illustrated chapters. Tabs, keyboard navigation and horizontal swipes can jump to a chapter. Reduced motion disables the panorama effects. Keep those sample figures separate from report data.
 
 ## Module layout
 
@@ -59,11 +60,12 @@ Thin pages compose capabilities:
 | `/analyze` | demo upload and recent matches |
 | `/jobs/:jobId` | queued/processing/completed job |
 | `/matches/:matchId` | match report, rating and replay |
-| `/matches/:matchId/replay` | public full 2D viewer with direct round, tick and player links |
+| `/matches/:matchId/replay` | full 2D and 3D viewer with direct round, tick and player links |
 | `/matches/:matchId/players/:playerId` | player report and explanation |
 | `/players/:steamId` | persistent player profile and paginated match history |
 | `/register` | account creation with an optional manual SteamID64 and immediate sign-in |
-| `/profile` | signed-in player's selected profile, upload and About me |
+| `/profile` | signed-in player's profile, match history and account settings |
+| `/profile/analytics` | personal analytics, match selection, filters and period comparison |
 | `/login` | local password sign-in |
 | `/about` | product/method overview |
 | `/preview/:scenario?` | development or demo-build synthetic states only |
@@ -83,6 +85,8 @@ Query keys are centralized per capability and tested for invalidation compatibil
 
 Vite proxies same-origin `/api` requests to `API_URL` and removes the development Origin header. Direct API clients still obey the configured CORS allow-list.
 
+The analytics response can include [player-splits@1](../packages/features/src/player-splits.ts) alongside existing player fields. The API reads stored facts and binds each played round to its observed side. Older responses without the extension remain valid. Missing or incompatible evidence leaves the relevant view unavailable. The UI displays cumulative timeline rows from the response without recomputing ADR or awards.
+
 ## Rating and explanation
 
 The match and player pages accept the stored H2 and H3 rating and explanation contracts. H2 reports contain six families. H3 adds round impact with independent coverage. The player page displays the supplied reconstruction, observed and withheld rounds, and links to the recorded rounds and events. A missing contribution displays as unavailable, and a measured zero displays as zero.
@@ -97,7 +101,7 @@ The match report lists persisted EVP awards. The player radar displays seven of 
 
 Playback starts paused. Position interpolation and short aim transitions remain enabled with `prefers-reduced-motion` because they convey replay movement. A player appears only once their first recorded position is reached. Hovering a visible marker shows its nickname. Clicking the marker or using the roster or player selector highlights that player.
 
-In the full viewer, Space toggles playback and Left/Right seek by five seconds when focus is outside interactive controls. The kill feed is rebuilt from the selected round's stored events and the current playback tick. Optional event times start at zero for each round. Reduced-motion mode suppresses decorative feed animation. The compact replay stays available in round details and important moments.
+In the full viewer, Space toggles playback and Left/Right seek by five seconds outside interactive controls. The 2D event log lists the round's recorded events and marks the latest reached entry. The opening duel selects the closest recorded snapshot. The bomb indicator uses recorded events and only shows time remaining when the explosion tick is known. The compact viewer stays available in round details and important moments.
 
 The client requests replay metadata version 2, loads the selected map's real radar image, and offers altitude layers when supplied. Failed image loads have a retry action; no player markers are shown over an absent or invented map. See [map assets, updates and Workshop extension](replay-maps.md) for the catalogue workflow and version limitations.
 
@@ -113,7 +117,9 @@ The browser does not reopen the demo or synthesize unseen player positions.
 
 ## Upload and job progress
 
-Upload percentage comes only from XHR transfer events. Once the file is accepted, the UI shows named job stages rather than invented processing percentages or completion times.
+The [transfer queue](../apps/web/src/features/upload-demo/upload-queue.ts) accepts up to three unpacked .dem files of up to 512 MiB each. Each transfer has independent validation, cancellation and retry. Only server-issued receipt IDs and an interruption flag persist in session storage. The Steam tab validates link or code syntax locally. The service currently requires a demo file for analysis.
+
+XHR transfer events supply upload percentages. After acceptance, the UI shows the reported job stage.
 
 Cancellation stops the local transfer; it does not claim to cancel an already accepted server job. A refresh restores state from `GET /jobs/:id`.
 
@@ -125,11 +131,11 @@ Use the Docker Gateway at `http://127.0.0.1:5173` for same-origin Auth, Profiles
 
 Persistent profiles use the validated SteamID64 and the supplied aggregate, revision string, freshness state and history cursor. They render H3 families per policy, awards and seven radar axes using the existing normalization caps. A retained summary remains visible during synchronization or a refresh failure. [Profiles integration](profiles-aggregation-frontend-handoff.md)
 
-Successful sign-in opens `/profile`. The same player page renders public and personal routes. The personal route loads the current account's manual SteamID and in-game nickname from Auth. The user can edit the setting on About me if Profiles is unavailable. The compact uploader in the header uses the workspace upload form and its existing Smart Upload behavior.
+Successful sign-in opens `/profile`. The same player page renders public and personal routes. The personal route loads the current account's manual SteamID and in-game nickname from Auth. The user can edit the setting on About me if Profiles is unavailable.
 
 The personal profile links to [player analytics](../apps/web/src/features/player-profile/analytics/README.md) at `/profile/analytics`. That route loads on demand outside standalone demo mode. It uses the current account's binding, redirects guests to sign-in and sends unlinked users to the About me tab.
 
-The selected tab is reflected by `?tab=stats`, `?tab=matches` or `?tab=about`. Statistics requests three recent matches. Opening All matches starts a separate 20-match cursor query. Opened tabs keep their local state, and history keys include the SteamID64 and page size. Private account-link queries are keyed by user UUID and released when the personal screen unmounts.
+Bookmarks with `?tab=stats`, `?tab=matches` or `?tab=about` open the corresponding section. History loads in pages of 20. Choosing CT or T requests side statistics for up to the latest 20 matches of the selection and reports coverage. Match ratings and awards retain their original scope.
 
 ## Errors and retained data
 
@@ -164,7 +170,7 @@ Do not use acknowledgement to hide an unreviewed translation.
 
 ## Accessibility and responsive behavior
 
-At widths up to 760px, the scoreboard uses player cards with K/D/A, the selected group's first metric and the rating. The group's remaining metrics are available in each card's disclosure. Wider layouts use the table; both views share metric formatting and sorting. Group selection resets sorting to rating descending.
+Roster tables and the compact layout use the same validated metric and sorting state. Shared scoreboard URLs preserve `scoreScope`, `scoreSort` and `scoreDir`. Multiple or unsupported values are ignored.
 
 The upload workspace keeps the file picker near the page heading, followed by recent matches. Decorative landing-page sizing does not apply to this route.
 

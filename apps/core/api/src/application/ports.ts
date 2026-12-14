@@ -123,7 +123,7 @@ export abstract class MatchCommandPort {
 export interface StoredMatchArtifact {
   match: MatchData;
   analytics: MatchAnalytics | null;
-  legacyStatisticsScope?: import('@who-ruined/features').PlayerRoundScope;
+  statisticsScope?: import('@who-ruined/features').PlayerRoundScope;
 }
 
 export abstract class ArtifactReaderPort {

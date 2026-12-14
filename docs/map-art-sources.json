@@ -1,0 +1,2455 @@
+{
+  "/who-ruined/maps/ar_baggage/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_baggage_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 252722,
+    "sha256": "9b8157aad4e21bf0b4f7c1b5314af33646344a9e86c931e345ce41fe1f3e8190"
+  },
+  "/who-ruined/maps/ar_baggage/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_baggage_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 200458,
+    "sha256": "c6784a3772cb3098d5d6ffff6b5f7c40cf95f68ce38461fae2c5f82fca662fed"
+  },
+  "/who-ruined/maps/ar_baggage/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_baggage_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 240114,
+    "sha256": "5a2eefadc3a37371c53c8f5e9f8731e9f4d02fc497cb11a489702caba59c602a"
+  },
+  "/who-ruined/maps/ar_baggage/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_baggage_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 271816,
+    "sha256": "131872f786416b46cf3a63da7fda3d6c01d26d830553a783f6ab4d4344e267cf"
+  },
+  "/who-ruined/maps/ar_baggage/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_baggage_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 158868,
+    "sha256": "d85a472e1ea18a9bbb7c9372d78440d967b67710c71054ace6a8308c2ab209ff"
+  },
+  "/who-ruined/maps/ar_baggage/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_baggage_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 37580,
+    "sha256": "ddf4be39219b1d743851a41e86bd1c7f1cd22daaa41be64b9dcb20d16703eef8"
+  },
+  "/who-ruined/maps/ar_pool_day/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_pool_day_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 240944,
+    "sha256": "4dc74b82e6db5a547c6470b0d8bec5671f123b1f9d707d668a08ad3fd02f02d7"
+  },
+  "/who-ruined/maps/ar_pool_day/background-02.webp": {
+    "source": "Valve CS2 · maps/ar_pool_day.vpk · panorama/images/map_icons/screenshots/1080p/ar_pool_day_1_png.vtex_c",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 222282,
+    "sha256": "ff8d55a8282b3e70e2a3da64301b888b5400af8e69c8dfd6a95d78d3d24a3da3"
+  },
+  "/who-ruined/maps/ar_pool_day/background-03.webp": {
+    "source": "Valve CS2 · maps/ar_pool_day.vpk · panorama/images/map_icons/screenshots/1080p/ar_pool_day_2_png.vtex_c",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 298502,
+    "sha256": "6763c8daca5ffb22f9f03cfd5e146fb0d568fe95492960d652e0ad8b762e1f7c"
+  },
+  "/who-ruined/maps/ar_pool_day/background-04.webp": {
+    "source": "Valve CS2 · maps/ar_pool_day.vpk · panorama/images/map_icons/screenshots/1080p/ar_pool_day_3_png.vtex_c",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 265144,
+    "sha256": "4557153c282bf7f5c73f8f877eed633c0f42a3f23bd1214891c6ee0cfe1ef738"
+  },
+  "/who-ruined/maps/ar_pool_day/background-05.webp": {
+    "source": "Valve CS2 · maps/ar_pool_day.vpk · panorama/images/map_icons/screenshots/1080p/ar_pool_day_4_png.vtex_c",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 404706,
+    "sha256": "532f533ecf506cd006a4478d3ad7b80605f6cbd1f24f9ffae6be3a6cf13a3d4e"
+  },
+  "/who-ruined/maps/ar_pool_day/background-06.webp": {
+    "source": "Valve CS2 · maps/ar_pool_day.vpk · panorama/images/map_icons/screenshots/1080p/ar_pool_day_5_png.vtex_c",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 318926,
+    "sha256": "11d5a9a51455a630d8e7da4060e8ed467fa26a38df132536f23cd1eee187df9c"
+  },
+  "/who-ruined/maps/ar_pool_day/background-07.webp": {
+    "source": "Valve CS2 · maps/ar_pool_day.vpk · panorama/images/map_icons/screenshots/1080p/ar_pool_day_6_png.vtex_c",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 278044,
+    "sha256": "c7328ea5bff49a60dc52a6d860ea395696a302e6a2d0e2ccf86f891bb7c2e830"
+  },
+  "/who-ruined/maps/ar_pool_day/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_pool_day_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 48210,
+    "sha256": "77eab1b760e2b1234696b9dba8944b2ca70a7711341ae6736d03e9958edf7d34"
+  },
+  "/who-ruined/maps/ar_shoots/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 534346,
+    "sha256": "a74ceca83b140432abe3d49c365926a625a13aaa1a8d999c88e8807c1e8b9cf9"
+  },
+  "/who-ruined/maps/ar_shoots/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 500718,
+    "sha256": "6cc9b9b4454cc26d9e8585ac932e27c47491f2fa73dc894bfe40193cf3edec45"
+  },
+  "/who-ruined/maps/ar_shoots/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 461692,
+    "sha256": "4aebf8aebef9c13eeddddfce5103620555d15231ece700f084304e9d1000b191"
+  },
+  "/who-ruined/maps/ar_shoots/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 586856,
+    "sha256": "f93cefca8dab9f6560b6f27f67573a3570a5097668789d52c4c98717b8a9996b"
+  },
+  "/who-ruined/maps/ar_shoots/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 356590,
+    "sha256": "c4f0d8874d42a12edb4b8203ab58cc4272be4b8620b811d4425ee50a7e0abade"
+  },
+  "/who-ruined/maps/ar_shoots/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 83536,
+    "sha256": "9c762a30d8895b46545557de8a0766dfa33db079b9ce8eb439acbb15ce35ca84"
+  },
+  "/who-ruined/maps/ar_shoots_night/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_night_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 322012,
+    "sha256": "45861608c56eee6bac07504be0db5673a94d711b9efc9e054f698f29119c971e"
+  },
+  "/who-ruined/maps/ar_shoots_night/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_night_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 426078,
+    "sha256": "faf2285273ed18e7948381cba4356fd4f80c7ba4f982f9cd8cde21d41061dcd1"
+  },
+  "/who-ruined/maps/ar_shoots_night/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_night_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 436590,
+    "sha256": "3ad40915de59fcb12e19099b4040522a3efc6572fe7fbca23482ab867b3941f2"
+  },
+  "/who-ruined/maps/ar_shoots_night/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_night_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 331328,
+    "sha256": "6ced44fd625ff9c93320b6146090bd0c8abf3f77291b12a1fddb3212142f3ca1"
+  },
+  "/who-ruined/maps/ar_shoots_night/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_night_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 293334,
+    "sha256": "c418b5effa4ebeed00692c8fb8b8258d3177e7f69ea06998b4f8d1383acdef0c"
+  },
+  "/who-ruined/maps/ar_shoots_night/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/ar_shoots_night_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 65618,
+    "sha256": "e52c0b05714b541c114c4539d31a3a9089cb53be71bbb048a761bc3b26f283c9"
+  },
+  "/who-ruined/maps/cs_italy/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_italy_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 326690,
+    "sha256": "9f5d4167c49758ee7b908c94297d7fddb6a61eaec0773e567d7a2e58e2b4fa6d"
+  },
+  "/who-ruined/maps/cs_italy/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_italy_0_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 252092,
+    "sha256": "90b0f4ed77f8c8300f1411927b91642cd6e1490387a26a89f6afa25d62654d16"
+  },
+  "/who-ruined/maps/cs_italy/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_italy_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 186550,
+    "sha256": "2a1646f6775b51819ace27958eb6d3104382b472f0b820c9ed57f88eda31d8a2"
+  },
+  "/who-ruined/maps/cs_italy/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_italy_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 232390,
+    "sha256": "e2e077818abc914f3d39c4d5a942bbba3a08312b62116e3edde4669843fb090d"
+  },
+  "/who-ruined/maps/cs_italy/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_italy_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 309800,
+    "sha256": "464a469be1aaef4069eea01ef83103c0060c0ff35ea7924c549c9ed5e303defc"
+  },
+  "/who-ruined/maps/cs_italy/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_italy_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 28162,
+    "sha256": "bc092349eb4d82b9111e680a25833e1507b6fbaa9dc33d228178c543351ca67b"
+  },
+  "/who-ruined/maps/cs_office/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_office_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 280102,
+    "sha256": "accd543a83f67bca8e896fa408a221699d7f727d03c389d985210d8bb0340194"
+  },
+  "/who-ruined/maps/cs_office/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_office_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 139116,
+    "sha256": "dec175cbadb865c909a7bf94645259aaefd67b9d94b09aa6aee699772da7554e"
+  },
+  "/who-ruined/maps/cs_office/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_office_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 311178,
+    "sha256": "755b3a2f20a37fb88e4663946b79e588c697d677fe32d71735683e4a03498422"
+  },
+  "/who-ruined/maps/cs_office/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_office_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 221116,
+    "sha256": "bd8c7da1f294306fb00f1c4c644bdf24f951b1d350302bfdaf0eab5b84307efa"
+  },
+  "/who-ruined/maps/cs_office/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_office_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 211108,
+    "sha256": "740fd0820b5a7f6b6355441776897faddae7374e5fa53ae0cc4c048736fcf06f"
+  },
+  "/who-ruined/maps/cs_office/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_office_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 20894,
+    "sha256": "e45929915cc8857854659c1dcc1ee90d4817db2033b3e7522c3c58a16950cf71"
+  },
+  "/who-ruined/maps/cs_shelter/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 151786,
+    "sha256": "c980218e64bf29f5037dca8477b6b433e6512ac5f61b757c67d54a02e821c434"
+  },
+  "/who-ruined/maps/cs_shelter/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 449324,
+    "sha256": "99abf976794f76887c410082bda0bbb00c585505ebb24a6f05e7815050401d95"
+  },
+  "/who-ruined/maps/cs_shelter/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 279344,
+    "sha256": "8a9f92905f6e63442bd07464b34b3cd5a7ab27df501f39a1f2a6ca5ec0eb74d7"
+  },
+  "/who-ruined/maps/cs_shelter/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 264480,
+    "sha256": "55b80c0ad779618ba7433ac94f88f2433df6c1f878defea9b148f3226c82b93a"
+  },
+  "/who-ruined/maps/cs_shelter/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 152470,
+    "sha256": "915cff1b3b2b1020c1bba7365d19280407db1c40a699dc5af6576607d5e1d56f"
+  },
+  "/who-ruined/maps/cs_shelter/background-06.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_5_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 269802,
+    "sha256": "35c23d7f394ef90d8384ddbb42c98b2f4ac4e09f9599a73ed74c0e3b33cdc5a0"
+  },
+  "/who-ruined/maps/cs_shelter/background-07.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_6_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 333896,
+    "sha256": "ecec3ed85077d8c4b034d2199a03acfd84dc86c9523eec3c09025465adbd5b2b"
+  },
+  "/who-ruined/maps/cs_shelter/background-08.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_7_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 137408,
+    "sha256": "e56a7c0350cbf6f4c9d015fa9f5ad7955b4c71440c2024e7542d79e16ae98f8c"
+  },
+  "/who-ruined/maps/cs_shelter/background-09.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_8_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 427784,
+    "sha256": "1c18d26d17788c2956c950fc1b3eae275a0ddd4124099f32450b229e1575fc51"
+  },
+  "/who-ruined/maps/cs_shelter/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_shelter_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 71174,
+    "sha256": "1fc35b46d0be1199f01221347d87c9e062531f3a371d984d07ab691f1cfe4467"
+  },
+  "/who-ruined/maps/de_ancient/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 292768,
+    "sha256": "bb868fa4a4b6c7cf74bd60806d9caef610127d809dc29f6bd6c361e5f5d8c021"
+  },
+  "/who-ruined/maps/de_ancient/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 530488,
+    "sha256": "4947fa105c6cf7e89e92d42bd4f4f1e9a74292c91f36d928ddfa99734f940345"
+  },
+  "/who-ruined/maps/de_ancient/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 485050,
+    "sha256": "86d7974a82caac5a965fea736bd403cc135d42cc221a06c1ad9422ee7e59206c"
+  },
+  "/who-ruined/maps/de_ancient/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 467942,
+    "sha256": "5b63d27ea2a4d50dcb73bd01374d2a8235dcdf8a31edc09e48059294be9d8172"
+  },
+  "/who-ruined/maps/de_ancient/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 336332,
+    "sha256": "734cefda471248e7cba5abe7d270714739e382b68c9aa6f321310bf7aac53780"
+  },
+  "/who-ruined/maps/de_ancient/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 84204,
+    "sha256": "387d1dd9398a56b5cf0e32bdb641706c58416a2c05d7d29b92083894c44d2ac6"
+  },
+  "/who-ruined/maps/de_ancient_night/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_night_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 168726,
+    "sha256": "f9e9ab16ae566b221f0cccc1ba23b454852c41d2dcb148e9878e01e33cc88b8e"
+  },
+  "/who-ruined/maps/de_ancient_night/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_night_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 360990,
+    "sha256": "40ffdb80efb066e304273696d0633d17f86154bf71ac8a7aca76b380ecd658b3"
+  },
+  "/who-ruined/maps/de_ancient_night/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_night_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 403630,
+    "sha256": "ad0f6966ae5a4dd516d7bf1d0ad0664524ef1f32a23ca70fc56ae1eee554f15f"
+  },
+  "/who-ruined/maps/de_ancient_night/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_night_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 301910,
+    "sha256": "bdeb45b68e63f000cdba19ee1dc90c5b05ac6319dbdd042edf8224f0d12c3a91"
+  },
+  "/who-ruined/maps/de_ancient_night/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_night_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 345864,
+    "sha256": "4e18230abd3adec13e46ccaa3b30cbf99301bf2a3b3c54ba63b79a12d873579f"
+  },
+  "/who-ruined/maps/de_ancient_night/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_ancient_night_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 56230,
+    "sha256": "14221b0f0079d5328189a3dfc25bf997bb2be69764b72614997f351d4cfc4799"
+  },
+  "/who-ruined/maps/de_anubis/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 259638,
+    "sha256": "b6301ce66ad199f753c27d47ec62a980e70f1ee76ffc014440fc57ba0747ea6b"
+  },
+  "/who-ruined/maps/de_anubis/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 259776,
+    "sha256": "3611c45e9aaf034bab9ab847810a4c77c92ee4fecc38d14cb770d825c5a345c9"
+  },
+  "/who-ruined/maps/de_anubis/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 261734,
+    "sha256": "00c1daa61e7231840a8340676bbbb51754778830086048b6d478178b05d39f76"
+  },
+  "/who-ruined/maps/de_anubis/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 278340,
+    "sha256": "edf2bd37d8a5a6581d892ecba511ed40a07b26fb07c6b06866cd530b55f3dd3b"
+  },
+  "/who-ruined/maps/de_anubis/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 248926,
+    "sha256": "4c6b1c2b26cc55578f4d77f3a6ad0f54d61a5f2bd50722fcaadad4593ebd3660"
+  },
+  "/who-ruined/maps/de_anubis/background-06.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_5_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 249646,
+    "sha256": "1f3ffff7e78c61ad484d56d4f346facf898e89f65938efae365d576bebe16f7f"
+  },
+  "/who-ruined/maps/de_anubis/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_anubis_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 40602,
+    "sha256": "06f2e8def2bd7b3b49564e56a4312c05d7f04f6fc48a254c589c3ea9fd897f15"
+  },
+  "/who-ruined/maps/de_boulder/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 434514,
+    "sha256": "82d2d616db36ac65e0ff2cd9df97d91dd90946e30237e5e13f990d669d759b3c"
+  },
+  "/who-ruined/maps/de_boulder/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 451100,
+    "sha256": "380e8f6616b6f59ad46136df9da9adef932630e9d696cad4c00f51a08c74a4c4"
+  },
+  "/who-ruined/maps/de_boulder/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 385088,
+    "sha256": "44268eaa24aef3cb83c4ddaa88d29f2c594ada33ace3cefc9ad750659ffe1e57"
+  },
+  "/who-ruined/maps/de_boulder/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 270278,
+    "sha256": "f4edfad5c24f0208cd503d75cbf6df830ceb7a5bba2ed584a673d601642d603e"
+  },
+  "/who-ruined/maps/de_boulder/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 384900,
+    "sha256": "b7d868fe83ef2c6ff2deb69d1c0b669366ab286c198c8e816ad9d67e30ff930d"
+  },
+  "/who-ruined/maps/de_boulder/background-06.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_5_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 357104,
+    "sha256": "9044e00f5edc9d3342f28ce02e3c3e230c4d7d781f3de3e8b9134346fd78dc97"
+  },
+  "/who-ruined/maps/de_boulder/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_boulder_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 86290,
+    "sha256": "bc458da3703b38d8de7a640d5ab06bebc4820f2a54d5f1e133f6aab1512aa50d"
+  },
+  "/who-ruined/maps/de_cache/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cache_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 364282,
+    "sha256": "c4b04d0d85ee801e31d21357e27ba09d802f9429ae6cf8059e81b0567b77e284"
+  },
+  "/who-ruined/maps/de_cache/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cache_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 483364,
+    "sha256": "7aaccedd67118f363fa7d6c31efa1b6071fcef8c93c5ee152e8e8c679b64eb49"
+  },
+  "/who-ruined/maps/de_cache/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cache_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 364442,
+    "sha256": "0fa410431f7a5d9e0f6bf8be392232f5510f176eede9bba6f0e2e6bacf148b0e"
+  },
+  "/who-ruined/maps/de_cache/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cache_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 384740,
+    "sha256": "c47f3325cefee77354b142e1462b7a426939992dc57fd907bae1fad6657adcb1"
+  },
+  "/who-ruined/maps/de_cache/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cache_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 294232,
+    "sha256": "3a766f68eea289d800a7f1731d8574a5bb51c0281e8ccc477b140ebadd143c94"
+  },
+  "/who-ruined/maps/de_cache/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cache_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 70428,
+    "sha256": "d7ab34dad4b549be9603ddbfcd02b9aca4b431152ee94c94d2bc8dfb9f7d4a5d"
+  },
+  "/who-ruined/maps/de_cbble/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cbble_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 321766,
+    "sha256": "5590439cb571dee5b87c25fdab771849343993fa41744a2f403d30dd2244c7ae"
+  },
+  "/who-ruined/maps/de_cbble/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2494507313155340636/ED30C55E7C0FDA1A477A3C2442643C4B2FE1B066/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070293560",
+    "attribution": "Steam Workshop · Cobblestone · https://steamcommunity.com/sharedfiles/filedetails/?id=3070293560",
+    "size": [
+      3544,
+      1993
+    ],
+    "bytes": 2061650,
+    "sha256": "91e4d83a8812e2aecc1faf5983cefe26fa7481e11f3dc9465331e4dae80e8cc7"
+  },
+  "/who-ruined/maps/de_cbble/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2494507313155340938/A4FC910D36D4B365EFCBEA86FF6B45071C88294E/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070293560",
+    "attribution": "Steam Workshop · Cobblestone · https://steamcommunity.com/sharedfiles/filedetails/?id=3070293560",
+    "size": [
+      3539,
+      1990
+    ],
+    "bytes": 1705299,
+    "sha256": "d752fa5e1e010b300a0ffef49d4cea7bcf020daea3007a16f423ef98362d2d37"
+  },
+  "/who-ruined/maps/de_cbble/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_cbble_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 49700,
+    "sha256": "21b4d723927c671f56db9c8bd26f6f4cd45e1e275f1fa620fea1e78314691ce9"
+  },
+  "/who-ruined/maps/de_debris/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_debris_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 267156,
+    "sha256": "ba5681f679cc91384da18fc274c1b728a711ab55bcf3bdb5fc37f21508405d38"
+  },
+  "/who-ruined/maps/de_debris/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_debris_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 324346,
+    "sha256": "e28db26803ea33b6f46b48597b7df7b0eaac3b52e5799be82b6cac4fdc1bbf66"
+  },
+  "/who-ruined/maps/de_debris/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_debris_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 334568,
+    "sha256": "5fde62959b7f59ac79cc5b93424b581061da25890d5df2093979a100233805fe"
+  },
+  "/who-ruined/maps/de_debris/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_debris_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 253064,
+    "sha256": "e8dc214b2ba2fc83ca99248f48281ef9b8b024d3670419a948056a147987945e"
+  },
+  "/who-ruined/maps/de_debris/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_debris_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 55294,
+    "sha256": "2b0b3c78065360a580163e6a661f39b7316a1ac17e7551d36358a74b5bfb811c"
+  },
+  "/who-ruined/maps/de_dust/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 368264,
+    "sha256": "a0eb13f9419b707ead318d71f4e66526aa1644857e1a0c1b5a663e71dee6b923"
+  },
+  "/who-ruined/maps/de_dust/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2304220737336497966/7999126B67AC901A3E63FC06011B2D780AD56EE8/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3127729110",
+    "attribution": "Hinnerk · Dust (CS2, Steam Workshop) · https://steamcommunity.com/sharedfiles/filedetails/?id=3127729110",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 464085,
+    "sha256": "fed1ff5116c7c8590b65092eaeed4a4323cc05b6e38dc28d8d60c2233bfc791c"
+  },
+  "/who-ruined/maps/de_dust/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2304220737336498182/C2993B839262DE9B6C77EA9E79C6551429124ED0/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3127729110",
+    "attribution": "Hinnerk · Dust (CS2, Steam Workshop) · https://steamcommunity.com/sharedfiles/filedetails/?id=3127729110",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 432838,
+    "sha256": "62b4979e4eadbc11f73f27d6ce0ff216379da1b81443a96381ab4ee6d7056ee2"
+  },
+  "/who-ruined/maps/de_dust/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 57302,
+    "sha256": "21250d49ee26bc55de31a2187e2a0a3f76c46fe0b8d8c4db6b305d3c9599a018"
+  },
+  "/who-ruined/maps/de_dust2/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 319970,
+    "sha256": "cd7cb8cf3cfb1eb1d58255ba5818d17f4ca18c8ac8ecd5097714458b0c5e14c8"
+  },
+  "/who-ruined/maps/de_dust2/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust2_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 336712,
+    "sha256": "59a12611c1a45cc2ffbb2ae6d36f1169986cf95d216b628c23217b6f7fab3997"
+  },
+  "/who-ruined/maps/de_dust2/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust2_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 354660,
+    "sha256": "ae4a8823c71bd8dae4c5714ec354c00849176cc0d4c7fef4b768e6ad66e66a43"
+  },
+  "/who-ruined/maps/de_dust2/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust2_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 492142,
+    "sha256": "598c3ca77ce9ae5abd019ea3b0625909ba4851dd8484dd5a2ce17c985ad9792f"
+  },
+  "/who-ruined/maps/de_dust2/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dust2_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 52840,
+    "sha256": "fb2f30f76ba9ab7538bb6980c23fb3283f2eaf6335de294276b94576c36defad"
+  },
+  "/who-ruined/maps/de_eldorado/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 532446,
+    "sha256": "31121eb5808ef8cd1174145333e62a78dd1c74ac2b8e7527083557549b46f156"
+  },
+  "/who-ruined/maps/de_eldorado/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 489944,
+    "sha256": "e79c6f48e00aba73f1101a6dd131a10ca9a5c872ba9fc8be6634920e79a62c59"
+  },
+  "/who-ruined/maps/de_eldorado/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_1_png_png_749d72f1.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 487958,
+    "sha256": "a0ee93fc38b22e88dedd838fa8870f7bdc65e2b47bbcfa2b29f6764a783ed4cf"
+  },
+  "/who-ruined/maps/de_eldorado/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 588350,
+    "sha256": "63d1c83243e4cd3c05037cb717579ee407d074b7b9c1f603414b399fe51086d4"
+  },
+  "/who-ruined/maps/de_eldorado/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_2_png_png_e78910c.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 574852,
+    "sha256": "b9c1fb6a11c73e20f3237dfb36bb918c387ed95833241392e0b6034132b4dd76"
+  },
+  "/who-ruined/maps/de_eldorado/background-06.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 307508,
+    "sha256": "beb5566ecbf48919577c513576e5ff5ad9eaab6ab06bdaead6a7c29b8bd969f6"
+  },
+  "/who-ruined/maps/de_eldorado/background-07.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_3_png_png_128f61c0.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 305144,
+    "sha256": "dae95e2b0081da0a70e734c94e15b05eaf3757287707b6848c6865133fccf7c1"
+  },
+  "/who-ruined/maps/de_eldorado/background-08.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 453804,
+    "sha256": "be8100d79c9c4b97bac815c15955d9fc85bd96e30a4f34a5ceec065d1c32ef64"
+  },
+  "/who-ruined/maps/de_eldorado/background-09.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_4_png_png_6142b759.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 453322,
+    "sha256": "842c4fe46396efeec466b95aec626f6a3cd7b58561f4e6e4c3e6b7c266416a48"
+  },
+  "/who-ruined/maps/de_eldorado/background-10.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_png_png_b87d1bfa.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 532106,
+    "sha256": "661ae9220bfb15ffd13e2d68e438cb3b749d3608bc4abb112226f649d144e5dc"
+  },
+  "/who-ruined/maps/de_eldorado/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_eldorado_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 77574,
+    "sha256": "2ea20c6170acafb3f793ee0f44d78e74e8bca15c2cd4d9693118a108749bfe7b"
+  },
+  "/who-ruined/maps/de_fachwerk/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_fachwerk_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 315518,
+    "sha256": "c89c17b6eb04dca9d07e4520b0b5da4185088d4e18732d77642ddbd5fa30f5d8"
+  },
+  "/who-ruined/maps/de_fachwerk/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_fachwerk_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 309752,
+    "sha256": "2b6ee8d0d8d24b3c064d168bd342ec084a2630e6a46888e4a9d46497ee153fd5"
+  },
+  "/who-ruined/maps/de_fachwerk/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_fachwerk_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 161352,
+    "sha256": "9e1cd482d04c211da41924293de41c9b57ec30ee6f0327157b68353abf0a2c8a"
+  },
+  "/who-ruined/maps/de_fachwerk/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_fachwerk_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 197062,
+    "sha256": "f1afdf16023c6ace90f1280c38a1a2c47814bb39e7fc612ec722f8dba609f0b5"
+  },
+  "/who-ruined/maps/de_fachwerk/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_fachwerk_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 544232,
+    "sha256": "5e3d2d7beb30e386ff749012886695ecc4ecbc4077491cddbd45da54b706dd4f"
+  },
+  "/who-ruined/maps/de_fachwerk/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_fachwerk_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 63438,
+    "sha256": "f80baef147a6f6340e9bb4ec421976c71c3fdaa940779a4713dbc0964fa0238a"
+  },
+  "/who-ruined/maps/de_inferno/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_inferno_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 315830,
+    "sha256": "ecfc94c904fe17a11a3783fb34271eba556281a31f025633712182caff281894"
+  },
+  "/who-ruined/maps/de_inferno/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_inferno_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 357500,
+    "sha256": "83a4bff3414ac334f5701813ca167253f4f13d921cb56af5d432d66694665601"
+  },
+  "/who-ruined/maps/de_inferno/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_inferno_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 301534,
+    "sha256": "4a77debdfcbf8c483387654fbed5290f895fa832cafe5efcc3557c0f6d6c557b"
+  },
+  "/who-ruined/maps/de_inferno/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_inferno_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 308118,
+    "sha256": "e02e5bed8ac98c1efb9f983bd2ea252a7260b9b92b86ea9aae4dccda9de7a60f"
+  },
+  "/who-ruined/maps/de_inferno/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_inferno_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 232572,
+    "sha256": "647b5d79e06505dc8acaafa11e98f11d92d5daa55ccf60ceb44dc64314003968"
+  },
+  "/who-ruined/maps/de_inferno/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_inferno_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 71464,
+    "sha256": "d2ac3e8d5f415f8728b093766fdadeb42c80057625c4dfb6809c21326acf5127"
+  },
+  "/who-ruined/maps/de_mirage/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mirage_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 382242,
+    "sha256": "583fd339a4ddc4ee230fbeefef3b7c6b2556f114aaffdd377ad801369d8bfd18"
+  },
+  "/who-ruined/maps/de_mirage/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mirage_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 370136,
+    "sha256": "df3a0ecd90ffd8f86eedbe442e07595d6d347cc87033cd2a9adfca6b750c4ac4"
+  },
+  "/who-ruined/maps/de_mirage/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mirage_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 299852,
+    "sha256": "fdae0deca3d60459768aa3a3762d438673098298f4f8b42ad6d70b3de8dd4cae"
+  },
+  "/who-ruined/maps/de_mirage/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mirage_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 163752,
+    "sha256": "8c76f8a76f4034dd974182e574b6f4d428db83cf0a952f9cbd827ba65696a0b5"
+  },
+  "/who-ruined/maps/de_mirage/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mirage_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 137214,
+    "sha256": "fa262641e8452c25b93c7dfa79d452e1f57fc32bbae24fb6e69c2c51754ccc65"
+  },
+  "/who-ruined/maps/de_mirage/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mirage_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 59046,
+    "sha256": "dd54b745e18a6af1b669d92eb7caef86a0d399ef6f99a0854b249ba45bb40e27"
+  },
+  "/who-ruined/maps/de_nuke/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_nuke_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 261662,
+    "sha256": "50402d4c4bfc625fb83b7900a839c7e6215b9aeaca4793543f7946852ba667be"
+  },
+  "/who-ruined/maps/de_nuke/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_nuke_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 269064,
+    "sha256": "2d44b3a623c62930b3992a5e71c9a514920f19ba943e90f89ba5c7b52be660ec"
+  },
+  "/who-ruined/maps/de_nuke/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_nuke_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 418272,
+    "sha256": "58750e91f1eabaf08a008091fac6a3264f5e477d3e19254c561540e59a4b2ef2"
+  },
+  "/who-ruined/maps/de_nuke/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_nuke_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 216122,
+    "sha256": "1115dcd232812026e64fe225309fe6a6a403103478657c3af216367a009a7dda"
+  },
+  "/who-ruined/maps/de_nuke/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_nuke_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 164516,
+    "sha256": "92d621ae0fea18419f5eabaa99938a6735ce70e32dbb3cb621a0df96fe11acfd"
+  },
+  "/who-ruined/maps/de_nuke/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_nuke_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 49046,
+    "sha256": "b6098eae96f117b4469f59ef801a000de006455decece7a4fa9cd165c58734d9"
+  },
+  "/who-ruined/maps/de_overpass/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 321156,
+    "sha256": "ee48214bc5f01fec568813f5985176f1d16373c4f271929e72ce5da6c812dbcf"
+  },
+  "/who-ruined/maps/de_overpass/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 408460,
+    "sha256": "e36b6de8d9c93630d12740b09c70086ec84ff24804a0b084944092d23de3b999"
+  },
+  "/who-ruined/maps/de_overpass/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 359140,
+    "sha256": "555eb09ce5c339104b97892d2edd261c0699e4bdb2b451fce05584962ed4d73b"
+  },
+  "/who-ruined/maps/de_overpass/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 193882,
+    "sha256": "23000dac0e7301ea75e00b362c2f7d319163ef9e93f03ec69248634326e6944c"
+  },
+  "/who-ruined/maps/de_overpass/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 393664,
+    "sha256": "2d5d69b8d177f26f9182f0340ac2ee5dd4658a0c08142bfe39330a052ffce2d5"
+  },
+  "/who-ruined/maps/de_overpass/background-06.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_5_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 366524,
+    "sha256": "add05c516cd14a58cdeda56d44817236aa9bc07669e60eb07d6b333429924863"
+  },
+  "/who-ruined/maps/de_overpass/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_overpass_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 63186,
+    "sha256": "67b4a081b8ea0fab70b4daf951d71af37b30b654672f12fd7244f37f22b9d77f"
+  },
+  "/who-ruined/maps/de_poseidon/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_poseidon_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 275012,
+    "sha256": "40b86c639e01af8a19e0cf902cdca471dd829af75bdf1a395d6ea77a86c4b5c5"
+  },
+  "/who-ruined/maps/de_poseidon/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_poseidon_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 224634,
+    "sha256": "8cde8f5158aad3d7557c148ed491a36d3cc185d2e3cb9495a16114f019a5d8a2"
+  },
+  "/who-ruined/maps/de_poseidon/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_poseidon_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 299782,
+    "sha256": "96b863288367518a8764159fbba4f1e01d70d1f16bd31b3d07910ededa7e169c"
+  },
+  "/who-ruined/maps/de_poseidon/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_poseidon_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 466280,
+    "sha256": "a775252617b53cbf7d2d4efc324ed1767a84b8073f2c773aa1ccff98b05090f1"
+  },
+  "/who-ruined/maps/de_poseidon/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_poseidon_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 37990,
+    "sha256": "e39bbf61599c7b5b470c3eb7312a0a3f41f7053f2ba2582a4899249c49bc29ad"
+  },
+  "/who-ruined/maps/de_train/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_train_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 212828,
+    "sha256": "abe2440e01f5ffc1ef8ceebc243012e1e67c8b78f3ff75a7501aa3eb086ed98e"
+  },
+  "/who-ruined/maps/de_train/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_train_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 253528,
+    "sha256": "a8e6bac4dff6aeb555e66f4ac8dbda90e7fb730849d77aec0ecea2af709682bc"
+  },
+  "/who-ruined/maps/de_train/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_train_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 328384,
+    "sha256": "3dd49864c0f12a8dbb870cc14350a0d3a61345eca1e276c31247bb56679c6667"
+  },
+  "/who-ruined/maps/de_train/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_train_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 218080,
+    "sha256": "cf33140f9f3123c2fd4bb827373acd614893b3e7a84f9453df06ec0d3bdc6e82"
+  },
+  "/who-ruined/maps/de_train/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_train_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 250362,
+    "sha256": "3e5a1cf7e315083b28da14866d45d8e0971bc99a7f010fb31582285bc8c250fa"
+  },
+  "/who-ruined/maps/de_train/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_train_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 41828,
+    "sha256": "e66e7c6fdfd8f9395fb56fee534cce89c8b820796ee0c9751025e8f63421a381"
+  },
+  "/who-ruined/maps/de_vertigo/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_vertigo_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 260646,
+    "sha256": "4269d714270c4ef4db545365295fa4dbd47bbc702d5c0880c031a4973ad4e0f3"
+  },
+  "/who-ruined/maps/de_vertigo/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_vertigo_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 226434,
+    "sha256": "b501fa6618cb8545f0d22572f3794e1b55340ce0985b1a72aea17fba2a0ea448"
+  },
+  "/who-ruined/maps/de_vertigo/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_vertigo_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 275572,
+    "sha256": "f9086739c7073828c0c65b908195b6a4316f362f40ba70703843f5f510e5c4ec"
+  },
+  "/who-ruined/maps/de_vertigo/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_vertigo_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 191158,
+    "sha256": "349434c109766d4bbfc2c7e710ae7a1dd7ec6ce44bb12e07c64150083b2255d1"
+  },
+  "/who-ruined/maps/de_vertigo/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_vertigo_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 184084,
+    "sha256": "8579525423d2e851ae17761d1ff180a4e2d14b8a1634b5c2981cb1b18b910999"
+  },
+  "/who-ruined/maps/de_vertigo/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_vertigo_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 41410,
+    "sha256": "457c91a8ed1c58556c1c886b1f350d979e55fb0f1d4ca75f1398caa72602ed9d"
+  },
+  "/who-ruined/maps/cs_agency/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_agency_png.png",
+    "size": [
+      1000,
+      563
+    ],
+    "bytes": 108074,
+    "sha256": "52cb0862bde6c3a010daa54895af93e2220e6417432dc2b59e907509b77406be"
+  },
+  "/who-ruined/maps/cs_agency/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2483263547310744735/9F10962385188C00D294E32C51BEC62F0456A817/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3339983232",
+    "attribution": "Steam Workshop · Agency · https://steamcommunity.com/sharedfiles/filedetails/?id=3339983232",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 217192,
+    "sha256": "a50324dbbc7573d7194a3bfeca35b99e1b7170261c5e5317f55a975b41a7b032"
+  },
+  "/who-ruined/maps/cs_agency/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2483263547310744746/1E72D2A74789332DF47885C999D0F37D3F80C1A4/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3339983232",
+    "attribution": "Steam Workshop · Agency · https://steamcommunity.com/sharedfiles/filedetails/?id=3339983232",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 242694,
+    "sha256": "530ed3b2f1284036afef5a911ad8a5192ed6e014d6d8dc3d9c60cdb5b74eaa46"
+  },
+  "/who-ruined/maps/cs_agency/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_agency_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 59036,
+    "sha256": "a9c514be4882296f0c5347e4ba4191fc465d0647139003288bbdaa06b313fd6f"
+  },
+  "/who-ruined/maps/cs_alpine/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_alpine_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 337878,
+    "sha256": "fcf57379abd89c8e41069419975d88ed6a124901dba6a2b0635dcaf5f2a08a8b"
+  },
+  "/who-ruined/maps/cs_alpine/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/14312977310625984927/2947598FA3C101B016E3FE6C271A46BBD4A1B63C/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3221491619",
+    "attribution": "Steam Workshop · Alpine · https://steamcommunity.com/sharedfiles/filedetails/?id=3221491619",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 425046,
+    "sha256": "c26d925a990dd965d4ede4c4d7f1c46eb8f8738519513b6d3c05173edb0ba688"
+  },
+  "/who-ruined/maps/cs_alpine/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/17703337847253259392/E506C62E748DED5F75F49D5F48FDDC8478454635/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3221491619",
+    "attribution": "Steam Workshop · Alpine · https://steamcommunity.com/sharedfiles/filedetails/?id=3221491619",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 342714,
+    "sha256": "0a99fc546efc069aeb21ee2776b5bafb52c96bf621e06876a29905c51220786f"
+  },
+  "/who-ruined/maps/cs_alpine/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/cs_alpine_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 59838,
+    "sha256": "08d1847ba0df7915d8a1279f22e932c588d190219edeecd0b3ed6bd0a495e2c8"
+  },
+  "/who-ruined/maps/de_assembly/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_assembly_png.png",
+    "size": [
+      3840,
+      2160
+    ],
+    "bytes": 1135806,
+    "sha256": "66d8910e5ca0be905d4c7f2c3d94577f9b3e0e4196d4188e44b7f152eafe7da4"
+  },
+  "/who-ruined/maps/de_assembly/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2154469610580499492/B6913780E4CA9765D61AEC2DC5BC24C1D9C7C90A/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3071005299",
+    "attribution": "Steam Workshop · Assembly · https://steamcommunity.com/sharedfiles/filedetails/?id=3071005299",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 894234,
+    "sha256": "9e609b78b67d9ea8a32e92d6425b15982ed93e62c9e2d4862ca96630d821f104"
+  },
+  "/who-ruined/maps/de_assembly/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2205136379284014367/B6A4F3790F75BF5A73C5D4EB69581A6EFCB36761/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3071005299",
+    "attribution": "Steam Workshop · Assembly · https://steamcommunity.com/sharedfiles/filedetails/?id=3071005299",
+    "size": [
+      3840,
+      2160
+    ],
+    "bytes": 1669646,
+    "sha256": "7003bba302630258df298621ecb0f3d99330a2e0e292feec1858647d68d8de6c"
+  },
+  "/who-ruined/maps/de_assembly/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_assembly_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 66470,
+    "sha256": "4fca2677da5b07ebda1d553a4781798faf8fa65efcb33919a2f76ae34ebbf1a2"
+  },
+  "/who-ruined/maps/de_basalt/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_basalt_png.png",
+    "size": [
+      1000,
+      563
+    ],
+    "bytes": 68082,
+    "sha256": "a5e5ed8c1d9754afffaaed6d3d049bb391cfa56168f023c8c1e2b35d4c1cbbf3"
+  },
+  "/who-ruined/maps/de_basalt/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2413459568171605841/1FC99BFACAAEF1CE614C05C877556996EBDC4061/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3329258290",
+    "attribution": "Steam Workshop · Basalt · https://steamcommunity.com/sharedfiles/filedetails/?id=3329258290",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 554738,
+    "sha256": "de68e81674ada93a450b7729eaa1bde5617455c3e4c43bf7943624d8e2d1feca"
+  },
+  "/who-ruined/maps/de_basalt/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2413459568171606009/F0DE1F16B8D7F99CB445D4CD8BB8C5F59F4ABA48/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3329258290",
+    "attribution": "Steam Workshop · Basalt · https://steamcommunity.com/sharedfiles/filedetails/?id=3329258290",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 661474,
+    "sha256": "74dfb7e3538b21667bee53c13d1aca8b1b5a0a1eb4b058dd689dfa3858405e37"
+  },
+  "/who-ruined/maps/de_basalt/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_basalt_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 32876,
+    "sha256": "c31382f0bd9567221f6b80b8c13066b6876bd457a21e92cfdc1adea156e89f42"
+  },
+  "/who-ruined/maps/de_brewery/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_brewery_png.png",
+    "size": [
+      1000,
+      563
+    ],
+    "bytes": 103282,
+    "sha256": "baece0129ae94494f62584805a4bc7574e1de18bc69904545d26729bd0130867"
+  },
+  "/who-ruined/maps/de_brewery/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2191624307496673713/75A4604431D506804A558AB9224342C0AB4D8B43/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070290240",
+    "attribution": "Steam Workshop · Brewery · https://steamcommunity.com/sharedfiles/filedetails/?id=3070290240",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 607237,
+    "sha256": "fcd4de513bc2b09447a076d487e4387906ae6d54c7b6d35a5f83959f4e5e594c"
+  },
+  "/who-ruined/maps/de_brewery/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2191624307496674658/C87C19D6F6868E8F2C49C3F3C398C39AFB6BE613/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070290240",
+    "attribution": "Steam Workshop · Brewery · https://steamcommunity.com/sharedfiles/filedetails/?id=3070290240",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 648762,
+    "sha256": "b5aadae1686aba78613d05c77acdb677e960fc3e1de1c7b21340f1d642ba5b62"
+  },
+  "/who-ruined/maps/de_brewery/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_brewery_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 52466,
+    "sha256": "ca4cc6aaf700c19dc2814ce3c11ab74e90844c2076d62c33ca9566ec07c6bf4c"
+  },
+  "/who-ruined/maps/de_canals/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_canals_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 333786,
+    "sha256": "34d3be5a481bdc2396cbdfdb0b42457b9830e04756d1a8f1153f4bec6ee4bedd"
+  },
+  "/who-ruined/maps/de_canals/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/9545369697155100457/622E8E465919E31946B7F13308287E2655F1129F/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3565666226",
+    "attribution": "Steam Workshop · Canals · https://steamcommunity.com/sharedfiles/filedetails/?id=3565666226",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 461243,
+    "sha256": "e7476b31654b010dbe4d775d5b81c97b81c2d13ea340279a661de24056c4b6df"
+  },
+  "/who-ruined/maps/de_canals/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/11567665370638396727/334C9C9179D4F1527D5E5A7CEA255609B5003704/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3565666226",
+    "attribution": "Steam Workshop · Canals · https://steamcommunity.com/sharedfiles/filedetails/?id=3565666226",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 451493,
+    "sha256": "0c5f51179a35458bbfbb85c931b88b8e382b4cbceca7f73bb7c21bf2adaddad3"
+  },
+  "/who-ruined/maps/de_canals/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_canals_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 63342,
+    "sha256": "22fc491026cced69f88d519ecc5a8f910c93111e0bf8d2ddd61933da0c0a0dc1"
+  },
+  "/who-ruined/maps/de_dogtown/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dogtown_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 227496,
+    "sha256": "18482b670d2adde238a97d149cc53d1ee23546ba6fcc5fdfca37d7ec317d708e"
+  },
+  "/who-ruined/maps/de_dogtown/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/47951476689930251/2DAB92F2162449414FD409CBAFBC490C962341EC/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3414036782",
+    "attribution": "Steam Workshop · Dogtown · https://steamcommunity.com/sharedfiles/filedetails/?id=3414036782",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 1657036,
+    "sha256": "95fc7fcb92a87b96d372d8a001edb36b398d01e37f471f4ce0b062b7dc6f3ce3"
+  },
+  "/who-ruined/maps/de_dogtown/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/47951476689930920/0F76E6AD2C18935BC199522CA7044045C16DDD51/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3414036782",
+    "attribution": "Steam Workshop · Dogtown · https://steamcommunity.com/sharedfiles/filedetails/?id=3414036782",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 1569240,
+    "sha256": "eb4d80c918e9614722d7d1b43199e0d9c5a893e106438f5168ece9b4f1ad072f"
+  },
+  "/who-ruined/maps/de_dogtown/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_dogtown_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 49136,
+    "sha256": "b2cb4b68c7b51204b89f542d9e3cf4b85fc0ea38c9376610dc5f14a94967ab81"
+  },
+  "/who-ruined/maps/de_edin/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_edin_png.png",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 339794,
+    "sha256": "ba1f2e1cd226bdebb5d4ce69ebcda7e38904f47261913214c168447e89237e6f"
+  },
+  "/who-ruined/maps/de_edin/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2377426106318264924/9E58AF8B5D66D02F21C93F82A87B9D466CB6830D/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3328169568",
+    "attribution": "Steam Workshop · Edin · https://steamcommunity.com/sharedfiles/filedetails/?id=3328169568",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 696101,
+    "sha256": "5bb9c1576a60356af5ad6b6c3f2ba6116d2fd2ce550474ba4c7737eddcd611cf"
+  },
+  "/who-ruined/maps/de_edin/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2377426106318264959/E3F4FA257C8B8DEA586C596E6051FE1ED480E96C/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3328169568",
+    "attribution": "Steam Workshop · Edin · https://steamcommunity.com/sharedfiles/filedetails/?id=3328169568",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 827111,
+    "sha256": "61d952321ba47a03fd86bf11d386040835c147be7aaa4cdf23c1459f34c3972a"
+  },
+  "/who-ruined/maps/de_edin/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_edin_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 39176,
+    "sha256": "5611b9d7f6fadd61c74cdecaf8e95b871f27d5903a38551a9a4593ad66f67cb2"
+  },
+  "/who-ruined/maps/de_golden/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_golden_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 372868,
+    "sha256": "02f50d17af8fbb35d9924c9d153ce888fb70ba1e1fb0e16bce6f0529825b0fc2"
+  },
+  "/who-ruined/maps/de_golden/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/42329582546142466/EFC6EDA2798D966E3FF5DA322C436F6BD7F16D65/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3286163323",
+    "attribution": "Steam Workshop · Golden · https://steamcommunity.com/sharedfiles/filedetails/?id=3286163323",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 666127,
+    "sha256": "eda2521b78f43570d558d2fe6c6f59af97d2edb23e6c001bb4ca34fa7c39bc9d"
+  },
+  "/who-ruined/maps/de_golden/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/42329582546142416/C32B1FCD8B70A079595FDC74C3000D1647680DEC/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3286163323",
+    "attribution": "Steam Workshop · Golden · https://steamcommunity.com/sharedfiles/filedetails/?id=3286163323",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 636455,
+    "sha256": "cb9680d1e964b3c3489d040949397c1a2d4acd3937607054b3b0a1091cf3a71f"
+  },
+  "/who-ruined/maps/de_golden/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_golden_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 66216,
+    "sha256": "bb9554e6bae42b95a3940aafb73cd5167a58ced3cf6fc70bbbbfeed0c4c0a2b1"
+  },
+  "/who-ruined/maps/de_grail/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_grail_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 394086,
+    "sha256": "d580a724eeb6fe0c591e51656e83865d41623f99d679cd081ae8c8af0e8e30ad"
+  },
+  "/who-ruined/maps/de_grail/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/13385088542880331188/F3BEA68D51F15D0647F7D426CD167036DFBDB018/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3246527710",
+    "attribution": "Steam Workshop · Grail · https://steamcommunity.com/sharedfiles/filedetails/?id=3246527710",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 518268,
+    "sha256": "92226cbc029f7d76e11448b218517768f732f6f1273d5c9277d94d8458717c23"
+  },
+  "/who-ruined/maps/de_grail/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/14522864582500574580/18A3C82CE8CA7F9FC975B3553C258339CA7AC19A/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3246527710",
+    "attribution": "Steam Workshop · Grail · https://steamcommunity.com/sharedfiles/filedetails/?id=3246527710",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 341951,
+    "sha256": "147b9b5be22c3a7b521e57f3da99e8a48507938659f91a104324e3a4a01ab01e"
+  },
+  "/who-ruined/maps/de_grail/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_grail_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 79398,
+    "sha256": "d90abacf32eef0650eddd25a463add3b83e79cb918c2471ef5362b7452d18917"
+  },
+  "/who-ruined/maps/de_jura/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_jura_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 365462,
+    "sha256": "58eb7982dc07d73126b0452c0f7145a36fe36a1b59e1e6a0c45a7aee5c35b236"
+  },
+  "/who-ruined/maps/de_jura/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/16740859092991254005/5D3366A49B633E2956DA0AE650DD3344514DD5D2/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3261289969",
+    "attribution": "Steam Workshop · Jura · https://steamcommunity.com/sharedfiles/filedetails/?id=3261289969",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 921471,
+    "sha256": "9ddeff30fea299ace50ec09bb398cb03e29b5a1baf73fb07ce042c3a1bbe16e8"
+  },
+  "/who-ruined/maps/de_jura/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/16613486656761083663/5E32409D9DB76B1369D0B451897CAEA78AE90815/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3261289969",
+    "attribution": "Steam Workshop · Jura · https://steamcommunity.com/sharedfiles/filedetails/?id=3261289969",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 738586,
+    "sha256": "15ce29c45a515eefbe2faa4994698d3251f53e6a5684c01bafd88277f3d3f766"
+  },
+  "/who-ruined/maps/de_jura/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_jura_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 70508,
+    "sha256": "fb265906d18c7b46d9a5dea114c7a6b997ffea8c5356891efbc05af534dd796b"
+  },
+  "/who-ruined/maps/de_lake/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_lake_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 314238,
+    "sha256": "a9dcbb92c29aba6b18b3f0761251707ccca2312bbf802c123bc895c656e44daf"
+  },
+  "/who-ruined/maps/de_lake/background-02.png": {
+    "source": "https://images.steamusercontent.com/ugc/2509151546262580376/CE59DF7EF80B29A500B2239C9E7A5201C5893DD3/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3294427462",
+    "attribution": "Steam Workshop · Lake · https://steamcommunity.com/sharedfiles/filedetails/?id=3294427462",
+    "size": [
+      1628,
+      828
+    ],
+    "bytes": 1709874,
+    "sha256": "a4fcedf9d001430c2329f4173af2c85004eadd1bdd24f8a25aec625a0d8577c8"
+  },
+  "/who-ruined/maps/de_lake/background-03.png": {
+    "source": "https://images.steamusercontent.com/ugc/2509151546262582911/E0147418DF86DF7D75B59F043A8CD1952105ACFE/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3294427462",
+    "attribution": "Steam Workshop · Lake · https://steamcommunity.com/sharedfiles/filedetails/?id=3294427462",
+    "size": [
+      1596,
+      770
+    ],
+    "bytes": 1937020,
+    "sha256": "36db37e53bad27fd93c0a7fb9feef3c1e4e2060a0afcd657528ed752e2a23570"
+  },
+  "/who-ruined/maps/de_lake/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_lake_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 53650,
+    "sha256": "68e2c9eae0354dc39c0dec85b601eb194bcc158854a3707f46a2bb7050256c20"
+  },
+  "/who-ruined/maps/de_memento/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_memento_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 554326,
+    "sha256": "db52318baf6ac5a72a9b26aa80033648d9807c2b50ab20b7e1475b50c232dd31"
+  },
+  "/who-ruined/maps/de_memento/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2449475694173400761/CB0DC5FF5979984E58812BFCE0CABAD0957EEEC6/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3165559377",
+    "attribution": "Steam Workshop · Memento · https://steamcommunity.com/sharedfiles/filedetails/?id=3165559377",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 1171707,
+    "sha256": "6ea9eaa7280f5093b89336218e6f792df00d4cd12f741f295d7c2dd305d2d8c7"
+  },
+  "/who-ruined/maps/de_memento/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2449475694173401562/27BC7CD11657895044E50ED8D7A60C81730AEEE4/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3165559377",
+    "attribution": "Steam Workshop · Memento · https://steamcommunity.com/sharedfiles/filedetails/?id=3165559377",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 899357,
+    "sha256": "2f206c9bfd7a9190cffebaa8a8737e15d6b21590d4a10700686f4d041465475f"
+  },
+  "/who-ruined/maps/de_memento/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_memento_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 94926,
+    "sha256": "793b8d0d5715c8d65e1f2214b35461b2d06534927ae2a41c03f0fd3203832401"
+  },
+  "/who-ruined/maps/de_mills/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mills_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 341378,
+    "sha256": "968ddb8c6ffa64d4d8d0638b0300afeb7badc253585539b883ddb3e43dd92ed2"
+  },
+  "/who-ruined/maps/de_mills/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2473115138599163921/ACF80E46DADEA0A9195DB41852FD35C407076AEB/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3152430710",
+    "attribution": "Steam Workshop · Mills · https://steamcommunity.com/sharedfiles/filedetails/?id=3152430710",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 788247,
+    "sha256": "751bd2b59901fc108ff67b74ecd24bcf24dd566cd35051570e1bfaac6120f658"
+  },
+  "/who-ruined/maps/de_mills/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2473115138599164430/ED23D0444B157FC21C89E3AEEB02988058CACB83/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3152430710",
+    "attribution": "Steam Workshop · Mills · https://steamcommunity.com/sharedfiles/filedetails/?id=3152430710",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 736090,
+    "sha256": "781c81bae1f57a6ea4c55dfa953128c893775d174b19dcbc46378aca1954b5cd"
+  },
+  "/who-ruined/maps/de_mills/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_mills_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 63882,
+    "sha256": "abc2367a9b4bdde3a8132e0044f00006aae6ff1d1f0372943c5ba26a07483649"
+  },
+  "/who-ruined/maps/de_palacio/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_palacio_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 375144,
+    "sha256": "1ad1db940902b611b0005a91e99d9e4a9b24d04a2a2b27823cbc3be6458f83b2"
+  },
+  "/who-ruined/maps/de_palacio/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/12674429180642828599/BD14B29A18E0D8D4F6117816F6C22A6E781369D6/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3249860053",
+    "attribution": "Steam Workshop · Palacio · https://steamcommunity.com/sharedfiles/filedetails/?id=3249860053",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 2077568,
+    "sha256": "b706e31057226335ff314320b564eff1b11ee4312a113682639c740cc3891d44"
+  },
+  "/who-ruined/maps/de_palacio/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/14182403368052978/C84561ECBA0245FC9A1451AB16597F0878554897/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3249860053",
+    "attribution": "Steam Workshop · Palacio · https://steamcommunity.com/sharedfiles/filedetails/?id=3249860053",
+    "size": [
+      3840,
+      2160
+    ],
+    "bytes": 1347988,
+    "sha256": "155f0f109a6d9bb206e34b9eb073c905a8548801c364c8c60ed917371e0403f8"
+  },
+  "/who-ruined/maps/de_palacio/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_palacio_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 63826,
+    "sha256": "ba08543fb5c1b53ed648ae18c3a7e8d09b3ca5f5f2aa37beb17887d3732a2c54"
+  },
+  "/who-ruined/maps/de_palais/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_palais_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 330692,
+    "sha256": "f3053bf5704f79b736ec83ffad5890d4ee6b18105511c2775b97a56dc10753ba"
+  },
+  "/who-ruined/maps/de_palais/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2491132708380768519/69849FA1A4BC501DE721B203ECD7608E334D1D90/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3257582863",
+    "attribution": "Steam Workshop · Palais · https://steamcommunity.com/sharedfiles/filedetails/?id=3257582863",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 1120213,
+    "sha256": "a37a5aa6d933aa213de6d5994027862b7a8a0b77b7359cf42d3231c7d277bb86"
+  },
+  "/who-ruined/maps/de_palais/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2491132708380769367/5D6C9C8E3A4A763DC43B25A8AE4EF67008FB27EB/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3257582863",
+    "attribution": "Steam Workshop · Palais · https://steamcommunity.com/sharedfiles/filedetails/?id=3257582863",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 1139535,
+    "sha256": "4fbb6fb9686a24bdca128e9714cabb66b3dbff848b2fc0a101499a9af85eac30"
+  },
+  "/who-ruined/maps/de_palais/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_palais_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 58448,
+    "sha256": "8d0b38c3967df0b919540fccfb3017247b8c2928e9bf5e577c6969f836cc0e97"
+  },
+  "/who-ruined/maps/de_rooftop/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_rooftop_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 322208,
+    "sha256": "fd115577f1130efb412424cc6fd012b316ac6b81eded75bbff4e09227a23ea2c"
+  },
+  "/who-ruined/maps/de_rooftop/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/13568191806211230715/3927E0C01CD855158EFF82DF3F4FF29775BB9B7B/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3536622725",
+    "attribution": "Steam Workshop · Rooftop · https://steamcommunity.com/sharedfiles/filedetails/?id=3536622725",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 2062803,
+    "sha256": "09c9d295474476f23ffe8471db6083202cee69bd141049215ecd59cb82a9318b"
+  },
+  "/who-ruined/maps/de_rooftop/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/13256323132111965276/574710054746EBF53A513AC20669682EB60A5347/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3536622725",
+    "attribution": "Steam Workshop · Rooftop · https://steamcommunity.com/sharedfiles/filedetails/?id=3536622725",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 1900024,
+    "sha256": "67403c1c8e7bb86aa375fe3aefc064b7dae4b1f64534badfb6b97ade8e675c7c"
+  },
+  "/who-ruined/maps/de_rooftop/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_rooftop_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 57240,
+    "sha256": "f277e094f2ecfd1e8d0626ba5d95a9b9bd1a928448c704d7ed40c6e346b97fa5"
+  },
+  "/who-ruined/maps/de_sanctum/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_sanctum_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 403390,
+    "sha256": "a9d632e299d75f1a9169c3c3dc1b42975edea584822fb6995dec68ea4f9a3bd7"
+  },
+  "/who-ruined/maps/de_sanctum/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/13658032887227067898/BA1367B32155D24214135795562D1D07F87A9D57/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3643331442",
+    "attribution": "Steam Workshop · Sanctum · https://steamcommunity.com/sharedfiles/filedetails/?id=3643331442",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 735002,
+    "sha256": "f078c476b888e3aab8bed1adf3192f7ee8dec18b474bc2a78af04e435302868b"
+  },
+  "/who-ruined/maps/de_sanctum/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/10398368418695490239/0CDADAF839CDC08935FBA58379D90FB0F7AE1C35/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3643331442",
+    "attribution": "Steam Workshop · Sanctum · https://steamcommunity.com/sharedfiles/filedetails/?id=3643331442",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 923774,
+    "sha256": "1acc6f4ef3ff15dae7173c8086eff50232989e7b829b3cadef945ce2a4613eff"
+  },
+  "/who-ruined/maps/de_sanctum/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_sanctum_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 73538,
+    "sha256": "71e9c5270bd92ec9c3473ce1d29e00bc22a9de9877d6c8821dc38ea637160cba"
+  },
+  "/who-ruined/maps/de_stronghold/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_stronghold_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 389002,
+    "sha256": "8292fb95b8aa45511d525e7bc0a84b9d894ac25a7df0cc2cc0f92a61e712ca52"
+  },
+  "/who-ruined/maps/de_stronghold/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/13453937922722415871/6CB521B8F2E60286DBA1EA89084845AF7151D747/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3477094554",
+    "attribution": "Steam Workshop · Stronghold · https://steamcommunity.com/sharedfiles/filedetails/?id=3477094554",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 860054,
+    "sha256": "1b35d3ed0fb9d40f851ce4f1dd1e6336bd89c179ce7cc95d4f2f24b811bd511c"
+  },
+  "/who-ruined/maps/de_stronghold/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/11776200578761895107/4B46E9AEC97C2BE21DC5CFD1D143CECAF9C2AF1E/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3477094554",
+    "attribution": "Steam Workshop · Stronghold · https://steamcommunity.com/sharedfiles/filedetails/?id=3477094554",
+    "size": [
+      3840,
+      2160
+    ],
+    "bytes": 1740635,
+    "sha256": "bec0969bd1637e802ddadb1f519548ad36caf5923c05235e79cecf618f93b949"
+  },
+  "/who-ruined/maps/de_stronghold/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_stronghold_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 64460,
+    "sha256": "9c633ef0e6e54240cff4962dd05de5c5149419f31a6f43b16f380d384cc27e94"
+  },
+  "/who-ruined/maps/de_sugarcane/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_sugarcane_png.png",
+    "size": [
+      1000,
+      563
+    ],
+    "bytes": 111296,
+    "sha256": "8a188f71fb08b2e1eefdbed6ba571d60e56ffc719c4cf934b82ad6eefadf3de8"
+  },
+  "/who-ruined/maps/de_sugarcane/background-02.jpg": {
+    "source": "https://media.moddb.com/images/games/1/16/15456/csgo_sugarcane_01.jpg",
+    "sourcePage": "https://www.moddb.com/games/counter-strikeglobal-offensive/images/csgo-sugarcane-01",
+    "attribution": "Counter-Strike Global Offensive · Valve / Hidden Path Entertainment, ModDB · https://www.moddb.com/games/counter-strikeglobal-offensive/images/csgo-sugarcane-01",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 538270,
+    "sha256": "c2c8ca05b034ac489259bb927532807ac37ff6ed23cf565ce1b8851a70668077"
+  },
+  "/who-ruined/maps/de_sugarcane/background-03.jpg": {
+    "source": "https://media.moddb.com/images/games/1/16/15456/csgo_sugarcane_02.jpg",
+    "sourcePage": "https://www.moddb.com/games/counter-strikeglobal-offensive/images/csgo-sugarcane-02",
+    "attribution": "Counter-Strike Global Offensive · Valve / Hidden Path Entertainment, ModDB · https://www.moddb.com/games/counter-strikeglobal-offensive/images/csgo-sugarcane-02",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 443128,
+    "sha256": "e7c263b1b7fbcbad27401d3b7f33f4b0953e5deac7427ef145130ea7eea3d5dd"
+  },
+  "/who-ruined/maps/de_sugarcane/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_sugarcane_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 58640,
+    "sha256": "81fa7fafec3913051e8d9477f5e7dd824ef4805c7407810acd918bfe06ec8d38"
+  },
+  "/who-ruined/maps/de_thera/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_thera_png.png",
+    "size": [
+      1820,
+      1024
+    ],
+    "bytes": 194056,
+    "sha256": "0a371dfa266936cfd22941be6077a6af784497486cdafa78d58d62609bdc0eae"
+  },
+  "/who-ruined/maps/de_thera/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2264812245432326245/4AF0FDEAB0E848F862860D856897BEF9679B7C20/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565",
+    "attribution": "Steam Workshop · Thera · https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565",
+    "size": [
+      1820,
+      1024
+    ],
+    "bytes": 1481863,
+    "sha256": "e7ee26d6aba3d2d893807e6b5081bb5a7450ff3a1ea3915b3194d36b1075a251"
+  },
+  "/who-ruined/maps/de_thera/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2264812245442534938/672158ED744590111F6A508EA7103EFF4C1DE409/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565",
+    "attribution": "Steam Workshop · Thera · https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565",
+    "size": [
+      1820,
+      1024
+    ],
+    "bytes": 1301484,
+    "sha256": "c29b3597e33d568906b6f10488f42d9192808bc69bedb5653d191039fd18aede"
+  },
+  "/who-ruined/maps/de_thera/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_thera_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 50206,
+    "sha256": "d76a63b4544b7f0ed146a9c6e672fe50b437491b0c3433acd47c66404fca92de"
+  },
+  "/who-ruined/maps/de_transit/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_transit_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 173270,
+    "sha256": "339203fd53cdee531066e91c301ed20ac62d7265342553d27b08673ea299dcf4"
+  },
+  "/who-ruined/maps/de_transit/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/15057954851120416151/4FDF330BB676B55F44EB8F6E4F0119D0EA349E74/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3542662073",
+    "attribution": "Steam Workshop · Transit · https://steamcommunity.com/sharedfiles/filedetails/?id=3542662073",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 378049,
+    "sha256": "ee8fd4cee1feeed10ac9632489ffc32d3f2ecf3df0eaad5607e23e6635eb2227"
+  },
+  "/who-ruined/maps/de_transit/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/12816413686861898756/82C2F0F54DCDC3592EAEC3F75EF1D766BA8F72E7/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3542662073",
+    "attribution": "Steam Workshop · Transit · https://steamcommunity.com/sharedfiles/filedetails/?id=3542662073",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 565585,
+    "sha256": "57363ab294c9f557f99d434aa108270466708e1ad4d96f4671249948d0590023"
+  },
+  "/who-ruined/maps/de_transit/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_transit_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 33338,
+    "sha256": "f9fd5324874b746944691b9acb45793c977028238314e94ec51e874798f4c71b"
+  },
+  "/who-ruined/maps/de_warden/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_warden_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 349826,
+    "sha256": "26ed0ebf2aa84f19d3caff19bc89583df960be376d4e383a027720fdd9ca1612"
+  },
+  "/who-ruined/maps/de_warden/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/49084981980516920/A66F61A1ECFBCD96F14E6BBC3F749D672DDB2E7F/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3256988376",
+    "attribution": "Steam Workshop · Warden · https://steamcommunity.com/sharedfiles/filedetails/?id=3256988376",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 614721,
+    "sha256": "b96d3e0b02169a340601537269d9df5bac0d70745d0e235328e0bbaf8c2207fa"
+  },
+  "/who-ruined/maps/de_warden/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/49084981980518451/D4ECDDC90EEB2F5C88AEA83675DE3903046DF223/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3256988376",
+    "attribution": "Steam Workshop · Warden · https://steamcommunity.com/sharedfiles/filedetails/?id=3256988376",
+    "size": [
+      2560,
+      1440
+    ],
+    "bytes": 566996,
+    "sha256": "380b43a3a304afbd5858e8d0d44e10c4af197bdadba9213b37b2952e2a58c54d"
+  },
+  "/who-ruined/maps/de_warden/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_warden_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 57550,
+    "sha256": "b69ef00ee4b912862ce42b1b271316575c90349d34970c9ef28c2b2165c4146e"
+  },
+  "/who-ruined/maps/de_whistle/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_whistle_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 447340,
+    "sha256": "51a4c45a8e43f14bb8804a3f2be17b6bae375587b5bd1945931adb734e3c1b3f"
+  },
+  "/who-ruined/maps/de_whistle/background-02.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2510279349129342201/827C03CB4AC89C2236CB2E00C9878C1B02E25E52/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3308613773",
+    "attribution": "Steam Workshop · Whistle · https://steamcommunity.com/sharedfiles/filedetails/?id=3308613773",
+    "size": [
+      3840,
+      2160
+    ],
+    "bytes": 1887020,
+    "sha256": "519646212023dc9de347655a774e14f3d6e870007d46541b5d6885ce9ed5f06f"
+  },
+  "/who-ruined/maps/de_whistle/background-03.jpg": {
+    "source": "https://images.steamusercontent.com/ugc/2510279349129360679/84F49D8EB0B724A16A80F61129F91220CD588E6A/",
+    "sourcePage": "https://steamcommunity.com/sharedfiles/filedetails/?id=3308613773",
+    "attribution": "Steam Workshop · Whistle · https://steamcommunity.com/sharedfiles/filedetails/?id=3308613773",
+    "size": [
+      3840,
+      2160
+    ],
+    "bytes": 1956850,
+    "sha256": "0d9bc318148abc9376e0f93fb1dc7de2a95f29e2673316ace4a5c323d2b2da3c"
+  },
+  "/who-ruined/maps/de_whistle/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/de_whistle_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 70258,
+    "sha256": "e8d3e529e2fe29e6955f3bef1abff073b0a819cc554532cce63a76eff5b6641d"
+  },
+  "/who-ruined/maps/lobby_mapveto/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/lobby_mapveto_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 229678,
+    "sha256": "f9cb0c08ff726442890b83668147e0a3e858f08f48658c81bdce7b82cc0a1bad"
+  },
+  "/who-ruined/maps/lobby_mapveto/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/lobby_mapveto_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 42438,
+    "sha256": "e85b82a708c59496843a36823e65059959056fdc225b4895183028c562e84c5a"
+  },
+  "/who-ruined/maps/rush_001/background.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/rush_001_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 320414,
+    "sha256": "fa808b96b00f22915df06619f2e2c62f1fb6f9cac6d80d15f726a7b1fc6b08f5"
+  },
+  "/who-ruined/maps/rush_001/background-02.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/rush_001_1_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 444214,
+    "sha256": "a03a1348de2e0d205a20fbefe1a49223cb64181249780dd641419ddb3c5727f7"
+  },
+  "/who-ruined/maps/rush_001/background-03.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/rush_001_2_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 279156,
+    "sha256": "563b858817845ec99f2981144d07393dbe0b6e6b99d4e6eae1cb7980a2c44dbb"
+  },
+  "/who-ruined/maps/rush_001/background-04.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/rush_001_3_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 266544,
+    "sha256": "5792b174e28da20c6fb0057dd661e89d6eb09faa82593f920d7c22f001fb35e9"
+  },
+  "/who-ruined/maps/rush_001/background-05.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/rush_001_4_png.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 476948,
+    "sha256": "0683d6858b7f965acd45005844447461e92a400993283bf13ea64888b35ecbc1"
+  },
+  "/who-ruined/maps/rush_001/cover.webp": {
+    "source": "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/789ee8a8ab0ee72f1f2c76cbfca0af712d6bb8ce/images/thumbs/rush_001_1_png.png",
+    "size": [
+      800,
+      450
+    ],
+    "bytes": 65054,
+    "sha256": "c3f7398e605c516f0ca640a4be3eb06fb0b08ce257da3ff707402f73fc632701"
+  }
+}

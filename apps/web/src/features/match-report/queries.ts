@@ -1,13 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import type { MatchData } from '@who-ruined/contracts';
 import { presentAnalytics } from '../../entities/match/adapter.js';
+import { matchReportKeys } from '../../entities/match/query-keys.js';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { getMatch, getMatchAnalytics } from './api.js';
 
-export const matchReportKeys = {
-  match: (matchId: string) => ['match', matchId] as const,
-  analytics: (matchId: string | undefined) => ['analytics', matchId] as const,
-};
+export { matchReportKeys };
 
 export function useMatch(matchId: string) {
   return useQuery({

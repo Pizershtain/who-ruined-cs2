@@ -1,12 +1,14 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate } from 'react-router-dom';
 import { authPlayerLinkSchema } from '@who-ruined/contracts';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/index.js';
 import { ApiClientError, request } from '../../../shared/api/transport.js';
-import { ErrorState, Icon, Skeleton } from '../../../shared/ui/index.js';
+import { ErrorState, Skeleton } from '../../../shared/ui/index.js';
 import { usePlayerProfile, useProfileHistory, uniqueProfileMatches } from '../queries.js';
+import { playerProfilePath } from '../../../entities/match/player.js';
+import { ProfilePublicLink } from '../ProfileSection.js';
 import { Dashboard } from './Dashboard.js';
 import { AnalyticsSkeleton } from './AnalyticsSkeleton.js';
 import { useAnalyticsText } from './locale.js';
@@ -22,7 +24,6 @@ export function PlayerAnalyticsPage() {
 function AccountAnalytics() {
   const { snapshot, session } = useAuth();
   const { t } = useTranslation();
-  const { t: player } = useTranslation('player');
   if (snapshot.state === 'CHECKING') return <AnalyticsSkeleton />;
   if (snapshot.state === 'UNAVAILABLE')
     return (
@@ -33,12 +34,7 @@ function AccountAnalytics() {
       />
     );
   if (!snapshot.user) return <Navigate replace to="/login" />;
-  return <>
-    <Link to="/profile" className="text-link back-link">
-      <Icon name="back" size={16}/>{player('profile-personal', 'My profile')}
-    </Link>
-    <LinkedHistory key={snapshot.user.id} account={snapshot.user.id} />
-  </>;
+  return <LinkedHistory key={snapshot.user.id} account={snapshot.user.id} />;
 }
 
 function LinkedHistory({ account }: { account: string }) {
@@ -88,7 +84,11 @@ function History({ steamId }: { steamId: string }) {
   const { label, number } = useAnalyticsText();
   const { t } = useTranslation('player');
   const summary = usePlayerProfile(steamId);
-  const query = useProfileHistory(steamId, 20);
+  const query = useProfileHistory(steamId, 20, 'analytics');
+  const { hasNextPage, fetchNextPage, isFetching, isError } = query;
+  useEffect(() => {
+    if (hasNextPage && !isFetching && !isError) void fetchNextPage({ cancelRefetch: false });
+  }, [hasNextPage, isFetching, isError, fetchNextPage, query.data?.pages.length]);
   if (!query.data)
     return query.error ? (
       <ErrorState message={label('error')} busy={query.isFetching} retry={() => void query.refetch()} />
@@ -123,7 +123,14 @@ function History({ steamId }: { steamId: string }) {
             : t('profile-stale', 'This profile may be out of date. Showing the last saved data.')}
         </p>
       )}
-      <Dashboard history={rows} />
+      {query.hasNextPage && <p className="inline-alert" role="status">
+        {t('profile-history-progress', 'Only loaded matches are included so far ({{loaded}}).', { loaded: number(rows.length) })}
+        {query.isFetchNextPageError && <button className="button secondary" disabled={query.isFetching}
+          onClick={() => void query.fetchNextPage()}>{label('retry')}</button>}
+      </p>}
+      <ProfilePublicLink.Provider value={playerProfilePath(steamId)}>
+        <Dashboard history={rows} publicName={summary.data?.profile.displayName} incomplete={query.hasNextPage} />
+      </ProfilePublicLink.Provider>
       <footer className="pa-footer">
         <span>
           {label('loaded')} · {number(rows.length)}
@@ -134,19 +141,6 @@ function History({ steamId }: { steamId: string }) {
           )}
         </span>
         {query.isError && <p role="alert">{label('error')}</p>}
-        {query.hasNextPage && (
-          <button
-            className="button secondary"
-            disabled={query.isFetching}
-            onClick={() => void query.fetchNextPage()}
-          >
-            {query.isFetchingNextPage
-              ? label('loading')
-              : query.isFetchNextPageError
-                ? label('retry')
-                : label('more')}
-          </button>
-        )}
         {query.isRefetchError && (
           <button className="button secondary" disabled={query.isFetching} onClick={() => void query.refetch()}>
             {label('retry')}

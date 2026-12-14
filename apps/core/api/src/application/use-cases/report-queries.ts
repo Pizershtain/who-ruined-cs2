@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   type StoredParticipationRating,
-  type MatchAnalytics,
+  type MatchAnalyticsResponse,
   type MatchArtifact,
   type StoredParticipationExplanation,
   type StoredPlayerRadarReport,
@@ -10,7 +10,7 @@ import {
   type StateReconstructionReport,
 } from '@who-ruined/contracts';
 import { buildActiveParticipationRating, buildParticipationExplanation, buildPlayerRadar, scoringConfigHash } from '@who-ruined/scoring';
-import { computeMatchAnalytics, storedKastRoundCount } from '@who-ruined/features';
+import { computeMatchAnalytics, storedKastRoundCount, withPlayerSplits } from '@who-ruined/features';
 import { ApplicationError } from '../application-error.js';
 import { resolveScoringConfig } from '../scoring-config.js';
 import {
@@ -29,10 +29,11 @@ export class ReportQueries {
     @Inject(StoredMatchAccess) private readonly storedMatches: StoredMatchAccess,
   ) {}
 
-  async analytics(id: string): Promise<MatchAnalytics> {
-    const { match, analytics, legacyStatisticsScope } = await this.storedMatches.load(id);
-    if (!analytics) throw new ApplicationError('INCOMPLETE_MATCH', 'M2-аналитика для этого артефакта отсутствует; требуется повторный разбор.', 409);
-    if (legacyStatisticsScope) return computeMatchAnalytics(match, analytics.generatedAt, legacyStatisticsScope);
+  async analytics(id: string): Promise<MatchAnalyticsResponse> {
+    const { match, analytics: stored, statisticsScope } = await this.storedMatches.load(id);
+    if (!stored) throw new ApplicationError('INCOMPLETE_MATCH', 'M2-аналитика для этого артефакта отсутствует; требуется повторный разбор.', 409);
+    const analytics = statisticsScope && stored.roundScope !== 'PARTICIPATION'
+      ? computeMatchAnalytics(match, stored.generatedAt, statisticsScope) : stored;
     if (analytics.factBasis !== 'CANONICAL_HISTORY') return analytics;
     // Older scoped results may have excluded the unresolved rounds from the rate.
     const players = analytics.players.map(player => {
@@ -42,7 +43,8 @@ export class ReportQueries {
       const kastPercent = kastRounds === null ? null : 100 * kastRounds / player.roundsPlayed;
       return { ...player, kastRounds, kastPercent };
     });
-    return { ...analytics, players };
+    const result = { ...analytics, players };
+    return statisticsScope ? withPlayerSplits(match, result, statisticsScope) : result;
   }
 
   async reconstruction(id: string): Promise<StateReconstructionReport> {

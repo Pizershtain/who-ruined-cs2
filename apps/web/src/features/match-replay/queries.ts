@@ -26,6 +26,12 @@ export function useReplayMetadata(matchId: string | undefined) {
   });
 }
 
+export function useReportRounds(matchId: string | undefined) {
+  const { data } = useReplayMetadata(matchId);
+  return data?.availability === 'AVAILABLE' ? data.rounds.filter(round =>
+    (round.sampleCount > 0 || round.eventCount > 0) && round.endTick >= round.startTick) : [];
+}
+
 export function replayRoundOptions(matchId: string | undefined, roundId: string | null, revision?: string | null) {
   return queryOptions({
     queryKey: replayKeys.round(matchId, roundId, revision),

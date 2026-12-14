@@ -4,6 +4,7 @@ import { authApi } from './api.js';
 import { browserCoordination, type SessionEvent } from './coordination.js';
 
 type State = 'GUEST' | 'CHECKING' | 'AUTHENTICATED' | 'UNAVAILABLE';
+type SessionAction = 'login' | 'register' | 'steam';
 type Snapshot = { state: State; user: AuthUserDto | null; error: unknown; busy: boolean; logoutUnconfirmed: boolean };
 
 function rejectedBeforeRotation(error: unknown) {
@@ -25,7 +26,8 @@ export class AuthSession {
   private renewal: { generation: number; task: Promise<void> } | null = null;
   private access: { token: string; expiresAt: number } | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private retryAt = 0;
+  // The service uses independent rate limits for registration, sign-in and Steam.
+  private readonly retryAt: Record<SessionAction, number> = { login: 0, register: 0, steam: 0 };
 
   constructor(
     private readonly enabled: boolean,
@@ -145,21 +147,25 @@ export class AuthSession {
   }
 
   login(username: string, password: string): Promise<boolean> {
-    return this.start(() => this.api.login(username, password));
+    return this.start('login', () => this.api.login(username, password));
   }
 
   register(input: AuthRegistrationInput): Promise<boolean> {
-    return this.start(() => this.api.register(input));
+    return this.start('register', () => this.api.register(input));
   }
 
   finishSteam(state: string, claim: boolean): Promise<boolean> {
-    return this.start(() => this.api.steamFinish(state, claim), true);
+    return this.start('steam', () => this.api.steamFinish(state, claim));
   }
 
-  private async start(issue: () => Promise<AuthTokensDto>, preserveOnRejection = false): Promise<boolean> {
-    if (!this.enabled || this.snapshot.busy || Date.now() < this.retryAt) return false;
+  retryDeadline(action: SessionAction) {
+    return this.retryAt[action] > Date.now() ? this.retryAt[action] : 0;
+  }
+
+  private async start(action: SessionAction, issue: () => Promise<AuthTokensDto>): Promise<boolean> {
+    if (!this.enabled || this.snapshot.busy || this.retryDeadline(action)) return false;
     const generation = ++this.generation;
-    const currentUser = preserveOnRejection ? this.snapshot.user : null;
+    const currentUser = action === 'steam' ? this.snapshot.user : null;
     if (!currentUser) this.clear();
     this.update({ state: currentUser ? 'AUTHENTICATED' : 'GUEST', user: currentUser, error: null, busy: true, logoutUnconfirmed: false });
     try {
@@ -190,7 +196,7 @@ export class AuthSession {
         return true;
       });
     } catch (error) {
-      this.retryAt = waitUntil(error, Date.now());
+      this.retryAt[action] = waitUntil(error, Date.now());
       if (currentUser && generation === this.generation && this.access && Date.now() < this.access.expiresAt
         && rejectedBeforeRotation(error)) {
         this.update({ error });

@@ -1,4 +1,4 @@
-import type { MatchAnalytics as AnalyticsDto, MatchData } from '@who-ruined/contracts';
+import type { MatchAnalyticsResponse as AnalyticsDto, MatchData } from '@who-ruined/contracts';
 import { ApiClientError } from '../../shared/api/transport.js';
 import type { MatchAnalytics, PlayerMetrics } from './types.js';
 
@@ -18,6 +18,16 @@ export function presentAnalytics(match: MatchData, source: AnalyticsDto): MatchA
   for (const item of source.players) {
     const player = match.players.find((candidate) => candidate.id === item.playerId);
     if (!player || player.teamId !== item.teamId || Object.hasOwn(players, item.playerId)) throw new ApiClientError('INVALID_RESPONSE');
+    if (item.splits) {
+      const positions = new Map(match.rounds.map(round => [round.id, round.ordinal]));
+      let previous = 0;
+      if (item.splits.timeline.length !== item.roundsPlayed) throw new ApiClientError('INVALID_RESPONSE');
+      for (const point of item.splits.timeline) {
+        const ordinal = positions.get(point.roundId);
+        if (ordinal === undefined || ordinal <= previous) throw new ApiClientError('INVALID_RESPONSE');
+        previous = ordinal;
+      }
+    }
     players[item.playerId] = {
       analytics: item,
       ...emptyMetrics(), kills: item.kills, deaths: item.deaths, assists: item.assists,

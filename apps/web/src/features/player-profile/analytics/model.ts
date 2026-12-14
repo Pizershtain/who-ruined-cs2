@@ -11,7 +11,7 @@ export type Outcome = Row['player']['outcome'];
 export const metrics = ['rating', 'kd', 'adr', 'kast', 'kills', 'deaths', 'assists', 'winRate'] as const;
 export type MetricId = (typeof metrics)[number];
 export const axes = playerRadarAxisIds.filter((id) => id !== 'OBJECTIVES');
-export type Period = 'half' | '10' | '20' | 'none';
+export type Period = 'half' | '1' | '10' | '20' | 'none';
 export type Filters = { limit: number; map: string; outcome: Outcome | ''; from: string; to: string };
 export const initialFilters: Filters = { limit: 0, map: '', outcome: '', from: '', to: '' };
 export function sample(history: readonly Row[], f: Filters) {
@@ -58,6 +58,12 @@ function measure(data: readonly (PlayerMeasurement | undefined)[], ratio: boolea
     applicable,
     partial: incomplete || observed < applicable,
   };
+}
+export function verifiedRounds(rows: readonly Row[]) {
+  return measure(
+    rows.map((row) => row.player.measurements.verifiedRounds),
+    false,
+  );
 }
 export function metric(rows: readonly Row[], id: MetricId) {
   if (id === 'rating' || id === 'winRate') {

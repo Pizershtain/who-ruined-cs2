@@ -6,6 +6,7 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { useAuth } from './AuthProvider.js';
 import { authApi } from './api.js';
+import './auth.css';
 
 export function steamErrorMessage(error: unknown, t: TFunction): string {
   switch (error instanceof ApiClientError ? error.code : '') {
@@ -58,6 +59,7 @@ export function SteamStartButton({ mode, disabled }: { mode: 'LOGIN' | 'LINK'; d
   const { busy, start, message } = useSteamStart();
   return <>
     <button className="button secondary" type="button" disabled={disabled || busy} aria-busy={busy} onClick={() => void start({ mode })}>
+      {busy ? <span className="spinner" aria-hidden="true"/> : <img src="/who-ruined/ui/steam.svg" alt="" width="21" height="21"/>}
       {mode === 'LINK' ? t('auth-steam-link', 'Link Steam') : t('auth-steam-sign-in', 'Sign in with Steam')}
     </button>
     {message && <p className="inline-alert danger" role="alert">{message}</p>}
@@ -94,12 +96,12 @@ export function SteamReturnPage() {
   const [params] = useSearchParams();
   const result = params.get('steam');
   const parsed = authSteamStateSchema.safeParse(params.get('state'));
-  const state = parsed.success ? parsed.data : null;
+  const state = parsed.success && params.getAll('state').length === 1 && params.getAll('steam').length === 1 ? parsed.data : null;
   const automatic = useRef<string | null>(null);
   const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
-    if (!state || result !== 'ready' || snapshot.busy || automatic.current === state) return;
+    if (!state || result !== 'ready' || snapshot.state === 'CHECKING' || snapshot.busy || automatic.current === state) return;
     automatic.current = state;
     void session.finishSteam(state, false).then(success => {
       if (success) void navigate('/profile', { replace: true });
@@ -111,35 +113,46 @@ export function SteamReturnPage() {
         } else setError(reason ?? new ApiClientError('STEAM_FLOW_INVALID'));
       }
     });
-  }, [navigate, result, session, snapshot.busy, state]);
+  }, [navigate, result, session, snapshot.busy, snapshot.state, state]);
 
   async function claim() {
-    if (!state) return;
+    if (!state || !snapshot.user || snapshot.busy || result !== 'claim') return;
     setError(null);
     if (await session.finishSteam(state, true)) void navigate('/profile', { replace: true });
     else setError(session.getSnapshot().error ?? new ApiClientError('STEAM_FLOW_INVALID'));
   }
 
-  const needsClaim = result === 'claim' && state !== null;
+  const needsClaim = result === 'claim' && state !== null && error == null;
+  const checking = snapshot.state === 'CHECKING' || snapshot.busy;
+  const confirmed = needsClaim && !checking ? snapshot.user : null;
+  const pending = result === 'ready' && state && error == null;
   const message = error != null ? steamErrorMessage(error, t)
     : result === 'cancelled' ? t('auth-steam-cancelled', 'Steam sign-in was cancelled.')
     : result === 'unavailable' ? steamErrorMessage(null, t)
+    : confirmed ? t('auth-steam-claim-account', 'Allow Steam sign-in for the Who Ruined account {{name}}?', { name: '\u2068' + confirmed.displayName + '\u2069' })
+    : needsClaim && checking ? t('auth-checking', 'Checking session…')
     : needsClaim ? t('auth-steam-claim-help', 'This SteamID is already on an account. Sign in to the account you want to keep, then confirm the link.')
     : state && result === 'ready' ? t('auth-checking', 'Checking session…')
     : steamErrorMessage(new ApiClientError('STEAM_FLOW_INVALID'), t);
-  return <section className="panel auth-panel">
-    <h1>{t('auth-steam-sign-in', 'Sign in with Steam')}</h1>
+  return <section className="steam-return">
+    <div className="steam-services" aria-hidden="true"><b>Who Ruined</b><i/><b>Steam</b></div>
+    <p className="kit-eyebrow">Who Ruined / Steam</p>
+    <h1>{needsClaim ? t('auth-steam-link', 'Link Steam') : t('auth-steam-sign-in', 'Sign in with Steam')}</h1>
     <p role={error != null ? 'alert' : 'status'}>{message}</p>
-    {needsClaim && (snapshot.user || snapshot.busy
-      ? <button className="button primary" type="button" disabled={snapshot.busy} onClick={() => void claim()}>
-        {t('auth-steam-confirm-link', 'Confirm Steam link')}
-      </button>
-      : snapshot.state === 'CHECKING' ? null : <Link className="button primary" to={'/login?steam=' + state}>
-        {t('auth-login', 'Sign in')}
-      </Link>)}
-    {!needsClaim && (error != null || result !== 'ready' || !state) &&
-      <Link className="button secondary" to={snapshot.user ? '/profile?tab=about' : '/login'}>
-        {snapshot.user ? playerText('profile-tab-about', 'About me') : t('auth-login', 'Sign in')}
-      </Link>}
+    <div className="steam-return-actions">
+      {pending || checking ? <span className="spinner" aria-hidden="true"/>
+        : confirmed ? <>
+          <button className="button primary" type="button" onClick={() => void claim()}>
+            {t('auth-steam-confirm-link', 'Confirm Steam link')}
+          </button>
+          <Link className="button secondary" replace to="/profile?tab=about">
+            {t('auth-steam-decline', 'Do not link Steam')}
+          </Link>
+        </> : needsClaim ? <Link className="button primary" replace to={'/login?steam=' + state}>
+          {t('auth-login', 'Sign in')}
+        </Link> : <Link className="button secondary" replace to={snapshot.user ? '/profile?tab=about' : '/login'}>
+          {snapshot.user ? playerText('profile-tab-about', 'About me') : t('auth-login', 'Sign in')}
+        </Link>}
+    </div>
   </section>;
 }

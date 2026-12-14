@@ -14,6 +14,7 @@ export function RecoveryNotice({ match, analytics, base }: { match: MatchData; a
   const uncertain = Object.values(analytics?.players ?? {}).flatMap(({ analytics: player }) => player?.recovery ? [player] : []);
   const sensitivity = match.unifiedRecovery?.sensitivity;
   const hasRisk = events.length > 0 || uncertain.length > 0 || estimatedRounds.length > 0;
+  if (!hasRisk && analytics?.availability && Object.values(analytics.availability).some(status => status !== 'AVAILABLE') && match.quality !== 'VALID') return null;
   if (!hasRisk) return match.quality !== 'VALID' || match.qualityIssues.some(issue => issue.code === 'DEMO_CAPTURE_GAPS')
     ? <div className="inline-alert" role="alert"><Icon name="warning"/><p>{t('analytics-partial', 'Some metrics have limited source data')}</p></div> : null;
   const players = new Map(match.players.map(player => [player.id, player.displayName]));

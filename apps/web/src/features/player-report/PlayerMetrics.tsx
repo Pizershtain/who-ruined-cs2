@@ -1,23 +1,23 @@
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import type { PlayerMetrics as Metrics } from '../../entities/match/types.js';
-import { metricGroups } from '../../entities/match/metric-groups.js';
-import { Skeleton } from '../../shared/ui/Skeleton.js';
+import { ScopePicker, useMatchScope } from '../../entities/match/ScopePicker.js';
+import { MetricCards } from '../match-report/index.js';
+import { DetailsSkeleton } from '../../shared/ui/Skeleton.js';
 import { Disclosure } from '../../shared/ui/Disclosure.js';
+import { ShareButton } from '../../shared/ui/ShareButton.js';
 
-export function PlayerMetrics({ metrics, loading }: { metrics: Metrics | undefined; loading: boolean }) {
-  const { t, i18n } = useTranslation('match');
-  const number = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 2 });
-  return <section className="player-metrics" aria-label={t('statistics', 'Statistics')}>
-    <h2>{t('statistics', 'Statistics')}</h2>
-    <div className="metric-blocks">{metricGroups(t).map(group => <article className="metric-block" key={group.id}>
-      <h3>{group.label}</h3>
-      {group.note && <p className="data-note">{group.note}</p>}
-      <dl className="detail-stats">{group.columns.map(column => {
-        const value = column.value(metrics);
-        return <div key={column.id}><dt>{column.label}</dt><dd>{loading ? <Skeleton className="skeleton-metric"/> : value == null ? '—' : number.format(value)}</dd></div>;
-      })}</dl>
-      {group.id === 'objectives' && <p className="data-note">{t('source-economy', 'Economy')}: {metrics?.analytics?.economy.availability === 'AVAILABLE' ? t('source-available', 'Available') : metrics?.analytics?.economy.availability === 'PARTIAL' ? t('source-partial', 'Partial') : t('source-unavailable', 'Unavailable')}</p>}
-    </article>)}</div>
+export function PlayerMetrics({ name, metrics, loading, rating }: { name: string; metrics: Metrics | undefined; loading: boolean; rating?: string | null | undefined }) {
+  const { t } = useTranslation('match');
+  const { pathname } = useLocation();
+  const [scope, setScope] = useMatchScope('metricsScope');
+  const title = t('statistics', 'Statistics');
+  return <section className="player-metrics pr-metrics" id="player-statistics" aria-label={title}>
+    <header className="pr-heading"><div><h2>{title}</h2><p><bdi>{name}</bdi></p></div>
+      {metrics && <ShareButton context={name} title={title} url={pathname + '?metricsScope=' + scope + '#player-statistics'}/>}
+    </header>
+    <ScopePicker scope={scope} change={setScope} label={title}/>
+    {loading && !metrics ? <DetailsSkeleton/> : <MetricCards metrics={metrics} scope={scope} rating={rating}/>}
     <Disclosure className="metric-guide" variant="quiet" level={3} title={t('metric-guide', 'What do these metrics mean?')}><p>{t('metric-definitions-rating', 'ADR is average damage per verified round. KAST is the percentage of rounds with a kill, assist, survival or trade. The dimensionless rating is experimental, uncalibrated and not a claim of intentional harm.')}</p></Disclosure>
   </section>;
 }

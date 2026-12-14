@@ -10,6 +10,7 @@ import { useEvpReport, useRadarReport } from './stored-reports.js';
 import { errorMessage } from '../../shared/messages.js';
 import { Skeleton } from '../../shared/ui/Skeleton.js';
 import { RefreshStatus } from '../../shared/ui/States.js';
+import { AwardPortrait } from './Awards.js';
 
 function ReportStatus({ error, retry }: { error: unknown; retry: () => void }) {
   const { t } = useTranslation();
@@ -17,18 +18,34 @@ function ReportStatus({ error, retry }: { error: unknown; retry: () => void }) {
   return <div role="status"><p>{errorMessage(error, t)}</p><button type="button" className="button secondary" onClick={retry}>{t('retry', 'Try again')}</button></div>;
 }
 
-export function EvpAwards({ match, query }: { match: MatchData; query: ReturnType<typeof useEvpReport> }) {
-  const { t } = useTranslation('player');
+export function EvpAwards({ match, query, rating }: { match: MatchData; query: ReturnType<typeof useEvpReport>; rating: StoredParticipationRating }) {
+  const { t, i18n } = useTranslation('player');
   const labels = useRadarLabels();
   const retry = () => void query.refetch();
-  return <section className="panel stored-awards"><h2>EVP</h2>
-    {query.data ? <>
+  if (match.quality !== 'VALID') return null;
+  const report = query.data;
+  const version = rating.schemaVersion === 'm4.3-participation-rating@2' ? 'match-result@2' : 'match-result@1';
+  const mismatch = report && (report.mvpPlayerId !== rating.awards.mvp.playerId || report.binding.matchResultSchemaVersion !== version);
+  const score = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  return <section className="panel stored-awards">
+    <h3 className="award-role"><img src="/who-ruined/ui/evp.svg" width="15" height="15" alt=""/>EVP</h3>
+    {!report || mismatch ? <ReportStatus error={mismatch ? new ApiClientError('REPORT_POLICY_MISMATCH') : query.error} retry={retry}/> : <>
       <RefreshStatus fetching={query.isFetching} error={query.error} retry={retry}/>
-      {query.data.awards.length ? <ol>{query.data.awards.map(award => <li key={award.playerId}>
-        <Link to={`/matches/${encodeURIComponent(match.matchId)}/players/${encodeURIComponent(award.playerId)}`}><bdi>{match.players.find(player => player.id === award.playerId)?.displayName}</bdi></Link>
-        <span> · {labels[specializationAxis[award.specializationId]]}</span>
-      </li>)}</ol> : <p>{t('evp-empty', 'No EVP awarded')}</p>}
-    </> : <ReportStatus error={query.error} retry={retry}/>}
+      {report.awards.length ? <ol>{report.awards.map(award => {
+        const player = match.players.find(item => item.id === award.playerId);
+        const rated = rating.players.find(item => item.playerId === award.playerId);
+        const value = rated?.availability.status === 'CALCULATED_RESEARCH_ONLY' ? rated.rating?.value : undefined;
+        if (!player) return null;
+        return <li key={player.id}>
+          <Link to={`/matches/${encodeURIComponent(match.matchId)}/players/${encodeURIComponent(player.id)}`}>
+            <AwardPortrait player={player}/>
+            <div><strong><bdi>{player.displayName || t('unnamed', 'Unnamed player')}</bdi></strong>
+              <p>{labels[specializationAxis[award.specializationId]]}</p></div>
+            <bdi>{value == null ? '—' : score.format(value)}</bdi>
+          </Link>
+        </li>;
+      })}</ol> : <p>{t('evp-empty', 'No EVP awarded')}</p>}
+    </>}
   </section>;
 }
 

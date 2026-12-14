@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchEvent } from '@who-ruined/contracts';
 import { syntheticValidMatch } from '@who-ruined/testkit';
-import { computeMatchAnalytics } from '../src/index.js';
+import { computeMatchAnalytics, playerRoundScope, withPlayerSplits } from '../src/index.js';
 
 function event(index: number, kind: string, tick: number, actorId: string | null, targetId: string | null, attrs: MatchEvent['attrs'] = {}): MatchEvent {
   const match = syntheticValidMatch();
@@ -15,6 +15,54 @@ function event(index: number, kind: string, tick: number, actorId: string | null
 }
 
 describe('M2 factual analytics', () => {
+  it('uses the player’s side each round for multi-kills and withholds incomplete round buckets', () => {
+    const match = syntheticValidMatch();
+    const actor = match.teams[0]!.playerIds[0]!;
+    const opponents = match.teams[1]!.playerIds;
+    const scope = playerRoundScope([{ playerId: actor, countedRoundIds: ['round_1', 'round_7'] }], []);
+    match.events = [1, 2, 7].flatMap(round => opponents.slice(0, round === 7 ? 3 : 2).map((id, i) => ({
+      ...event(round * 10 + i, 'PLAYER_DEATH', round * 1000 + 200 + i, actor, id, { headshot: false }),
+      roundId: 'round_' + round,
+    })));
+    const project = () => {
+      const analytics = computeMatchAnalytics(match, match.provenance.normalizedAt, scope);
+      return withPlayerSplits(match, analytics, scope).players.find(row => row.playerId === actor);
+    };
+    const full = project();
+    expect(full?.multiKills).toEqual({ two: 1, three: 1, four: 0, five: 0 });
+    expect(full?.multiKillsBySide).toEqual({
+      schemaVersion: 'side-multi-kills@1',
+      T: { two: 1, three: 0, four: 0, five: 0 }, CT: { two: 0, three: 1, four: 0, five: 0 },
+    });
+    match.rounds[6]!.unresolvedEventKinds = ['PLAYER_DEATH'];
+    expect(project()?.multiKillsBySide).toMatchObject({ CT: null, T: { two: 1 } });
+  });
+  it('slices played rounds by roster side and keeps confirmed damage without a partial ADR', () => {
+    const match = syntheticValidMatch();
+    const actor = match.teams[0]!.playerIds[0]!;
+    const victim = match.teams[1]!.playerIds[0]!;
+    const scope = playerRoundScope([{ playerId: actor, countedRoundIds: ['round_1', 'round_7', 'round_8'] }], []);
+    match.events = [
+      event(0, 'PLAYER_HURT', 1200, actor, victim, { rawHealthDamage: 40, healthAfter: 60, weapon: 'hegrenade' }),
+      event(1, 'PLAYER_DEATH', 1300, actor, victim, { headshot: true }),
+      { ...event(2, 'PLAYER_DEATH', 2200, actor, victim), roundId: 'round_2' },
+      { ...event(3, 'PLAYER_HURT', 7200, actor, victim, { rawHealthDamage: 20, healthAfter: 80, weapon: 'hegrenade' }), roundId: 'round_7' },
+    ];
+    const project = () => {
+      const analytics = computeMatchAnalytics(match, match.provenance.normalizedAt, scope);
+      return withPlayerSplits(match, analytics, scope).players.find(row => row.playerId === actor)?.splits;
+    };
+    const full = project();
+    expect(full?.T).toMatchObject({ roundsPlayed: 1, kills: 1, headshots: 1, enemyDamage: 40, adr: 40 });
+    expect(full?.CT).toMatchObject({ roundsPlayed: 2, kills: 0, enemyDamage: 20, adr: 10 });
+    expect(full?.timeline.map(row => row.roundId)).toEqual(['round_1', 'round_7', 'round_8']);
+    expect(full?.timeline.at(-1)).toMatchObject({ kills: 1, roundKills: 0, enemyDamage: 60, heDamage: 60, adr: 20 });
+    match.rounds[6]!.unresolvedEventKinds = ['PLAYER_HURT'];
+    const partial = project();
+    expect(partial?.T).toEqual(full?.T);
+    expect(partial?.CT).toMatchObject({ enemyDamage: 20, adr: null, partial: true });
+    expect(partial?.timeline.at(-1)).toMatchObject({ enemyDamage: 60, adr: null, partial: true });
+  });
   it('counts a victim-only death without substituting a server kill total for an event', () => {
     const match = syntheticValidMatch();
     const [actor] = match.teams[0]!.playerIds;

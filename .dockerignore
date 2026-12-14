@@ -13,6 +13,8 @@ data
 _local-dev
 _local-archive
 *.zip
+*.rar
+artifacts
 tests/golden/*.dem
 docs/research
 documentation

@@ -29,8 +29,8 @@ export class StoredArtifactReader implements ArtifactReaderPort {
     if (stored.resultFilePath) {
       const result = await this.readCanonicalResult(stored);
       return { match: result.artifact.match, analytics: result.artifact.analytics,
-        ...(result.schemaVersion === 'match-result@2' && result.artifact.analytics.roundScope !== 'PARTICIPATION' ? {
-          legacyStatisticsScope: playerRoundScope(result.internal.recomputeSeed.profiles, result.internal.recomputeSeed.roundStarts),
+        ...(result.schemaVersion === 'match-result@2' ? {
+          statisticsScope: playerRoundScope(result.internal.recomputeSeed.profiles, result.internal.recomputeSeed.roundStarts),
         } : {}) };
     }
     if (!stored.normalizedFilePath) throw new ApplicationError('INCOMPLETE_MATCH', 'Анализ матча ещё не завершён.', 409);

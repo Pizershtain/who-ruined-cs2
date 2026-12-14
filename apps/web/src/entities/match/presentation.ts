@@ -1,5 +1,23 @@
 import type { MatchData, MatchEvent } from '@who-ruined/contracts';
 
+type Period = 'first' | 'second' | 'overtime' | 'unknown';
+
+/** Preserve the published round order. Missing side bindings cannot establish a half change. */
+export function roundPeriods<T>(rows: readonly T[], referenceTeamId: string | undefined, binding: (row: T) => MatchData['rounds'][number] | undefined) {
+  const groups: { period: Period; rounds: T[] }[] = [];
+  let opening: string | undefined;
+  for (const row of rows) {
+    const round = binding(row);
+    const side = referenceTeamId && round?.sideByTeamId[referenceTeamId];
+    if (!opening && side && !round?.isOvertime) opening = side;
+    const period = round?.isOvertime ? 'overtime' : !side ? 'unknown' : side === opening ? 'first' : 'second';
+    const last = groups.at(-1);
+    if (last?.period === period) last.rounds.push(row);
+    else groups.push({ period, rounds: [row] });
+  }
+  return groups;
+}
+
 export function finalScore(match: MatchData, teamId: string): number | null {
   return match.rounds.at(-1)?.scoreAfter[teamId] ?? null;
 }

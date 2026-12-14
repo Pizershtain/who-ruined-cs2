@@ -1,7 +1,8 @@
-import type { H3ExplanationFamily, PlayerAnalytics, StoredParticipationRating } from '@who-ruined/contracts';
+import type { H3ExplanationFamily, PlayerAnalyticsResponse, StoredParticipationRating } from '@who-ruined/contracts';
 
 type StoredRatingValue = NonNullable<StoredParticipationRating['players'][number]['rating']>;
-export type PlayerRating = Pick<StoredRatingValue, 'value' | 'rank' | 'losingTeamRank' | 'rawFamilyInputs' | 'finalAttribution'>;
+export type PlayerRating = Pick<StoredRatingValue, 'value' | 'rank' | 'losingTeamRank' | 'rawFamilyInputs' | 'finalAttribution'>
+  & Partial<Pick<StoredRatingValue, 'arithmetic'>>;
 export type RatingFamilies = PlayerRating['finalAttribution'];
 export type RatingFamily = H3ExplanationFamily['family'];
 
@@ -11,7 +12,7 @@ export type Award =
 
 export interface PlayerMetrics {
   /** Original factual DTO, preserved without recomputing or filling missing values. */
-  analytics?: PlayerAnalytics;
+  analytics?: PlayerAnalyticsResponse;
   participation?: StoredParticipationRating['players'][number]['coverage'];
   kills: number | null;
   deaths: number | null;
