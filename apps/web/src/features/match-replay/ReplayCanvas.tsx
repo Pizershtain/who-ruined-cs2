@@ -6,7 +6,8 @@ import { type PresentedReplayState, isOnRadarLayer, worldToRadar } from './geome
 import type { TacticalMark } from './tactical-events.js';
 import { projectGrenadeVisuals, type projectPlayerEvidence } from './visual-evidence.js';
 import { drawEquipmentChip, drawGrenadeVisuals, drawPlayerAvatar, type ChipBounds } from './draw-replay-visuals.js';
-import { preloadEquipmentImages } from './equipment-icons.js';
+import { bombCarrier, type bombAt } from './bomb-history.js';
+import { inventoryBombCarrier, preloadEquipmentImages } from './equipment-icons.js';
 import { positionPortraits, useReplayAvatars } from './replay-avatars.js';
 
 function pointerOnCanvas(canvas: HTMLCanvasElement, clientX: number, clientY: number) {
@@ -28,7 +29,7 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
   evidence: ReturnType<typeof projectPlayerEvidence>;
   snapshots: ReadonlyMap<number, ReturnType<ReturnType<typeof projectPlayerEvidence>['playerAt']>>;
   binding: MatchRound | undefined;
-  bomb?: { x: number; y: number; z: number | null } | null;
+  bomb?: ReturnType<typeof bombAt>;
   visuals?: ReplayRoundVisuals | null;
   showTactical?: boolean;
 }) {
@@ -118,17 +119,6 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
         const space = radius + (selected ? 5 : 1);
         return { x: center.x - space, y: center.y - space, w: space * 2, h: space * 2 };
       });
-      if (bomb && isOnRadarLayer(bomb.z, layer, calibration.layers.length > 1)) {
-        const point = worldToRadar(calibration, bomb.x, bomb.y);
-        if (point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1) {
-          const x = point.x * cssSize, y = point.y * cssSize;
-          context.beginPath(); context.roundRect(x - 12, y - 9, 24, 18, 3);
-          context.fillStyle = theme.getPropertyValue('--accent').trim(); context.fill();
-          context.font = '800 11px Inter, sans-serif'; context.textAlign = 'center'; context.textBaseline = 'middle';
-          context.fillStyle = '#16161b'; context.fillText('C4', x, y);
-          boxes.push({ x: x - 12, y: y - 9, w: 24, h: 18 });
-        }
-      }
       for (const { center, point, color } of displayed) {
         const x = point.x * cssSize, y = point.y * cssSize;
         if (Math.hypot(x - center.x, y - center.y) < 1) continue;
@@ -167,6 +157,27 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
         context.fillStyle = 'rgba(10, 8, 7, .92)'; context.fill();
         context.fillStyle = '#fff4e6'; context.fillText(caption, labelX, labelY + 12, width - 16);
         boxes.push({ x: labelX - width / 2, y: labelY, w: width, h: 24 });
+      }
+      // Paint after portraits so a player standing over the objective cannot hide it.
+      const carrierId = bombCarrier(bomb ?? null);
+      const inventoryCarrier = bomb ? null : inventoryBombCarrier(snapshots);
+      const carrier = displayed.find(item => item.state.alive
+        && (item.player.id === carrierId || item.state.playerIndex === inventoryCarrier));
+      const site = bomb?.position;
+      const point = site && isOnRadarLayer(site.z, layer, calibration.layers.length > 1)
+        ? worldToRadar(calibration, site.x, site.y) : null;
+      const marker = carrier ? { x: carrier.center.x + carrier.radius + 9, y: carrier.center.y + carrier.radius }
+        : point && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1
+          ? { x: point.x * cssSize, y: point.y * cssSize } : null;
+      if (marker) {
+        const x = Math.max(13, Math.min(cssSize - 13, marker.x));
+        const y = Math.max(10, Math.min(cssSize - 10, marker.y));
+        context.beginPath(); context.roundRect(x - 12, y - 9, 24, 18, 3);
+        context.fillStyle = theme.getPropertyValue('--accent').trim(); context.fill();
+        context.strokeStyle = '#16161b'; context.lineWidth = 1.5; context.stroke();
+        context.font = '800 11px Inter, sans-serif'; context.textAlign = 'center'; context.textBaseline = 'middle';
+        context.fillStyle = '#16161b'; context.fillText('C4', x, y);
+        boxes.push({ x: x - 12, y: y - 9, w: 24, h: 18 });
       }
       if (selected?.state.alive) drawEquipmentChip(context, selected.center, selected.equipment, boxes, cssSize, true, selected.radius);
       for (const item of displayed) {

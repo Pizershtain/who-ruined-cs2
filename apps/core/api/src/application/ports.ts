@@ -36,6 +36,7 @@ export interface StoredMatch {
 }
 
 export interface StoredJob {
+  type?: string;
   id: string;
   matchId: string;
   status: JobStatus;
@@ -73,7 +74,15 @@ export interface UploadIdentity {
   normalizerVersion: string;
 }
 
+export interface ImportSource {
+  provider: 'STEAM' | 'FACEIT';
+  externalMatchId?: string;
+  startedAt?: Date;
+}
+
 export interface UploadRegistration extends UploadIdentity {
+  source?: ImportSource;
+  reservationId?: string;
   matchId: string;
   jobId: string;
   originalFileName: string;
@@ -91,6 +100,8 @@ export type UploadAdmissionResult =
   | { kind: 'ADMITTED' }
   | { kind: 'DUPLICATE'; match: DuplicateMatch }
   | { kind: 'DUPLICATE_DELETING' }
+  | { kind: 'SOURCE_CONFLICT' }
+  | { kind: 'RESERVATION_LOST' }
   | { kind: 'QUEUE_SATURATED' }
   | { kind: 'CONCURRENT_WRITE' };
 
@@ -123,7 +134,10 @@ export abstract class MatchCommandPort {
 export interface StoredMatchArtifact {
   match: MatchData;
   analytics: MatchAnalytics | null;
+  statistics?: import('@who-ruined/contracts').MatchStatistics;
   statisticsScope?: import('@who-ruined/features').PlayerRoundScope;
+  /** match-result@1 has counted round IDs, but no H3 round-start evidence for splits. */
+  historicalBucketScope?: import('@who-ruined/features').PlayerRoundScope;
 }
 
 export abstract class ArtifactReaderPort {

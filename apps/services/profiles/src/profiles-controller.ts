@@ -1,5 +1,5 @@
 import { Controller, Get, Header, HttpException, Inject, Param, Req, Res } from '@nestjs/common';
-import { profileSteamIdSchema } from '@who-ruined/contracts';
+import { profileSteamIdSchema, profileStyleRevision, profileStyleHeader } from '@who-ruined/contracts';
 import type { Request, Response } from 'express';
 import { decodeHistoryCursor, ProfileQueries } from './read-profiles.js';
 import { ProfileSynchronization } from './synchronization.js';
@@ -55,8 +55,20 @@ export class ProfilesController {
     const current = feed.sourceOnline && feed.feedCaughtUp && !projection.playerPending;
     const status = projection.rebuilding ? 'REBUILDING' : current ? 'CURRENT' : 'STALE';
     response.setHeader('X-Profile-Sync-State', status);
+    if (projection.snapshot) response.setHeader('X-Profile-Snapshot', projection.snapshot);
     if (projection.revision !== null) response.setHeader('X-Profile-Revision', projection.revision);
-    if (projection.profile) return projection.profile;
+    if (projection.profile) {
+      const version = request.headers?.[profileStyleHeader.toLowerCase()];
+      if (version === String(profileStyleRevision)) return projection.profile;
+      if (version === '1' && projection.profile.style) {
+        const style = structuredClone(projection.profile.style);
+        for (const window of Object.values(style.windows)) delete window.ordering;
+        return { ...projection.profile, style };
+      }
+      const profile = { ...projection.profile };
+      delete profile.style;
+      return profile;
+    }
     if (status !== 'CURRENT') {
       throw new HttpException({ error: { code: 'PROFILE_NOT_READY', message: 'The player projection is still synchronizing.' } }, 503);
     }

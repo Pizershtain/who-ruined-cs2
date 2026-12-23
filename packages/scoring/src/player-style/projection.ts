@@ -1,17 +1,20 @@
 import {
-  playerStyleRegistryVersion,
+  matchMultiKillVersion, multiKillBuckets, playerStyleRegistryVersion,
   type CanonicalMatchResult, type EvpReport, type MatchAnalytics, type MatchData, type MatchPublicationState,
   type PlayerStyleReport, type PlayerStyleScope, type StoredPlayerRadarReport,
 } from '@who-ruined/contracts';
-import { playerRoundScope, prepareMatchStatistics, type PreparedMatchStatistics } from '@who-ruined/features';
+import { playerRoundScope, prepareDeathHistory, type PlayerRoundScope, prepareMatchStatistics, type PreparedMatchStatistics } from '@who-ruined/features';
 import { reconstructRoundTimelines } from '../h3/round-timeline.js';
 import { extractUtilityEvidence } from '../h3/utility-evidence.js';
 import { participationScenarioForMap } from '../participation-family-kernel.js';
 import { buildPlayerRadar } from '../player-radar.js';
-import { projectCombat } from './combat.js';
+import { classifyRoles, roleRoundMetrics } from './roles.js';
+import { projectCombat, projectMultiKills } from './combat.js';
 import { byRound, scopeEvidence, type ScopedEvidence } from './context.js';
 import { projectEconomy, styleEquipment } from './economy.js';
+import { playerStyleRegistry } from './registry.js';
 import { Measurements } from './measurements.js';
+import type { ProfilePreparation } from './profile-measurements.js';
 import { projectReplayWeapons, type PlayerStyleReplayWeapon } from './replay-weapon.js';
 import { projectEvp, projectMeasuredProfile, projectRadar, projectStoredAnalytics } from './stored.js';
 import { projectTimeline } from './timeline.js';
@@ -22,7 +25,7 @@ export type PlayerStyleSources = {
   analytics?: MatchAnalytics | null;
   canonical?: CanonicalMatchResult;
   radar?: StoredPlayerRadarReport | null;
-  publication?: MatchPublicationState | null;
+  publication?: MatchPublicationState | ProfilePreparation | null;
   evp?: EvpReport | null;
   replayWeapons?: PlayerStyleReplayWeapon;
 };
@@ -120,6 +123,58 @@ function projectRoundFacts(out: Measurements, c: ScopedEvidence, starts: readonl
   }
 }
 
+function indexEvents(match: MatchData) {
+  const teams = new Map(match.players.map(player => [player.id, player.teamId]));
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const event of match.events) {
+    if (seen.has(event.id)) duplicates.add(event.id);
+    seen.add(event.id);
+  }
+  const eventById = new Map(match.events.filter(event => !duplicates.has(event.id)).map(event => [event.id, event]));
+  const events = byRound(match.events);
+  return { teams, events, duplicates, eventById };
+}
+
+const bucketDefinitions = playerStyleRegistry.filter(def => multiKillBuckets.some(b => b.metricId === def.id));
+
+/** Pre-versioned MATCH reports overwrote observed buckets with frozen scoring counts.
+ * Keep this read adapter until such artifacts are no longer supported. */
+export function matchBucketRows(match: MatchData, report?: PlayerStyleReport, scope?: PlayerRoundScope,
+  prepared?: PreparedMatchStatistics) {
+  if (report && (report.scope !== 'MATCH' || report.matchId !== match.matchId || report.sourceBinding.fileSha256 !== match.fileSha256)) {
+    throw new Error('Unbound MATCH multikills');
+  }
+  if (report?.multiKillVersion === matchMultiKillVersion) return report.players;
+  const facts = prepared ?? prepareDeathHistory(match, match.events.filter(event => event.context?.phase === 'LIVE'));
+  const { teams, events, duplicates } = indexEvents(match);
+  return match.players.map(({ id: playerId, teamId }) => {
+    const played = scope ? [...(scope.played.get(playerId) ?? [])] : undefined;
+    const context = scopeEvidence(match, playerId, teamId, 'MATCH', played, teams, events, duplicates);
+    const out = new Measurements();
+    projectMultiKills(out, context, facts);
+    return { playerId, teamId, measurements: out.finish('MATCH', bucketDefinitions) };
+  });
+}
+
+export function currentMatchStyle(canonical: Extract<CanonicalMatchResult, { schemaVersion: 'match-result@2' }>,
+  report: PlayerStyleReport): PlayerStyleReport {
+  if (report.multiKillVersion === matchMultiKillVersion) return report;
+  const seed = canonical.internal.recomputeSeed;
+  const rows = matchBucketRows(canonical.artifact.match, report, playerRoundScope(seed.profiles, seed.roundStarts));
+  return { ...report, multiKillVersion: matchMultiKillVersion, players: report.players.map(player => {
+    const row = rows.find(p => p.playerId === player.playerId && p.teamId === player.teamId);
+    if (!row) throw new Error('Unbound MATCH multikills');
+    const replacements = new Map(row.measurements.map(m => [m.metricId, m]));
+    const measurements = player.measurements.map(m => {
+      const replacement = replacements.get(m.metricId);
+      replacements.delete(m.metricId);
+      return replacement ?? m;
+    });
+    return { ...player, measurements: [...measurements, ...replacements.values()] };
+  }) };
+}
+
 export function preparePlayerStyleProjection(
   input: PlayerStyleSources, prepared?: PreparedMatchStatistics,
 ): (scope: PlayerStyleScope, playerId?: string) => PlayerStyleReport {
@@ -127,8 +182,9 @@ export function preparePlayerStyleProjection(
   const { match, canonical } = input;
   if (canonical?.schemaVersion === 'match-result@2' && canonical.statistics && !input.replayWeapons) {
     const { style } = canonical.statistics;
+    const matchReport = currentMatchStyle(canonical, style.MATCH);
     return (scope, playerId) => {
-      const report = style[scope];
+      const report = scope === 'MATCH' ? matchReport : style[scope];
       if (playerId === undefined) return report;
       const player = report.players.find(row => row.playerId === playerId);
       if (!player) throw new Error('Player is not part of this match');
@@ -139,25 +195,27 @@ export function preparePlayerStyleProjection(
   const radar = input.radar === undefined && canonical ? buildPlayerRadar(canonical, input.evp ?? null) : input.radar ?? null;
   const publication = input.publication?.state === 'PUBLISHED' ? input.publication : null;
   const seed = canonical?.schemaVersion === 'match-result@2' ? canonical.internal.recomputeSeed : undefined;
-  const teams = new Map(match.players.map(player => [player.id, player.teamId]));
-  const seen = new Set<string>();
-  const duplicates = new Set<string>();
-  for (const event of match.events) {
-    if (seen.has(event.id)) duplicates.add(event.id);
-    seen.add(event.id);
-  }
-  const eventById = new Map(match.events.filter(event => !duplicates.has(event.id)).map(event => [event.id, event]));
-  const events = byRound(match.events);
+  const { teams, events, duplicates, eventById } = indexEvents(match);
   const facts = prepared ?? prepareMatchStatistics(match, seed ? playerRoundScope(seed.profiles, seed.roundStarts) : undefined);
   const statisticsScope = facts.participation;
   const kast = statisticsScope ? facts.kast : null;
   const utility = extractUtilityEvidence(match);
+  const entryLinks = new Map<string, boolean>();
+  const indexed = new Set<string>();
+  for (const observations of input.replayWeapons?.values() ?? []) {
+    for (const row of observations) {
+      if (indexed.has(row.roundId)) continue;
+      indexed.add(row.roundId);
+      for (const [id, linked] of row.entryLinks) entryLinks.set(id, linked);
+    }
+  }
   const timeline = new Map(seed ? reconstructRoundTimelines(match, seed.roundStarts).rounds.map(row => [row.roundId, row]) : []);
   const equipment = styleEquipment(match, seed?.equipment ?? [], [...eventById.values()]);
   return (scope, playerId) => {
     const players = playerId === undefined ? match.players : match.players.filter(player => player.id === playerId);
     if (players.length === 0 && playerId !== undefined) throw new Error('Player is not part of this match');
     return {
+      ...(scope === 'MATCH' ? { multiKillVersion: matchMultiKillVersion } : {}),
       schemaVersion: 'player-style-measurements@1', registryVersion: playerStyleRegistryVersion, matchId: match.matchId, scope,
       sourceBinding: { fileSha256: match.fileSha256, canonicalVersion: canonical?.schemaVersion ?? radar?.sourceBinding.matchResultSchemaVersion ?? null,
         analyticsVersion: analytics?.schemaVersion ?? null, publishedRevision: publication?.revision === '0' ? null : publication?.revision ?? null },
@@ -169,7 +227,7 @@ export function preparePlayerStyleProjection(
         const combat = projectCombat(out, c, facts);
         projectStoredAnalytics(out, c, analytics);
         const damage = projectDamage(out, c, facts, played);
-        projectUtility(out, c);
+        projectUtility(out, c, entryLinks);
         projectLinkedFlash(out, c, utility);
         projectMeasuredProfile(out, c, publication?.players.find(row => row.playerId === player.id));
         if (kast) {
@@ -188,7 +246,9 @@ export function preparePlayerStyleProjection(
         projectTimeline(out, c, combat, damage, timeline, eventById);
         projectEconomy(out, c, equipment, combat.kills);
         projectReplayWeapons(out, c, input.replayWeapons);
-        return { playerId: player.id, teamId: player.teamId, exposure: c.exposure, measurements: out.finish(scope) };
+        const measured = { playerId: player.id, teamId: player.teamId, exposure: c.exposure,
+          measurements: out.finish(scope), roleRoundIds: out.roleRounds(roleRoundMetrics) };
+        return { ...measured, roles: classifyRoles(measured, scope) };
       }),
     };
   };

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { activeUploadCount, assertUploadAdmission, tryAcquireUploadSlot } from '../src/upload-admission.interceptor.js';
+import { assertUploadAdmission } from '../src/infrastructure/upload-reservations.js';
+import { activeUploadCount, tryAcquireUploadSlot } from '../src/upload-admission.interceptor.js';
 import {
   DEFAULT_MAX_UPLOAD_BYTES,
   DEFAULT_MIN_UPLOAD_FREE_BYTES,
@@ -55,8 +56,8 @@ describe('upload configuration and admission', () => {
 
   it('allows missing or low declared lengths to continue to the streaming counter', async () => {
     const config = { maxUploadBytes: 100, minUploadFreeBytes: 20, multipartOverheadAllowanceBytes: 10 };
-    await expect(assertUploadAdmission({}, 'unused', config, async () => 1_000)).resolves.toBeUndefined();
-    await expect(assertUploadAdmission({ 'content-length': '1' }, 'unused', config, async () => 1_000)).resolves.toBeUndefined();
+    await expect(assertUploadAdmission({}, 'unused', config, async () => 1_000)).resolves.toBe(100);
+    await expect(assertUploadAdmission({ 'content-length': '1' }, 'unused', config, async () => 1_000)).resolves.toBe(1);
   });
 
   it('rejects bad headers and unavailable or insufficient storage without exposing disk details', async () => {

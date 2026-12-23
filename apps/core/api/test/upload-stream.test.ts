@@ -1,11 +1,16 @@
 import { createServer, request as httpRequest, type Server } from 'node:http';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import multer from 'multer';
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
+import { Observable } from 'rxjs';
+import { uploadReservations } from '../src/infrastructure/upload-reservations.js';
+import { UploadAdmissionInterceptor, activeUploadCount } from '../src/upload-admission.interceptor.js';
+import { resolveUploadConfig } from '../src/upload-config.js';
 import { createDemoUploadOptions } from '../src/modules/matches/matches.controller.js';
 import type { ReceivedDemo } from '../src/application/use-cases/ingest-demo.js';
 
@@ -13,13 +18,13 @@ const limit = 64 * 1024;
 let directory: string;
 let server: Server;
 
-function startServer(): Server {
+function createMultipart() {
   const options = createDemoUploadOptions(directory, {
     maxUploadBytes: limit,
     minUploadFreeBytes: 1,
     multipartOverheadAllowanceBytes: 1024
   });
-  const middleware = multer({
+  return multer({
     ...options,
     fileFilter(incoming, file, callback) {
       options.fileFilter(incoming, file, (error, accept) => {
@@ -28,6 +33,10 @@ function startServer(): Server {
       });
     },
   }).single('demo');
+}
+
+function startServer(): Server {
+  const middleware = createMultipart();
   return createServer((incoming, response) => {
     middleware(incoming as never, response as never, (error?: unknown) => {
       if (error) {
@@ -92,6 +101,48 @@ describe('bounded disk upload', () => {
     });
     expect(status).toBe(413);
     expect(await fileCount()).toBe(0);
+  });
+
+  it('stops a stalled multipart request mid-write when its reservation is revoked', async () => {
+    const controller = new AbortController();
+    const release = vi.fn(async () => undefined);
+    const reserve = vi.spyOn(uploadReservations, 'reserve').mockResolvedValueOnce({
+      id: 'revoked', signal: controller.signal, release,
+    });
+    const admission = new UploadAdmissionInterceptor(directory, resolveUploadConfig({}));
+    const multipart = createMultipart();
+    server.removeAllListeners('request').on('request', (req, res) => {
+      const context = new ExecutionContextHost([Object.assign(req, { query: {} }), res]);
+      void admission.intercept(context, {
+        handle: () => new Observable(subscriber => {
+          multipart(req as never, res as never, () => subscriber.complete());
+        }),
+      }).then(stream => stream.subscribe());
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('test server did not bind');
+    const upload = httpRequest({
+      host: '127.0.0.1', port: address.port, method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=held' },
+    });
+    const interrupted = vi.fn();
+    upload.once('error', interrupted);
+    try {
+      upload.write('--held\r\nContent-Disposition: form-data; name="demo"; filename="held.dem"\r\n\r\n');
+      upload.write(Buffer.alloc(1024));
+      await vi.waitFor(async () => expect((await stat(path.join(directory, 'revoked.dem'))).size).toBe(1024));
+      controller.abort();
+      await vi.waitFor(async () => {
+        expect(interrupted).toHaveBeenCalledOnce();
+        expect(release).toHaveBeenCalledOnce();
+        expect(activeUploadCount()).toBe(0);
+        expect(await fileCount()).toBe(0);
+      });
+    } finally {
+      upload.destroy();
+      reserve.mockRestore();
+    }
   });
 
   it('removes its partial file when the client aborts mid-stream', async () => {

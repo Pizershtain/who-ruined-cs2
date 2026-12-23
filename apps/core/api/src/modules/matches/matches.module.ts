@@ -36,11 +36,15 @@ import {
 } from '../../infrastructure/system-services.js';
 import { ReplayController } from '../replay/replay.controller.js';
 import { ReportsController } from '../reports/reports.controller.js';
-import { MatchesController } from './matches.controller.js';
+import { DemoImportController } from './demo-import.controller.js';
+import { ImportDemos } from '../../application/use-cases/import-demos.js';
+import { RemoteDemos } from '../../infrastructure/remote-demos.js';
+import { resolveApiRuntimeConfig } from '../../runtime-config.js';
+import { MatchesController, uploadDirectory, uploadConfig } from './matches.controller.js';
 import { MatchPublicationsController } from './match-publications.controller.js';
 
 @Module({
-  controllers: [MatchesController, ReportsController, ReplayController, MatchPublicationsController],
+  controllers: [MatchesController, DemoImportController, ReportsController, ReplayController, MatchPublicationsController],
   providers: [
     PrismaApiRepository,
     StoredArtifactReader,
@@ -64,6 +68,18 @@ import { MatchPublicationsController } from './match-publications.controller.js'
     { provide: AuditLogPort, useExisting: ConsoleAuditLog },
     StoredMatchAccess,
     IngestDemo,
+    {
+      provide: ImportDemos,
+      inject: [IngestDemo, IdGeneratorPort],
+      useFactory: (ingest: IngestDemo, ids: IdGeneratorPort) => new ImportDemos(
+        new RemoteDemos(uploadDirectory, uploadConfig, resolveApiRuntimeConfig().maxConcurrentUploads, {
+          origin: process.env.IMPORT_FACEIT_DATA_ORIGIN || 'http://127.0.0.1:3003',
+          token: process.env.FACEIT_DOWNLOADS_TOKEN ?? '',
+          downloadsOrigin: process.env.FACEIT_DOWNLOADS_ORIGIN ?? '',
+        }),
+        ingest.execute.bind(ingest), ids,
+      ),
+    },
     MatchQueries,
     MatchPublications,
     ReportQueries,

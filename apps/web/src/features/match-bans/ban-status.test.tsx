@@ -3,7 +3,7 @@ import { matchBanStatusSchema, type MatchBanStatus } from '@who-ruined/contracts
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { PlayerBanStatus } from './BanStatus.js';
-import { bansForPlayer, getMatchBanStatus, hasSanctions } from './queries.js';
+import { bansForPlayer, getMatchBanStatus, hasSanctions, retainConfirmed } from './queries.js';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -91,4 +91,16 @@ describe('match sanctions', () => {
       expect(fetch).toHaveBeenCalledWith('/api/v1/matches/different%3Amatch/ban-status', expect.objectContaining({ signal: expect.any(AbortSignal) }));
     } finally { fetch.mockRestore(); }
   });
+});
+
+it('retains the last Steam outcome independently of FACEIT and only for the verified binding', () => {
+  const update = structuredClone(fixture);
+  const row = update.players[0]!;
+  row.steam = { ...row.steam, status: 'ERROR', data: null, error: 'HTTP_ERROR', checkedAt };
+  const joined = retainConfirmed(retainConfirmed(fixture, update), update);
+  expect(bansForPlayer(joined, player)?.previous).toEqual({ steam: fixture.players[0]!.steam });
+  expect(bansForPlayer(retainConfirmed(joined, { ...update, matchId: 'other' }), player)?.previous).toBeUndefined();
+  expect(bansForPlayer(retainConfirmed(joined, { ...update, unverifiedPlayerIds: [player.id] }), player)).toBeUndefined();
+  row.playerIds = ['other'];
+  expect(bansForPlayer(retainConfirmed(joined, update), { ...player, id: 'other' })?.previous).toBeUndefined();
 });

@@ -1,6 +1,6 @@
 import { eventHistoryComplete, hasExternalDamageSource, isDeathState, type MatchAnalytics, type MatchData, type MatchEvent, type PlayerAnalytics } from '@who-ruined/contracts';
 
-import type { PlayerRoundScope } from './kast.js';
+import { summarizeKast, type PlayerRoundScope } from './kast.js';
 import { prepareMatchStatistics } from './match-statistics.js';
 import { TRADE_WINDOW_SECONDS } from './trades.js';
 import { recordMultiKill } from './player-splits.js';
@@ -9,8 +9,8 @@ export { buildCanonicalTradeLinks, H2_E2_TRADE_CONTRACT_VERSION, TRADE_WINDOW_SE
   type CanonicalTradeLink, type CanonicalTradeResult, type SameTickPolicy } from './trades.js';
 export { measureKastRounds, playerRoundScope, statisticsTrades, storedKastRoundCount, type PlayerRoundScope } from './kast.js';
 export { healthDamage, measureEnemyDamage, numericAttribute, prepareDamageMeasurements } from './damage.js';
-export { prepareMatchStatistics, type PreparedMatchStatistics } from './match-statistics.js';
-export { withPlayerSplits } from './player-splits.js';
+export { prepareDeathHistory, prepareMatchStatistics, type PreparedMatchStatistics } from './match-statistics.js';
+export { withPlayerSplits, measureMultiKillBuckets } from './player-splits.js';
 
 export const FEATURE_VERSION = 'm2-0.1.0' as const;
 
@@ -263,9 +263,7 @@ export function computeMatchAnalytics(
     current.untradedDeaths = current.deaths === null || current.deathsTraded === null ? null : current.deaths - current.deathsTraded;
     current.tradeParticipation = current.tradeKills === null || current.deathsTraded === null ? null : current.tradeKills + current.deathsTraded;
     const played = kastByPlayer.get(current.playerId) ?? [];
-    const kastRounds = played.filter(round => round.value).length;
-    current.kastRounds = played.length ? kastRounds : null;
-    current.kastPercent = played.length ? 100 * kastRounds / played.length : null;
+    Object.assign(current, summarizeKast(played));
     current.survivedRounds = played.some(round => round.survived !== null) ? played.filter(round => round.survived === true).length : null;
     if (current.grenades.enemiesFlashed === 0) current.grenades.enemyBlindSeconds = 0;
     if (current.grenades.teammatesFlashed === 0) current.grenades.teamBlindSeconds = 0;

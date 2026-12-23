@@ -1,63 +1,21 @@
 import {
-  h3FamilySchema, playerProfileSchema, playerRadarAxisIds, profileMetricIds, radarNormalizationVersion,
-  type ProfileAggregate, type PlayerMeasurement, type ProfileMetricId, type PlayerRadarAxisId,
+  h3FamilySchema, multiKillBuckets, playerProfileSchema, playerRadarAxisIds, profileMetricIds, profileSideIds, radarNormalizationVersion,
+  type ProfileMetricId, type PlayerRadarAxisId,
 } from '@who-ruined/contracts';
 import type { ProfileMatch } from './store.js';
 
-function counters<K extends string>(keys: readonly K[]): Record<K, Aggregate> {
-  return Object.fromEntries(keys.map(key => [key, new Aggregate()])) as Record<K, Aggregate>;
-}
-
-class Aggregate {
-  private numerator = 0;
-  private denominator = 0;
-  private observedMatches = 0;
-  private applicableMatches = 0;
-  private expectedRounds = 0;
-  private observedRounds = 0;
-  private scopeKnown = true;
-  private partial = false;
-
-  add(row: PlayerMeasurement, ratio = false): void {
-    if (row.status === 'NOT_APPLICABLE') return;
-    this.applicableMatches += 1;
-    this.expectedRounds += row.expectedRounds;
-    if (row.numerator === null || (ratio && row.denominator === null)) return;
-    this.observedMatches += 1;
-    this.numerator += row.numerator;
-    this.denominator += row.denominator ?? 0;
-    if (row.observedRounds === null) this.scopeKnown = false;
-    else this.observedRounds += row.observedRounds;
-    this.partial ||= row.status === 'PARTIAL';
-  }
-
-  addMatch(value: number | null, ratio = false): void {
-    this.add({
-      numerator: value, denominator: value !== null && ratio ? 1 : null,
-      status: value === null ? 'UNAVAILABLE' : 'AVAILABLE', expectedRounds: 0, observedRounds: null,
-    }, ratio);
-  }
-
-  summary(totalMatches: number, ratio = false, scale = 1): ProfileAggregate {
-    const available = this.observedMatches > 0 && (!ratio || this.denominator > 0);
-    return {
-      status: available
-        ? this.partial || this.observedMatches < this.applicableMatches ? 'PARTIAL' : 'AVAILABLE'
-        : this.applicableMatches === 0 ? 'NOT_APPLICABLE' : 'UNAVAILABLE',
-      value: available ? ratio ? this.numerator / this.denominator * scale : this.numerator : null,
-      numerator: available ? this.numerator : null, denominator: available && ratio ? this.denominator : null,
-      observedMatches: this.observedMatches, applicableMatches: this.applicableMatches, totalMatches,
-      expectedRounds: this.expectedRounds, observedRounds: this.scopeKnown && this.observedMatches > 0 ? this.observedRounds : null,
-    };
-  }
-}
+import { Aggregate, counters } from './measurement-aggregate.js';
+import { ProfileStyleBuilder } from './profile-style.js';
 
 const ratios = new Set<ProfileMetricId>(['kd', 'adr', 'kast']);
 type Specialization = NonNullable<ProfileMatch['player']['awards']['evp']>[number];
 type Family = typeof h3FamilySchema.options[number];
 
 export class ProfileAggregateBuilder {
+  private readonly style = new ProfileStyleBuilder();
   private readonly measured = counters(profileMetricIds);
+  private readonly sides = { T: counters(profileSideIds), CT: counters(profileSideIds) };
+  private hasSides = false;
   private readonly axes = counters(playerRadarAxisIds);
   private readonly awards = counters(['mvp', 'whoRuined', 'evp']);
   private readonly specializations: Partial<Record<Specialization, number>> = {};
@@ -69,14 +27,21 @@ export class ProfileAggregateBuilder {
 
   constructor(private readonly steamId: string) {}
 
-  add(match: Pick<ProfileMatch, 'player' | 'policy'>): void {
+  add(match: Pick<ProfileMatch, 'player' | 'policy'> & Partial<Pick<ProfileMatch, 'playedAt'>>): void {
     const { player, policy } = match;
     this.matchCount += 1;
+    this.style.add(player.styleSource, player, match.playedAt);
     this.displayName ??= player.displayName;
     const outcome = player.outcome;
     this.outcomes[outcome === 'WIN' ? 'wins' : outcome === 'LOSS' ? 'losses' : outcome === 'DRAW' ? 'draws' : 'unknown'] += 1;
     this.winRate.addMatch(outcome === 'UNKNOWN' ? null : Number(outcome === 'WIN'), true);
     for (const metric of profileMetricIds) this.measured[metric].add(player.measurements[metric], ratios.has(metric));
+    this.hasSides ||= !!player.sides;
+    for (const side of ['CT','T'] as const) for (const key of profileSideIds) {
+      this.sides[side][key].add(player.sides?.[side][key] ?? {
+        status: 'UNAVAILABLE', numerator: null, denominator: null, observedRounds: null, expectedRounds: 0,
+      }, key === 'adr' || key === 'kast');
+    }
     for (const axis of playerRadarAxisIds) this.axes[axis].add(player.radar?.axes[axis] ?? {
       status: 'UNAVAILABLE', numerator: null, denominator: null, observedRounds: null,
       expectedRounds: player.measurements.verifiedRounds.expectedRounds,
@@ -97,10 +62,23 @@ export class ProfileAggregateBuilder {
     const matches = this.matchCount;
     if (!matches) return null;
     const axisSummary = (axis: PlayerRadarAxisId) => this.axes[axis].summary(matches, true, axis === 'FLASH' || axis === 'UTILITY' ? 1 : 10);
+    const style = this.style.build();
     return playerProfileSchema.parse({
+      ...(style && { style }),
       schemaVersion: 'player-profile@1', steamId: this.steamId, displayName: this.displayName, matchCount: matches,
       results: { ...this.outcomes, winRate: this.winRate.summary(matches, true, 100) },
-      measurements: Object.fromEntries(profileMetricIds.map(key => [key, this.measured[key].summary(matches, ratios.has(key), key === 'kast' ? 100 : 1)])),
+      ...(this.hasSides ? { sides: Object.fromEntries((['CT','T'] as const).map(side => [side,
+        Object.fromEntries(profileSideIds.map(key => [key, this.sides[side][key].summary(matches,
+          key === 'adr' || key === 'kast', key === 'kast' ? 100 : 1)])),
+      ])) } : {}),
+      measurements: Object.fromEntries(profileMetricIds.map(key => {
+        const row = this.measured[key].summary(matches, ratios.has(key), key === 'kast' ? 100 : 1);
+        // A zero in one match cannot exclude a bucket in another unobserved one.
+        if (row.status === 'PARTIAL' && row.value === 0 && multiKillBuckets.some(b => b.profile === key)) {
+          return [key, { ...row, value: null, numerator: null, status: 'UNAVAILABLE' }];
+        }
+        return [key, row];
+      })),
       ratings: [...this.policies.values()].map(({ policy, ratings, families }) => ({
         policy, rating: ratings.summary(matches, true),
         families: h3FamilySchema.options.map(family => ({ family, contribution: families[family].summary(matches, true) })),

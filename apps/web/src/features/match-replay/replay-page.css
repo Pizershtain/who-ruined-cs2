@@ -136,7 +136,19 @@
 .rb-court .rb-choice { display: block; }
 .rb-court .replay-3d-team button small[data-alive="true"] { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .rb-court .replay-3d-team button:has([data-dead=true]) { color: var(--muted); }
-.replay-page .rb-court .replay-stage { position: relative; background: #171310; padding: 0; border-radius: 0; border: none; max-width: none; }
+.replay-stage, .replay-3d-canvas { position: relative; }
+.rb-c4-clock {
+  position: absolute; z-index: 2; top: 12px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  display: flex; align-items: center; gap: .45rem; padding: .3rem .6rem; border-radius: .5rem;
+  color: var(--accent); background: #171310f5; border: 1px solid currentColor;
+  font: 700 1.125rem/1.2 var(--font-ui); font-variant-numeric: tabular-nums;
+}
+.rb-c4-clock span { font-size: .75rem; }
+.rb-c4-clock[data-urgent=true] { color: var(--danger); }
+@media (width > 62rem) {
+  .rb-court .rb-c4-clock + .rb-feed { max-width: calc(50% - 4.5rem); }
+}
+.replay-page .rb-court .replay-stage { background: #171310; padding: 0; border-radius: 0; border: none; max-width: none; }
 .replay-page .rb-court .replay-map-surface { width: 100%; }
 .rb-court .replay-canvas { border: 0; border-radius: 0; }
 .rb-court .rb-feed {

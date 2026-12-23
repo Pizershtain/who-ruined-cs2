@@ -1,4 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import type { IncomingMessage } from 'node:http';
+import { PassThrough } from 'node:stream';
+import { demoResource } from '../src/application/import-source.js';
+import { RemoteDemos } from '../src/infrastructure/remote-demos.js';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { UploadReservations } from '../src/infrastructure/upload-reservations.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   PrismaClient,
   UNFINISHED_JOB_STATUSES,
@@ -246,6 +255,47 @@ describe.skipIf(!postgresIntegrationAvailable)('atomic match lifecycle on Postgr
     await expect(firstClient.job.count()).resolves.toBe(1);
   });
 
+  it.each([true, false])('deduplicates import and manual admission atomically (import first %s)', async firstImport => {
+    const { first, second } = await fixture();
+    const coordination = coordinatedRepositories(first, second);
+    const digest = '3'.repeat(64);
+    const manual = uploadInput('manual', digest);
+    const source = { provider: 'FACEIT' as const, externalMatchId: '1-07aaf28e-9232-485f-908e-a730bea9ced4', startedAt: now };
+    const remote = { ...uploadInput('link', digest), source };
+    const a = coordination.first.admitUploadedMatch(firstImport ? remote : manual, 1);
+    await coordination.firstLocked;
+    const b = coordination.second.admitUploadedMatch(firstImport ? manual : remote, 1);
+    await coordination.secondStarted;
+    coordination.releaseFirst();
+    expect((await Promise.all([a, b])).map(r => r.kind).sort()).toEqual(['ADMITTED', 'DUPLICATE']);
+    expect(await first.match.count()).toBe(1);
+    expect(await first.job.count()).toBe(1);
+    const matchId = firstImport ? 'link' : 'manual';
+    const again = await coordination.second.admitUploadedMatch({ ...remote, source: { provider: 'FACEIT' } }, 1);
+    expect(again).toMatchObject({ kind: 'DUPLICATE', match: { id: matchId } });
+    expect(await first.matchImportSource.findMany()).toEqual([{ matchId, ...source }]);
+  });
+
+  it('enriches once and refuses conflicting room IDs or dates without partial updates', async () => {
+    const { first } = await fixture();
+    const repo = new TestPrismaApiRepository(first);
+    const input = uploadInput('initial', 'e'.repeat(64));
+    const provider = 'FACEIT' as const;
+    await repo.admitUploadedMatch({ ...input, source: { provider } }, 1);
+    const partial = { provider, externalMatchId: 'original' };
+    expect((await repo.admitUploadedMatch({ ...input, source: partial }, 1)).kind).toBe('DUPLICATE');
+    expect((await repo.admitUploadedMatch({
+      ...input, source: { provider, externalMatchId: 'other', startedAt: now },
+    }, 1)).kind).toBe('SOURCE_CONFLICT');
+    expect(await first.matchImportSource.findFirst()).toMatchObject({ ...partial, startedAt: null });
+    await repo.admitUploadedMatch({ ...input, source: { ...partial, startedAt: now } }, 1);
+    expect((await repo.admitUploadedMatch({
+      ...input, source: { ...partial, startedAt: new Date(now.getTime() + 1) },
+    }, 1)).kind).toBe('SOURCE_CONFLICT');
+    expect(await first.matchImportSource.findMany()).toEqual([{ matchId: 'initial', ...partial, startedAt: now }]);
+    expect(await first.job.count()).toBe(1);
+  });
+
   it('does not return a deleting duplicate as a usable upload result', async () => {
     const { first } = await fixture();
     const digest = 'd'.repeat(64);
@@ -379,5 +429,169 @@ describe.skipIf(!postgresIntegrationAvailable)('atomic match lifecycle on Postgr
       .rejects.toThrow('SYNTHETIC_ADMISSION_FAILURE');
     await expect(first.match.count()).resolves.toBe(0);
     await expect(first.job.count()).resolves.toBe(0);
+  });
+});
+
+describe.skipIf(!postgresIntegrationAvailable)('shared upload storage on PostgreSQL', () => {
+  const limits = { maxUploadBytes: 100, multipartOverheadAllowanceBytes: 10, minUploadFreeBytes: 20 };
+
+  it.each([true, false])('reserves the archive and decoded copy across connections (import first %s)', async importing => {
+    const { first, second } = await fixture();
+    const directory = await mkdtemp(join(tmpdir(), 'wrc-disk-'));
+    const reading = deferred();
+    const unlock = deferred();
+    const a = new UploadReservations(first, async () => { reading.resolve(); await unlock.promise; return 269; });
+    const b = new UploadReservations(second, async () => 269);
+    const manual = { 'content-length': '50' };
+    const pending = a.reserve(directory, limits, importing ? undefined : manual);
+    await reading.promise;
+    const competing = b.reserve(directory, limits, importing ? manual : undefined);
+    unlock.resolve();
+    const lease = await pending;
+    try {
+      await expect(competing).rejects.toMatchObject({ code: 'STORAGE_UNAVAILABLE', status: 507 });
+      expect((await first.uploadReservation.findFirst())?.bytes).toBe(importing ? 200n : 50n);
+      await Promise.all([lease.release(), lease.release()]);
+      const retry = await b.reserve(directory, limits, importing ? manual : undefined);
+      await retry.release();
+      expect(await first.uploadReservation.count()).toBe(0);
+    } finally {
+      await lease.release();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('aborts a live download after another connection revokes its reservation mid-write', async () => {
+    const { first, second } = await fixture();
+    const directory = await mkdtemp(join(tmpdir(), 'wrc-revoke-'));
+    const disk = new UploadReservations(first, async () => 1000);
+    const input = new PassThrough();
+    const ingest = vi.fn();
+    const io = new RemoteDemos(directory, limits, 2, { origin: 'http://fixture.invalid' }, disk.reserve,
+      fetch, async () => input as unknown as IncomingMessage);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const run = io.receive(demoResource('https://demos.faceit.com/cs2/test.dem.gz'), () => undefined, ingest);
+    const rejected = expect(run).rejects.toMatchObject({ code: 'STORAGE_UNAVAILABLE' });
+    try {
+      input.write(Buffer.alloc(40));
+      await vi.waitFor(async () => {
+        const [file] = await readdir(directory);
+        expect(file).toMatch(/\.part$/u);
+        expect((await stat(join(directory, file!))).size).toBe(40);
+      }, { timeout: 3000 });
+      expect((await second.uploadReservation.deleteMany()).count).toBe(1);
+      vi.advanceTimersByTime(30_000);
+      await rejected;
+      expect(input.destroyed).toBe(true);
+      expect(ingest).not.toHaveBeenCalled();
+      expect(await readdir(directory)).toEqual([]);
+      expect(await first.job.count()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      input.destroy();
+      await run.catch(() => undefined);
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('stops locally at the deadline even if a database lock stalls renewal', async () => {
+    const { first, second } = await fixture();
+    const directory = await mkdtemp(join(tmpdir(), 'wrc-deadline-'));
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'performance'] });
+    const lease = await new UploadReservations(first, async () => 1000).reserve(directory, limits);
+    try {
+      await second.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM "UploadReservation" WHERE id = ${lease.id} FOR UPDATE`;
+        await vi.advanceTimersByTimeAsync(89_999);
+        expect(lease.signal.aborted).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(lease.signal.aborted).toBe(true);
+      });
+    } finally {
+      vi.useRealTimers();
+      await lease.release();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('cannot renew or consume an expired row before the next cleanup sweep', async () => {
+    const { first, second } = await fixture();
+    const directory = await mkdtemp(join(tmpdir(), 'wrc-expired-'));
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const lease = await new UploadReservations(first, async () => 1000).reserve(directory, limits);
+    try {
+      await writeFile(join(directory, lease.id + '.dem'), 'incomplete');
+      await second.uploadReservation.update({ where: { id: lease.id }, data: { expiresAt: new Date(0) } });
+      vi.advanceTimersByTime(30_000);
+      await vi.waitFor(() => expect(lease.signal.aborted).toBe(true));
+      const input = { ...uploadInput(lease.id, 'c'.repeat(64)), reservationId: lease.id };
+      expect((await new TestPrismaApiRepository(first).admitUploadedMatch(input, 1)).kind).toBe('RESERVATION_LOST');
+      // Another process may have claimed the expired row but crashed before unlinking the demo.
+      await second.uploadReservation.delete({ where: { id: lease.id } });
+      await lease.release();
+      expect(await readdir(directory)).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+      await lease.release();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('protects the in-flight admission snapshot and reclaims the source after a rolled back transaction', async () => {
+    const { first, second } = await fixture();
+    const directory = await mkdtemp(join(tmpdir(), 'wrc-rollback-'));
+    const disk = new UploadReservations(first, async () => 1000);
+    const restart = new UploadReservations(second);
+    const lease = await disk.reserve(directory, limits, {});
+    try {
+      const file = lease.id + '.dem';
+      await writeFile(join(directory, file), 'fixture');
+      const repo = new TestPrismaApiRepository(first, async checkpoint => {
+        if (checkpoint !== 'AFTER_UPLOAD_MATCH_CREATED') return;
+        await restart.recover(directory, true);
+        expect(await readdir(directory)).toEqual([file]);
+        throw new Error('forced rollback');
+      });
+      const input = { ...uploadInput(lease.id, 'c'.repeat(64)), reservationId: lease.id };
+      await expect(repo.admitUploadedMatch(input, 1)).rejects.toThrow('forced rollback');
+      expect(await first.match.count()).toBe(0);
+      expect(await first.uploadReservation.count()).toBe(1);
+      await first.uploadReservation.update({ where: { id: lease.id }, data: { expiresAt: new Date(0) } });
+      await restart.recover(directory);
+      expect(await readdir(directory)).toEqual([]);
+    } finally {
+      await lease.release();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('recovers abandoned files, fences stale admission and protects accepted and active uploads', async () => {
+    const { first, second } = await fixture();
+    const directory = await mkdtemp(join(tmpdir(), 'wrc-recovery-'));
+    const disk = new UploadReservations(first, async () => 1000);
+    const restart = new UploadReservations(second);
+    const repo = new TestPrismaApiRepository(first);
+    const abandoned = await disk.reserve(directory, limits);
+    const active = await disk.reserve(directory, limits, {});
+    const accepted = await disk.reserve(directory, limits, {});
+    const names = [accepted.id + '.dem', active.id + '.dem', abandoned.id + '.dem', abandoned.id + '.part',
+      'personal.dem', 'unrelated.part', randomUUID() + '.part', randomUUID() + '.dem'];
+    const admission = (id: string, key: string) => ({ ...uploadInput(id, key.repeat(64)), reservationId: id });
+    try {
+      for (const name of names) await writeFile(join(directory, name), Buffer.from('fixture'));
+      expect((await repo.admitUploadedMatch(admission(accepted.id, 'a'), 2)).kind).toBe('ADMITTED');
+      await first.uploadReservation.update({ where: { id: abandoned.id }, data: { expiresAt: new Date(0) } });
+      await restart.recover(directory, true);
+      expect((await repo.admitUploadedMatch(admission(abandoned.id, 'b'), 2)).kind).toBe('RESERVATION_LOST');
+      await accepted.release();
+      expect((await readdir(directory)).sort()).toEqual([names[0], names[1], names[4], names[5], names[7]].sort());
+      await active.release();
+      await restart.recover(directory, true);
+      expect((await readdir(directory)).sort()).toEqual([names[0], names[4], names[5], names[7]].sort());
+      expect(await first.job.count()).toBe(1);
+    } finally {
+      await Promise.all([accepted.release(), active.release(), abandoned.release()]);
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });

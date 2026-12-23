@@ -1,5 +1,6 @@
+import type { JobDto } from '@who-ruined/contracts';
 import { useEffect } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery, queryOptions } from '@tanstack/react-query';
 import { getJob, getMatches } from './api.js';
 import { uploadQueue } from './upload-queue.js';
 
@@ -18,8 +19,8 @@ export function useRecentMatches() {
   });
 }
 
-export function useAnalysisJob(jobId: string, enabled = true) {
-  const query = useQuery({
+function jobOptions(jobId: string, enabled = true) {
+  return queryOptions({
     queryKey: uploadDemoKeys.job(jobId),
     enabled,
     queryFn: ({ signal }) => getJob(jobId, signal),
@@ -29,6 +30,22 @@ export function useAnalysisJob(jobId: string, enabled = true) {
       return state.state.data && ['COMPLETED', 'PARTIAL', 'FAILED', 'CANCELLED'].includes(state.state.data.status) ? false : 2000;
     },
   });
+}
+
+export function useRestoredJobs() {
+  const saved = uploadQueue.restored;
+  const jobs = useQueries({ queries: saved.map(row => jobOptions(row.jobId)) });
+  return jobs.flatMap(({ data }, i) => restoredJob(saved[i]!, data));
+}
+
+export function restoredJob(receipt: { jobId: string; matchId: string }, data: JobDto | undefined) {
+  if (!data || data.id !== receipt.jobId || data.matchId !== receipt.matchId ||
+    data.status === 'COMPLETED' || data.status === 'PARTIAL') return [];
+  return [{ id: data.matchId, status: data.status, createdAt: data.createdAt, map: null, quality: null }];
+}
+
+export function useAnalysisJob(jobId: string, enabled = true) {
+  const query = useQuery(jobOptions(jobId, enabled));
   useEffect(() => {
     if (query.data) uploadQueue.finish(query.data);
   }, [query.data]);

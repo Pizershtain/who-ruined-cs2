@@ -34,6 +34,7 @@ type Props = {
   showTactical: boolean;
   eventFocus: { roundId: string; id: string } | null;
   transport: ReactNode;
+  timer: ReactNode;
 };
 
 async function loadAsset(map: string, demoSha: string,
@@ -65,7 +66,7 @@ type LoadState = { attempt: number; map: string | null; demoSha: string } & (
   { status: 'ready'; manifest: MapManifest } | { status: 'error'; reason: SceneFailure }
 );
 
-export default function ReplayScene3D({ metadata, round, tick, playing, selectedPlayerId, binding, facts: events, playerEvidence, hudStates, snapshots, onReady, onSelect, visuals, showTactical, eventFocus, transport }: Props) {
+export default function ReplayScene3D({ metadata, round, tick, playing, selectedPlayerId, binding, facts: events, playerEvidence, hudStates, snapshots, onReady, onSelect, visuals, showTactical, eventFocus, transport, timer }: Props) {
   const { t } = useTranslation('match');
   const [highQuality, setHighQuality] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -208,7 +209,7 @@ export default function ReplayScene3D({ metadata, round, tick, playing, selected
       </div>
     </>}
     <div className="replay-3d-canvas" ref={host} hidden={!ready} role="group"
-      aria-label={t('replay-3d-view', '3D reconstruction')} aria-busy={loading}/>
+      aria-label={t('replay-3d-view', '3D reconstruction')} aria-busy={loading}>{timer}</div>
     {ready && <>
       {transport}
       {(mode === 'follow' && !selected || mode === 'pov' && (!measuredAim?.alive || measuredAim.yaw === null || measuredAim.pitch === null)) &&

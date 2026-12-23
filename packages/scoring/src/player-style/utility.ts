@@ -3,6 +3,7 @@ import type { PreparedMatchStatistics } from '@who-ruined/features';
 import { mergedBlindSeconds, type UtilityEvidenceContract } from '../h3/utility-evidence.js';
 import { byRound, firstOrderedEvent, numeric, order, sum, type ScopedEvidence } from './context.js';
 import { median, opportunities, type Measurements } from './measurements.js';
+import { isGunContact, projectRoleEvents } from './role-events.js';
 import { styleWeaponClass, weaponClasses } from './registry.js';
 
 export function projectDamage(
@@ -71,20 +72,18 @@ export function projectDamage(
   return { enemy, completeRounds };
 }
 
-export function projectUtility(out: Measurements, c: ScopedEvidence): void {
+export function projectUtility(out: Measurements, c: ScopedEvidence, entryLinks: ReadonlyMap<string, boolean>): void {
   const byId = new Map(c.measured.map(round => [round.id, round]));
   const firstContact = new Map<string, MatchEvent>();
   const ambiguousContacts = new Set<string>();
   const possibleContacts = c.live.filter(event => event.kind === 'PLAYER_HURT').sort(order);
   for (const [roundId, events] of byRound(possibleContacts)) {
-    const valid = events.filter(event => {
-      const cls = styleWeaponClass(event.attrs.weapon);
-      return cls !== null && !['knife', 'grenade', 'taser'].includes(cls) && c.related(event) === 'ENEMY';
-    });
+    const valid = events.filter(event => isGunContact(event, c.teams));
     const first = firstOrderedEvent(valid);
     if (first) firstContact.set(roundId, first);
     else if (valid.length) ambiguousContacts.add(roundId);
   }
+  projectRoleEvents(out, c, firstContact, entryLinks);
   const contacts = [...firstContact.values()];
   const ownContacts = contacts.filter(event => [event.actorId, event.targetId].includes(c.playerId));
   const closedContact = c.withObserved('PLAYER_HURT', event => c.related(event) === 'UNKNOWN'

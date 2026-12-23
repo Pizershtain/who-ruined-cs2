@@ -1,4 +1,6 @@
 import {
+  playedRoundIds,
+  validSideBuckets,
   canonicalMatchResultSchema,
   assertMatchRelations,
   matchArtifactSchema,
@@ -62,12 +64,61 @@ function assertH3Integrity(result: H3MatchResult): void {
     || equipment.some((row) => row.matchId !== match.matchId || roster.get(row.playerId) !== row.teamId || !rounds.has(row.roundId)));
   if (result.statistics) {
     const { style, profilePlayers, classicRadar } = result.statistics;
-    for (const report of Object.values(style)) {
-      fails(report.matchId !== match.matchId || report.sourceBinding.fileSha256 !== match.fileSha256
+    const played = playedRoundIds(profiles, roundStarts);
+    const roundById = new Map(match.rounds.map(r => [r.id, r]));
+    for (const [scope, report] of Object.entries(style)) {
+      for (const player of report.players) {
+        const roles = player.roles;
+        const measurements = new Map(player.measurements.map(m => [m.metricId, m]));
+        const outsideScope = (id: string) => !played.get(player.playerId)?.has(id)
+          || scope !== 'MATCH' && roundById.get(id)?.sideByTeamId[player.teamId] !== scope;
+        for (const [metricId, ids] of Object.entries(player.roleRoundIds ?? {})) {
+          const row = measurements.get(metricId);
+          fails(!row || ids.some(outsideScope) || row.rawValue === null
+            || (row.metricId.startsWith('role.') || row.metricId.startsWith('weapon.active.rounds.'))
+              && row.numerator !== ids.length);
+        }
+        if (!roles?.primary) continue;
+        for (const assignment of [roles.primary, ...roles.additional]) {
+          fails(assignment.rounds.some(outsideScope));
+          const anchors = new Set<string>();
+          for (const signal of assignment.signals) {
+            const row = measurements.get(signal.metricId);
+            fails(!row || row.formulaVersion !== signal.formulaVersion || row.rawValue !== signal.rawValue
+              || JSON.stringify(row.coverage) !== JSON.stringify(signal.coverage));
+            const linked = player.roleRoundIds ? player.roleRoundIds[signal.metricId] : row?.evidence.roundIds;
+            for (const id of linked ?? []) anchors.add(id);
+          }
+          fails(assignment.rounds.some(id => !anchors.has(id)));
+        }
+      }
+      fails(scope !== report.scope || new Set(report.players.map(p => p.playerId)).size !== roster.size || report.matchId !== match.matchId || report.sourceBinding.fileSha256 !== match.fileSha256
         || report.sourceBinding.canonicalVersion !== result.schemaVersion || report.sourceBinding.analyticsVersion !== artifact.analytics.schemaVersion
         || report.players.length !== roster.size || report.players.some(player => roster.get(player.playerId) !== player.teamId
           || player.measurements.some(row => row.evidence.roundIds.some(id => !rounds.has(id))
             || row.coverage.roundIds?.some(id => !rounds.has(id)))));
+    }
+    const breakdowns = result.statistics.breakdowns ?? [];
+    const order = new Map(match.rounds.flatMap((r, i) => r.isValid ? [[r.id, i] as const] : []));
+    fails(new Set(breakdowns.map(p => p.playerId)).size !== breakdowns.length);
+    for (const { playerId, teamId, splits, multiKillsBySide } of breakdowns) {
+      const player = artifact.analytics.players.find(p => p.playerId === playerId);
+      const last = splits.timeline.at(-1);
+      fails(!last || !player || (last.kills !== null && last.kills !== player.kills)
+        || (last.deaths !== null && last.deaths !== player.deaths)
+        || (last.assists !== null && last.assists !== player.assists)
+        || (last.enemyDamage !== null && last.enemyDamage !== player.enemyDamage)
+        || (last.heDamage !== null && last.heDamage !== player.grenades.heEnemyDamage)
+        || (last.adr !== null && last.adr !== player.adr));
+      fails(roster.get(playerId) !== teamId || player?.teamId !== teamId || player?.roundsPlayed !== splits.timeline.length
+        || splits.timeline.some(({ roundId }, i, rows) => !order.has(roundId) || !played.get(playerId)?.has(roundId)
+          || i > 0 && order.get(roundId)! <= order.get(rows[i-1]!.roundId)!));
+      for (const side of ['T', 'CT'] as const) {
+        const counts = multiKillsBySide?.[side];
+        fails(splits[side].roundsPlayed !== splits.timeline.filter(r =>
+          match.rounds[order.get(r.roundId)!]?.sideByTeamId[teamId] === side).length
+          || !validSideBuckets(counts, splits[side].roundsPlayed));
+      }
     }
     const steamByPlayer = new Map(match.players.map(player => [player.id, player.steamId]));
     fails(new Set(profilePlayers.map(player => player.playerId)).size !== profilePlayers.length

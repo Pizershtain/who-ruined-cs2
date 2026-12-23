@@ -1,4 +1,4 @@
-import { playerProfileSchema, playerProfileHistorySchema, publicationRevisionSchema } from '@who-ruined/contracts';
+import { profileStyleRevision, profileStyleHeader, playerProfileSchema, playerProfileHistorySchema, publicationRevisionSchema } from '@who-ruined/contracts';
 import { z } from 'zod';
 import { ApiClientError, request, requestWithHeaders } from '../../shared/api/transport.js';
 
@@ -11,9 +11,9 @@ function path(steamId: string) {
 }
 
 export async function getProfile(steamId: string, signal: AbortSignal) {
-  const { data, headers } = await requestWithHeaders(path(steamId), { signal }, playerProfileSchema);
+  const { data, headers } = await requestWithHeaders(path(steamId), { signal, headers: { [profileStyleHeader]: String(profileStyleRevision) } }, playerProfileSchema);
   if (data.steamId !== steamId) throw new ApiClientError('INVALID_RESPONSE');
-  return { profile: data, revision: publicationRevisionSchema.safeParse(headers.get('X-Profile-Revision')).data ?? null,
+  return { profile: data, snapshot: headers.get('X-Profile-Snapshot') ?? undefined, revision: publicationRevisionSchema.safeParse(headers.get('X-Profile-Revision')).data ?? null,
     syncState: syncState.safeParse(headers.get('X-Profile-Sync-State')).data ?? null };
 }
 

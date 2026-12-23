@@ -23,6 +23,7 @@ model AuthUser {
   identities    AuthExternalIdentity[]
   sessions      AuthSession[]
   playerLink    AuthPlayerLink?
+  faceitLink    AuthFaceitLink?
 }
 
 enum AuthPlayerLinkSource {
@@ -38,6 +39,7 @@ enum AuthPlayerLinkVerification {
 model AuthPlayerLink {
   userId             String                     @id @db.Uuid
   steamId            String                     @db.VarChar(17)
+  avatarUrl          String?                    @db.VarChar(256)
   nickname           String                     @db.VarChar(80)
   source             AuthPlayerLinkSource       @default(MANUAL)
   verificationStatus AuthPlayerLinkVerification @default(UNVERIFIED)
@@ -71,6 +73,7 @@ model AuthSession {
   userId        String             @db.Uuid
   createdAt     DateTime           @default(now())
   expiresAt     DateTime
+  steamVerifiedAt DateTime?
   idleExpiresAt DateTime
   revokedAt     DateTime?
   user          AuthUser           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -107,6 +110,35 @@ model AuthSteamFlow {
   expiresAt   DateTime
   claimedAt   DateTime?
   steamId     String?   @db.VarChar(17)
+  nickname    String?   @db.VarChar(80)
+  avatarUrl   String?   @db.VarChar(256)
 
   @@index([expiresAt])
+}
+
+/// Verified analytics connection. Never a login credential.
+model AuthFaceitLink {
+  userId      String   @id @db.Uuid
+  user        AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision    String   @default(uuid()) @db.Uuid
+  playerId    String   @unique @db.Uuid
+  verifiedAt  DateTime @default(now())
+  data        Json?
+  status      String
+  refreshAt   DateTime?
+}
+
+model AuthFaceitFlow {
+  digest      String   @id @db.Char(64)
+  proofDigest String   @db.Char(64)
+  origin      String
+  userId      String   @db.Uuid
+  sessionId   String   @db.Uuid
+  revision    String?  @db.Uuid
+  expiresAt   DateTime
+  claimedAt   DateTime?
+  playerId    String?  @db.Uuid
+
+  @@index([expiresAt])
+  @@index([userId])
 }

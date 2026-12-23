@@ -18,6 +18,7 @@ export class MatchQueries {
       id: job.id,
       matchId: job.matchId,
       status: job.status,
+      ...(job.type === 'PARSE' || job.type === 'RESCORE' ? { type: job.type } : {}),
       stage: job.stage,
       createdAt: job.createdAt.toISOString(),
       updatedAt: job.updatedAt.toISOString(),

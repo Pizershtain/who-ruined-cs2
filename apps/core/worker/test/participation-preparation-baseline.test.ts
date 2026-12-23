@@ -354,6 +354,21 @@ function specialValueCounts(value: unknown): Record<string, number> {
 }
 
 describe('synthetic stage 3 participation preparation baseline', () => {
+  it('keeps the full roster when another player disconnects exactly at live end', () => {
+    const fixture = makeFixture();
+    const round = fixture.match.rounds[0]!;
+    const disconnect = { event_name: 'player_disconnect', user_steamid: TEAM_B_PLAYERS[0]!, tick: round.endTick };
+    fixture.snapshot.events.push(disconnect);
+    fixture.evidence.lifecycleEventNames = ['player_disconnect'];
+    const result = observe(fixture);
+    const start = result.prepared.roundEvidence[0]!;
+    expect(start.reasons).toEqual([]);
+    expect(result.sidecar.participation.filter(row => row.roundId === round.id && row.counted)).toHaveLength(10);
+    disconnect.tick = round.freezeEndTick!;
+    expect(observe(fixture).prepared.roundEvidence[0]!.reasons)
+      .toContain('LIFECYCLE_AT_LIVE_BOUNDARY');
+  });
+
   it('distinguishes disconnects before and after the player death without a start snapshot', () => {
     const evidence = {
       globalComplete: true, liveStart: 100, liveEnd: 200, startObserved: false,

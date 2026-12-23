@@ -19,7 +19,7 @@ export const serverCounterEvidenceSchema = z.strictObject({
   rounds: z.array(z.strictObject({
     ordinal: tick.positive(), beforeTick: tick, endTick: tick.positive(), matchEnded: z.boolean(),
     players: z.array(boundaryPlayerSchema).min(1).max(64),
-  }).refine(row => row.beforeTick + 1 < row.endTick && new Set(row.players.map(player => player.playerId)).size === row.players.length)).max(128),
+  }).refine(row => row.beforeTick + 1 < row.endTick && new Set(row.players.map(player => player.playerId)).size === row.players.length)),
   killChanges: z.array(z.strictObject({ playerId: steamId, tick: tick.positive(), increment: tick.positive() })).max(2500),
 });
 
@@ -44,13 +44,13 @@ const deathReconstruction = z.strictObject({
   && (row.attacker.status !== 'ESTIMATED' || row.attacker.alternatives[0]?.playerId === row.attacker.playerId));
 export const serverReconciliationSchema = z.strictObject({
   version: z.literal('server-reconciliation@1'),
-  rounds: z.array(counterRound).max(128),
+  rounds: z.array(counterRound),
   totals: z.array(z.strictObject({
     playerId: steamId, displayName: z.string().max(160).nullable(), official: serverCounterSchema,
-    consecutiveRoundIds: z.array(idSchema).min(1).max(128),
+    consecutiveRoundIds: z.array(idSchema).min(1),
     scope: z.enum(['COMPLETE_MATCH', 'VERIFIED_BLOCK']),
   })).max(128),
-  deaths: z.array(deathReconstruction).max(128),
+  deaths: z.array(deathReconstruction),
   scenarios: z.array(z.strictObject({
     roundId: idSchema, status: z.literal('ESTIMATED'), rank: z.union([z.literal(1), z.literal(2)]),
     assignments: z.array(z.strictObject({ transitionId: idSchema, playerId: steamId.nullable() })).min(1).max(10),

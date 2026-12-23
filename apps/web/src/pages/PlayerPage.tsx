@@ -21,7 +21,7 @@ export function PlayerPage() {
   const match = query.data;
   return <div className="pr-page">
     <RefreshStatus fetching={query.isFetching} error={query.error} retry={() => void query.refetch()}/>
-    {!rating.data && <AnalyticsNotice loading={analytics.isFetching} error={analytics.error} data={analytics.data} retry={() => void analytics.refetch()}/>}
+    {(!rating.data || analytics.isError) && <AnalyticsNotice loading={analytics.isFetching} error={analytics.error} data={analytics.data} retry={() => void analytics.refetch()}/>}
     <PlayerReport ratingNotice={ranked && <ScoringNotice loading={rating.isFetching} error={rating.error} {...(rating.data ? { report: rating.data } : {})} retry={() => void rating.refetch()}/>}
       radarPanel={<AdaptiveRadar rating={rating.data} match={match} playerId={playerId}/>}
       comparison={<MatchPlayerComparison playerReport key={playerId} match={match} initialPlayerId={playerId} analytics={analytics.data} rating={rating.data}

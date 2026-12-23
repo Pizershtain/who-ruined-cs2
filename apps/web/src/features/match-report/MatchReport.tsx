@@ -1,3 +1,4 @@
+import { useReportSearch } from '../../entities/match/ScopePicker.js';
 import { useState, type ReactNode } from 'react';
 import { useReportRounds } from '../match-replay/index.js';
 import { ReportView, useReportView } from './ReportView.js';
@@ -11,7 +12,6 @@ import { Scoreboard, type ScoreboardAwards } from './Scoreboard.js';
 import { RoundHistory } from './RoundHistory.js';
 import { Charts } from './Charts.js';
 import { ImportantMoments } from '../important-moments/index.js';
-import { ReportNav } from './ReportNav.js';
 import { Sheet } from '../../shared/ui/Story.js';
 import { ShareButton } from '../../shared/ui/ShareButton.js';
 import { DetailsSkeleton } from '../../shared/ui/Skeleton.js';
@@ -31,14 +31,14 @@ export function MatchReport({ ratingNotice, ratingName, awardsPanel, scoreboardA
 }) {
   const { t, i18n } = useTranslation('match');
   const [dialog, setDialog] = useState<'player' | 'bans' | 'fields' | null>(null);
-  const view = useReportView();
+  const view = useReportView(openStatistics ? 'statistics' : undefined);
   const location = useLocation();
-  const replayRounds = useReportRounds(!demoBuild && base.startsWith('/matches/') ? match.matchId : undefined);
+  const replayRounds = useReportRounds(!demoBuild && base.startsWith('/matches/') ? match : undefined);
   const replayAvailable = replayRounds.length > 0;
-  const [selectedId, select] = useState(() => {
-    const id = new URLSearchParams(location.search).get('focusPlayer');
-    return match.players.find(player => player.id === id)?.id;
-  });
+  const update = useReportSearch();
+  const ids = new URLSearchParams(location.search).getAll('focusPlayer');
+  const selectedId = ids.length === 1 ? match.players.find(p => p.id === ids[0])?.id : undefined;
+  const select = (id: string) => update({ focusPlayer: id, timelineRound: undefined });
   const selected = match.players.find(player => player.id === (selectedId ?? scoreboardAwards?.mvpPlayerId)) ?? match.players[0];
   const metrics = selected && analytics?.players[selected.id];
   const rating = ratingName ?? t('rating', 'Rating');
@@ -69,25 +69,13 @@ export function MatchReport({ ratingNotice, ratingName, awardsPanel, scoreboardA
         <img alt="" src="/who-ruined/ui/info.svg"/>{t('metric-guide', 'What do these metrics mean?')}
       </button>
     </ReportView>
-    {!view.carousel && <ReportNav initialSection={openStatistics ? 'statistics' : undefined} ready={!analyticsLoading && !momentsLoading} sections={[
-      ['overview', t('nav-overview', 'Overview'), t('report', 'Match report')],
-      showAwards && ['awards', t('nav-results', 'Results'), awards],
-      ['scoreboard', t('nav-table', 'Table'), t('scoreboard', 'Player scoreboard')],
-      ['rounds', t('round-history-short', 'Rounds')],
-      selected && ['progress', t('nav-progress', 'Progress'), t('mr-progress', '{{name}}’s game', { name: selected.displayName || t('unnamed-player', 'Unnamed player') })],
-      selected && ['metrics', t('statistics', 'Statistics'), t('mr-stats', 'Player stats')],
-      ['discipline', t('mr-discipline', 'Discipline')],
-      comparison ? ['statistics', t('nav-comparison', 'Comparison'), t('comparison', 'Player comparison')] : ['statistics', t('statistics', 'Statistics')],
-      ['moments', t('nav-moments', 'Moments'), t('moments', 'Key moments')],
-      ['fields', t('mr-fields', 'Report fields')],
-    ]}/>}
     <Scoreboard selectPlayer={select} selectedPlayerId={selected?.id} match={match} loading={analyticsLoading} analytics={analytics} awards={showAwards ? scoreboardAwards : undefined} base={base} banStatus={banStatus} notice={scoreboardNotice}
       context={context} rating={rating} openPlayer={openPlayer} openFields={() => setDialog('fields')}/>
     <section className="mr-section" id="rounds">
       <div className="mr-heading"><div><h2>{t('round-history-short', 'Rounds')}</h2>{replayAvailable && <p>{t('mr-rounds-hint', 'Select a round to see the score and open the replay.')}</p>}</div></div>
-      <RoundHistory match={match} replayRounds={!view.carousel || view.slide === 1 ? replayRounds : undefined}/>
+      <RoundHistory match={match} replayRounds={view.slide === 1 ? replayRounds : undefined}/>
     </section>
-    {selected && <PlayerDetails replayAvailable={replayAvailable} rating={rating} match={match} player={selected} metrics={metrics} loading={analyticsLoading} select={select} open={openPlayer}/>}
+    {selected && <PlayerDetails replayRounds={replayRounds} rating={rating} match={match} player={selected} metrics={metrics} loading={analyticsLoading} select={select} open={openPlayer}/>}
     <Discipline match={match} analytics={analytics} loading={analyticsLoading} open={openPlayer}/>
     <section className="mr-section" id="statistics">
       {comparison?.(selectedId ?? (openStatistics ? undefined : selected?.id))}
@@ -97,7 +85,7 @@ export function MatchReport({ ratingNotice, ratingName, awardsPanel, scoreboardA
     </section>
     <section className="mr-section" id="moments">
       <div className="mr-heading"><div><h2>{t('moments', 'Key moments')}</h2>{replayAvailable && <p>{t('mr-moments-hint', 'Select a timestamp to replay the event.')}</p>}</div></div>
-      <ImportantMoments replayRounds={!view.carousel || view.slide === 3 ? replayRounds : undefined} compact match={match} {...(explanation ? { report: explanation } : {})} base={base} loading={momentsLoading} error={momentsError} {...(momentsRetry ? { retry: momentsRetry } : {})}/>
+      <ImportantMoments replayRounds={view.slide === 3 ? replayRounds : undefined} compact match={match} {...(explanation ? { report: explanation } : {})} base={base} loading={momentsLoading} error={momentsError} {...(momentsRetry ? { retry: momentsRetry } : {})}/>
     </section>
     <section className="mr-section" id="fields">
       <div className="mr-heading"><h2>{t('mr-fields', 'Report fields')}</h2></div>

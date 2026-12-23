@@ -5,11 +5,13 @@ import {
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import type { Request, Response } from 'express';
-import { authLoginSchema, authPlayerLinkInputSchema, authRegistrationSchema, authSteamFinishSchema, authSteamStartSchema } from '@who-ruined/contracts';
+import { authAddPasswordSchema, authSteamUnlinkSchema, authLoginSchema, authPlayerLinkInputSchema, authRegistrationSchema, authSteamFinishSchema, authSteamStartSchema, type AuthLoginChange } from '@who-ruined/contracts';
 import { PrismaClient } from '../generated/client/index.js';
 import { AuthFault } from './fault.js';
 import { AuthService, type Issued } from './service.js';
 import type { AuthConfig } from './runtime.js';
+import { faceitFinishSchema, faceitRevisionSchema, faceitStartSchema } from '@who-ruined/contracts';
+import { faceitFlowSeconds } from './faceit-connect.js';
 import { steamFlowLifetime } from './steam-openid.js';
 
 export const authHttpConfig = Symbol('authHttpConfig');
@@ -56,12 +58,16 @@ function readCookie(raw: string | undefined, name: string): string | null {
   return pairs.length === 1 ? pairs[0]!.slice(name.length + 1) : null;
 }
 
+function faceitCookieName(config: AuthConfig) {
+  return config.local ? 'wrc_faceit_dev' : '__Host-wrc_faceit';
+}
+
 function steamCookieName(config: AuthConfig): string {
   if (config.lan) return 'wrc_steam_lan_dev';
   return config.local ? 'wrc_steam_dev' : '__Host-wrc_steam';
 }
 
-function steamCookieOptions(config: AuthConfig) {
+function providerCookieOptions(config: AuthConfig) {
   return { ...cookieOptions(config), sameSite: 'lax' } as const;
 }
 
@@ -144,6 +150,30 @@ export class AuthController {
     return this.writeCookie(response, issued, config);
   }
 
+  @Post('password')
+  @HttpCode(200)
+  async addPassword(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
+    const input = authAddPasswordSchema.safeParse(payload);
+    if (!input.success) throw new AuthFault('INVALID_REQUEST');
+    return this.changeLogin(request, response, input.data);
+  }
+
+  @Post('steam/unlink')
+  @HttpCode(200)
+  async unlinkSteam(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
+    const input = authSteamUnlinkSchema.safeParse(payload);
+    if (!input.success || Buffer.byteLength(input.data.password) > 1024) throw new AuthFault('INVALID_REQUEST');
+    return this.changeLogin(request, response, input.data);
+  }
+
+  private async changeLogin(request: Request, response: Response, input: AuthLoginChange) {
+    const { auth, config } = this.endpoint(request, true);
+    if (!request.is('application/json')) throw new AuthFault('INVALID_REQUEST');
+    const issued = await auth.changeLogin(bearer(request), input, clientAddress(request, config.trustGateway),
+      readRefreshCookie(request.headers.cookie, cookieName(config)));
+    return this.writeCookie(response, issued, config);
+  }
+
   @Post('refresh')
   @HttpCode(200)
   async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
@@ -160,6 +190,70 @@ export class AuthController {
     }
   }
 
+  @Get('faceit')
+  faceit(@Req() request: Request) {
+    return this.endpoint(request, false).auth.faceit.read(bearer(request));
+  }
+
+  @Post('faceit/start')
+  @HttpCode(200)
+  async faceitStart(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
+    const { auth, config } = this.endpoint(request, true);
+    const input = faceitStartSchema.safeParse(payload);
+    if (!request.is('application/json') || !input.success) throw new AuthFault('INVALID_REQUEST');
+    const flow = await auth.faceit.start(bearer(request), input.data.revision);
+    response.cookie(faceitCookieName(config), flow.verifier, { ...providerCookieOptions(config), maxAge: faceitFlowSeconds * 1000 });
+    return { url: flow.url };
+  }
+
+  @Get('faceit/callback')
+  async faceitCallback(@Req() request: Request, @Res() response: Response) {
+    response.setHeader('Referrer-Policy', 'no-referrer');
+    const { auth, config } = this.endpoint(request, false, true);
+    const verifier = readRefreshCookie(request.headers.cookie, faceitCookieName(config));
+    const params = new URLSearchParams({ tab: 'about', faceit: 'invalid' });
+    if (verifier) {
+      try {
+        const state = await auth.faceit.callback(new URL(request.originalUrl, config.origin).search, verifier);
+        params.set('faceit', state ? 'ready' : 'cancelled');
+        if (state) params.set('state', state);
+      } catch (error) {
+        if (!(error instanceof AuthFault)) throw error;
+        if (error.code === 'FACEIT_UNAVAILABLE') params.set('faceit', 'unavailable');
+      }
+    }
+    response.redirect(303, '/profile?' + params);
+  }
+
+  @Post('faceit/finish')
+  @HttpCode(204)
+  async faceitFinish(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
+    const { auth, config } = this.endpoint(request, true);
+    const input = faceitFinishSchema.safeParse(payload);
+    const verifier = readRefreshCookie(request.headers.cookie, faceitCookieName(config));
+    if (!request.is('application/json') || !input.success || !verifier) throw new AuthFault('FACEIT_FLOW_INVALID');
+    await auth.faceit.finish(bearer(request), input.data.state, verifier);
+    response.clearCookie(faceitCookieName(config), providerCookieOptions(config));
+  }
+
+  @Post('faceit/refresh')
+  @HttpCode(204)
+  async faceitRefresh(@Req() request: Request, @Body() payload: unknown) {
+    const { auth } = this.endpoint(request, true);
+    const input = faceitRevisionSchema.safeParse(payload);
+    if (!request.is('application/json') || !input.success) throw new AuthFault('INVALID_REQUEST');
+    await auth.faceit.refresh(bearer(request), input.data.revision);
+  }
+
+  @Post('faceit/unlink')
+  @HttpCode(204)
+  async faceitUnlink(@Req() request: Request, @Body() payload: unknown) {
+    const { auth } = this.endpoint(request, true);
+    const input = faceitRevisionSchema.safeParse(payload);
+    if (!request.is('application/json') || !input.success) throw new AuthFault('INVALID_REQUEST');
+    await auth.faceit.unlink(bearer(request), input.data.revision);
+  }
+
   @Post('steam/start')
   @HttpCode(200)
   async steamStart(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
@@ -169,7 +263,7 @@ export class AuthController {
       || (input.data.mode === 'REPLACE' && Buffer.byteLength(input.data.password) > 1024)) throw new AuthFault('INVALID_REQUEST');
     const flow = await auth.startSteam(clientAddress(request, config.trustGateway),
       input.data.mode === 'LOGIN' ? undefined : bearer(request), input.data.mode === 'REPLACE' ? input.data.password : undefined);
-    response.cookie(steamCookieName(config), flow.key, { ...steamCookieOptions(config), maxAge: steamFlowLifetime * 1000 });
+    response.cookie(steamCookieName(config), flow.key, { ...providerCookieOptions(config), maxAge: steamFlowLifetime * 1000 });
     response.setHeader('Referrer-Policy', 'no-referrer');
     return { url: flow.url };
   }
@@ -186,7 +280,7 @@ export class AuthController {
         const outcome = await auth.acceptSteamCallback(request.originalUrl.slice(queryStart + 1), key);
         redirect.set('steam', outcome.result);
         if (outcome.result === 'ready') redirect.set('state', outcome.state);
-        else response.clearCookie(steamCookieName(config), steamCookieOptions(config));
+        else response.clearCookie(steamCookieName(config), providerCookieOptions(config));
       } catch (error) {
         if (!(error instanceof AuthFault)) throw error;
         if (error.code === 'AUTH_UNAVAILABLE') redirect.set('steam', 'unavailable');
@@ -203,8 +297,8 @@ export class AuthController {
     if (!request.is('application/json') || !input.success) throw new AuthFault('INVALID_REQUEST');
     const key = readCookie(request.headers.cookie, steamCookieName(config));
     if (!key) throw new AuthFault('STEAM_FLOW_INVALID');
-    const issued = await auth.finishSteam(key, input.data.state, input.data.claim, readRefreshCookie(request.headers.cookie, cookieName(config)));
-    response.clearCookie(steamCookieName(config), steamCookieOptions(config));
+    const issued = await auth.finishSteam(key, input.data, readRefreshCookie(request.headers.cookie, cookieName(config)));
+    response.clearCookie(steamCookieName(config), providerCookieOptions(config));
     return this.writeCookie(response, issued, config);
   }
 
@@ -223,7 +317,7 @@ export class AuthController {
 
   @Get('player-link')
   playerLink(@Req() request: Request) {
-    return this.endpoint(request, false).auth.readPlayerLink(bearer(request));
+    return this.endpoint(request, false).auth.readPlayerLink(bearer(request), request.headers.prefer === 'include="steam-avatar"');
   }
 
   @Put('player-link')

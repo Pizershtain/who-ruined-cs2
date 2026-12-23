@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { parseCanonicalMatchResult, encodeCanonicalMatchResult } from '@who-ruined/artifacts';
 import { playerStyleReportSchema, type H3EquipmentObservation, type MatchData, type MatchEvent, type PlayerStyleReport, type ReplayMetadata, type ReplayRoundWithVisuals } from '@who-ruined/contracts';
-import { computeMatchAnalytics } from '@who-ruined/features';
-import { buildCanonicalMatchResult, observeReplayWeapons, playerStyleRegistry, projectPlayerStyle } from '@who-ruined/scoring';
+import { computeMatchAnalytics, playerRoundScope, prepareMatchStatistics, withPlayerSplits } from '@who-ruined/features';
+import { withMatchMultiKills, projectMatchMeasurements, projectCanonicalStatistics, buildCanonicalMatchResult, observeReplayWeapons, playerStyleRegistry, projectPlayerStyle } from '@who-ruined/scoring';
 import { buildH3MatchResult } from '@who-ruined/scoring/h3';
 import { syntheticValidMatch } from '@who-ruined/testkit';
 import { syntheticParticipationSidecar } from './fixtures/synthetic-participation-sidecar.js';
@@ -139,7 +139,8 @@ it('keeps combat and grenade facts from open rounds in the appropriate T and CT 
   const t = projectPlayerStyle({ canonical, match: canonical.artifact.match }, 'T', playerId);
   const ct = projectPlayerStyle({ canonical, match: canonical.artifact.match }, 'CT', playerId);
   expect(metric(t, 'open.duel.participation')).toMatchObject({ numerator: 1, denominator: 6, availability: 'PARTIAL' });
-  expect(metric(t, 'multikill.rounds.2.m2')).toMatchObject({ numerator: 1, availability: 'PARTIAL' });
+  expect(metric(t, 'kills.m2')).toMatchObject({ numerator: 2, availability: 'PARTIAL' });
+  expect(metric(t, 'multikill.rounds.2.m2')).toMatchObject({ rawValue: null, availability: 'UNAVAILABLE' });
   expect(metric(t, 'utility.use.rate.flash')).toMatchObject({ numerator: 1, denominator: 6, availability: 'PARTIAL' });
   expect(metric(t, 'utility.type.share.flash')).toMatchObject({ numerator: 1, denominator: 2, availability: 'PARTIAL' });
   expect(metric(ct, 'utility.type.share.he')).toMatchObject({ numerator: 1, denominator: 1 });
@@ -272,4 +273,145 @@ it('projects an older HTTP match when optional routes are absent at the gateway'
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
   }
+});
+
+it('round-trips an established 2K alongside an open sequence and keeps missing Style buckets independent', () => {
+  const { match, options, roundStarts, playerId } = fixture();
+  match.events.push(event(match, 'second', 'PLAYER_DEATH', 0, 50, playerId, match.players[7]!.id));
+  match.rounds[1]!.unresolvedEventKinds = ['PLAYER_DEATH'];
+  const scope = playerRoundScope(options.sidecar.profiles, roundStarts);
+  const facts = prepareMatchStatistics(match, scope);
+  options.artifact.analytics = computeMatchAnalytics(match, options.createdAt, scope, facts);
+  const canonical = buildH3MatchResult({ ...options, roundStarts, equipment: [] });
+  const statistics = projectCanonicalStatistics(canonical, null, facts);
+  const read = parseCanonicalMatchResult({ ...canonical, statistics });
+  if (read.schemaVersion !== 'match-result@2') throw new Error('Expected H3');
+  const breakdown = read.statistics!.breakdowns!.find(p => p.playerId === playerId)!;
+  expect(metric(statistics.style.T, 'multikill.rounds.2.m2')).toMatchObject({
+    rawValue: 1, availability: 'PARTIAL', evidence: { roundIds: ['round_1'] },
+  });
+  expect(breakdown.multiKillsBySide).toMatchObject({
+    schemaVersion: 'side-multi-kills@2', T: { two: 1, three: null, four: null, five: null },
+    CT: { two: 0, three: 0, four: 0, five: 0 },
+  });
+  const ct = statistics.style.CT.players.find(p => p.playerId === playerId)!;
+  ct.measurements = ct.measurements.filter(m => m.metricId !== 'multikill.rounds.3.m2');
+  const projected = withPlayerSplits(match, options.artifact.analytics, scope, facts, statistics.style);
+  const player = projected.players.find(p => p.playerId === playerId)!;
+  expect(player.multiKillsBySide?.CT).toEqual({ two: 0, three: null, four: 0, five: 0 });
+  expect(player.splits?.CT.partial).toBe(true);
+});
+
+it('uses MATCH evidence across unknown sides and rejects an open 2K without changing scoring inputs', () => {
+  const { match, options, roundStarts, playerId } = fixture();
+  const opponents = match.players.slice(5);
+  match.rounds[0]!.unresolvedEventKinds = ['PLAYER_DEATH'];
+  match.events.push(event(match, 'open-second', 'PLAYER_DEATH', 0, 50, playerId, opponents[2]!.id));
+  // A played round with no recorded side can still prove a MATCH 3K.
+  match.rounds[1]!.sideByTeamId = {};
+  for (const [i, opponent] of opponents.slice(0, 3).entries()) {
+    match.events.push(event(match, 'unknown-side-' + i, 'PLAYER_DEATH', 1, 25 + i, playerId, opponent.id));
+  }
+  const scope = playerRoundScope(options.sidecar.profiles, roundStarts);
+  const facts = prepareMatchStatistics(match, scope);
+  options.artifact.analytics = computeMatchAnalytics(match, options.createdAt, scope, facts);
+  const canonical = buildH3MatchResult({ ...options, roundStarts, equipment: [] });
+  const before = JSON.stringify(canonical);
+  const statistics = projectCanonicalStatistics(canonical, null, facts);
+  const report = statistics.style.MATCH;
+  expect(metric(report, 'multikill.rounds.2.m2')).toMatchObject({ rawValue: null, availability: 'UNAVAILABLE' });
+  expect(metric(report, 'multikill.rounds.3.m2')).toMatchObject({ rawValue: 1, availability: 'PARTIAL',
+    coverage: { observed: 11, expected: 12 }, evidence: { roundIds: ['round_2'] } });
+  for (const side of ['T', 'CT'] as const) {
+    expect(metric(statistics.style[side], 'multikill.rounds.3.m2').rawValue).not.toBe(1);
+  }
+  const result = withMatchMultiKills(match, options.artifact.analytics, report);
+  const player = result.players.find(p => p.playerId === playerId)!;
+  expect(player.multiKills).toEqual({ two: 1, three: 1, four: 0, five: 0 });
+  expect(player.matchMultiKills).toEqual({ schemaVersion: 'match-multi-kills@1', partial: true,
+    counts: { two: null, three: 1, four: null, five: null } });
+  const profile = statistics.profilePlayers.find(p => p.playerId === playerId)!;
+  expect(profile.measurements.doubleKills).toMatchObject({ numerator: null, status: 'UNAVAILABLE' });
+  expect(profile.measurements.tripleKills).toMatchObject({ numerator: 1, status: 'PARTIAL', observedRounds: 11, expectedRounds: 12 });
+  expect(JSON.stringify(canonical)).toBe(before);
+
+  const old = structuredClone(statistics);
+  delete old.style.MATCH.multiKillVersion;
+  Object.assign(metric(old.style.MATCH, 'multikill.rounds.2.m2'), { numerator: 1, rawValue: 1, availability: 'PARTIAL' });
+  const legacy = { ...canonical, statistics: old };
+  const oldSnapshot = JSON.stringify(legacy);
+  const restored = projectPlayerStyle({ canonical: legacy, match: legacy.artifact.match }, 'MATCH', playerId);
+  expect(metric(restored, 'multikill.rounds.2.m2').rawValue).toBeNull();
+  expect(withMatchMultiKills(match, options.artifact.analytics, old.style.MATCH, scope).players[0]?.matchMultiKills)
+    .toEqual(player.matchMultiKills);
+  expect(projectMatchMeasurements(legacy, new Date(options.createdAt), '1', null).players[0]?.measurements.tripleKills)
+    .toEqual(profile.measurements.tripleKills);
+  expect(JSON.stringify(legacy)).toBe(oldSnapshot);
+});
+
+it('publishes the shared M2 prefix and side facts once and validates their binding on immutable reads', () => {
+  const { match, options, roundStarts, playerId } = fixture();
+  const scope = playerRoundScope(options.sidecar.profiles, roundStarts);
+  const facts = prepareMatchStatistics(match, scope);
+  options.artifact.analytics = computeMatchAnalytics(match, options.createdAt, scope, facts);
+  const canonical = buildH3MatchResult({ ...options, roundStarts, equipment: [] });
+  const statistics = projectCanonicalStatistics(canonical, null, facts);
+  const read = parseCanonicalMatchResult({ ...canonical, statistics });
+  if (read.schemaVersion !== 'match-result@2') throw new Error('Expected H3');
+  const breakdown = read.statistics!.breakdowns!.find(p => p.playerId === playerId)!;
+  const { splits } = breakdown;
+  const player = options.artifact.analytics.players.find(p => p.playerId === playerId)!;
+  const historical = withPlayerSplits(match, options.artifact.analytics, scope).players.find(p => p.playerId === playerId)!;
+  expect(splits.timeline.at(-1)).toMatchObject({ kills: player.kills, deaths: player.deaths, assists: player.assists,
+    adr: player.adr, heDamage: player.grenades.heEnemyDamage, roundsPlayed: player.roundsPlayed });
+  for (const side of ['CT','T'] as const) {
+    const report = statistics.style[side];
+    expect(splits[side].kastPercent).toBe(metric(report, 'kast.canonical').rawValue);
+    expect(historical.splits?.[side].kastPercent).toBe(splits[side].kastPercent);
+    expect(historical.splits?.[side].kastRounds).toBe(splits[side].kastRounds);
+    expect(splits[side].adr).toBe(metric(report, 'adr.verified').rawValue);
+    expect(splits[side].kills).toBe(metric(report, 'kills.m2').rawValue);
+    const profile = statistics.profilePlayers.find(p => p.playerId === playerId)!;
+    expect(profile.sides![side].adr.denominator).toBe(splits[side].roundsPlayed);
+    expect(profile.sides![side].kast.numerator).toBe(splits[side].kastRounds);
+  }
+  expect(parseCanonicalMatchResult(canonical)).toEqual(canonical);
+  const final = splits.timeline.at(-1)!;
+  const previous = final.kills;
+  final.kills = (previous ?? 0) + 1;
+  expect(() => parseCanonicalMatchResult(read)).toThrow();
+  final.kills = previous;
+  splits.timeline[0]!.roundId = 'unknown';
+  expect(() => parseCanonicalMatchResult(read)).toThrow();
+});
+
+it('persists role anchors through canonical publication and rejects cross-side substitutions', () => {
+  const { match, options, roundStarts, playerId } = fixture();
+  for (const index of [1,2]) {
+    match.events.push(event(match, 'carrying-' + index, 'BOMB_PICKUP', index, 10, playerId, null),
+      event(match, 'attempt-' + index, 'BOMB_BEGIN_PLANT', index, 80, playerId, null));
+  }
+  const scope = playerRoundScope(options.sidecar.profiles, roundStarts);
+  const facts = prepareMatchStatistics(match, scope);
+  options.artifact.analytics = computeMatchAnalytics(match, options.createdAt, scope, facts);
+  const canonical = buildH3MatchResult({ ...options, roundStarts, equipment: [] });
+  const statistics = projectCanonicalStatistics(canonical, null, facts);
+  const read = parseCanonicalMatchResult({ ...canonical, statistics });
+  if (read.schemaVersion !== 'match-result@2') throw new Error('Expected H3');
+  const player = read.statistics!.style.T.players.find(p => p.playerId === playerId)!;
+  const role = player.roles!.primary!;
+  const membership = player.roleRoundIds!;
+  expect(membership['role.carrier']).toEqual(['round_2','round_3']);
+  delete player.roleRoundIds;
+  expect(() => parseCanonicalMatchResult(read)).not.toThrow();
+  player.roleRoundIds = membership;
+  for (const row of player.measurements) row.evidence = {kind:'NONE',roundIds:[],eventIds:[],truncated:true};
+  expect(() => parseCanonicalMatchResult(read)).not.toThrow();
+  membership['role.carrier']![0] = 'round_9';
+  expect(() => parseCanonicalMatchResult(read)).toThrow();
+  membership['role.carrier']![0] = 'round_2';
+  expect(role.role).toBe('Bomb Carrier');
+  expect(role.rounds).toEqual(['round_2','round_3']);
+  role.rounds[0] = 'round_9';
+  expect(() => parseCanonicalMatchResult(read)).toThrow();
 });

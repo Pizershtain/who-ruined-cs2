@@ -1,3 +1,7 @@
+import { AnalyticsNotice } from './features/match-report/AnalyticsNotice.js';
+import { reservePixels } from './shared/ui/share-image.js';
+import { scopedStats, useMatchScope } from './entities/match/ScopePicker.js';
+import { useReportView } from './features/match-report/ReportView.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h3PolicyDigest, h3PolicyId, h3RatingReportSchema } from '@who-ruined/contracts';
 import { activeParticipationRatingReportSchema, matchDataSchema, scoringReportSchema, type ActiveParticipationRatingReport, type MatchData, type ScoringReport } from '@who-ruined/contracts';
@@ -37,6 +41,25 @@ describe('factual metric presentation', () => {
     expect(view.players.player_01?.analytics?.grenades.heTeamDamage).toBeNull();
   });
 
+  it('shows MATCH buckets through the shared table, chart and card selectors without falling through null to the award input', async () => {
+    const i18n = createInstance();
+    await i18n.init({ lng: 'en', resources: { en: { match: {} } } });
+    const report = makeReport(null);
+    const counts = { two: null, three: 1, four: 0, five: null };
+    const base = presentAnalytics(match, {
+      schemaVersion: 'm2-1', featureVersion: 'm2-0.1.0', matchId: match.matchId,
+      generatedAt: '2026-11-02T00:00:00Z', tradeWindowSeconds: 5,
+      availability: { damage: 'PARTIAL', flashes: 'AVAILABLE', economy: 'AVAILABLE', aliveContext: 'PARTIAL' },
+      players: report.players.map(p => ({ ...p.analytics,
+        matchMultiKills: { schemaVersion: 'match-multi-kills@1', counts, partial: true } })), limitations: [],
+    });
+    const player = presentParticipationRating(match, base, report).players.player_01;
+    const columns = metricGroups(i18n.getFixedT('en', 'match')).flatMap(group => group.columns);
+    expect(['2k', '3k', '4k', '5k'].map(id => columns.find(c => c.id === id)!.value(player))).toEqual([null, 1, 0, null]);
+    expect(scopedStats(player, 'MATCH')).toMatchObject({ multiKills: counts, partial: true });
+    expect(player?.analytics?.multiKills).toEqual(report.players[0]?.analytics.multiKills);
+  });
+
   it('keeps unknown values last in either direction and preserves ties', () => {
     const collator = new Intl.Collator('en', { numeric: true });
     const values = [null, 0, 8, undefined, 2];
@@ -50,7 +73,15 @@ describe('factual metric presentation', () => {
     const i18n = createInstance();
     await i18n.init({ lng: 'en', resources: { en: { match: {} } } });
     const groups = metricGroups(i18n.getFixedT('en', 'match'));
-    const view = presentParticipationRating(match, undefined, makeReport(null));
+    const report = makeReport(null);
+    expect(presentParticipationRating(match, undefined, report).players.player_01?.analytics).toBeUndefined();
+    const base = presentAnalytics(match, {
+      schemaVersion: 'm2-1', featureVersion: 'm2-0.1.0', matchId: match.matchId,
+      generatedAt: '2026-11-02T00:00:00Z', tradeWindowSeconds: 5,
+      availability: { damage: 'PARTIAL', flashes: 'AVAILABLE', economy: 'AVAILABLE', aliveContext: 'PARTIAL' },
+      players: report.players.map(player => player.analytics), limitations: [],
+    });
+    const view = presentParticipationRating(match, base, report);
     const clutch = groups.find(group => group.id === 'clutches')!;
     expect(clutch.columns.find(column => column.id === '1v5')!.value(view.players.player_01)).toBeUndefined();
     expect(clutch.columns.find(column => column.id === '5k')!.value(view.players.player_01)).toBe(0);
@@ -236,6 +267,19 @@ describe('active M4 participation rating boundary', () => {
     expect(() => presentParticipationRating(match, undefined, changed)).toThrow(ApiClientError);
   });
 
+  it('isolates concurrently requested ratings across publications of the same demo', async () => {
+    const report = makeReport();
+    const version = 'a'.repeat(64);
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(report, { headers: { 'X-Match-Publication': version } })));
+    const signal = new AbortController().signal;
+    const [current, late] = await Promise.allSettled([getActiveParticipationRating(report.matchId, signal, version),
+      getActiveParticipationRating(report.matchId, signal, 'b'.repeat(64))]);
+    expect(current.status).toBe('fulfilled');
+    expect(late).toMatchObject({ status: 'rejected', reason: { status: 409 } });
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(report)));
+    await expect(getActiveParticipationRating(report.matchId, signal, version)).rejects.toMatchObject({ status: 409 });
+  });
+
   it('validates the active endpoint response and never sends a policy selector', async () => {
     const report = makeReport();
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(report), { status: 200, headers: { 'content-type': 'application/json' } }));
@@ -316,4 +360,37 @@ describe('active M4 participation rating boundary', () => {
     expect(html).not.toContain('aria-label="Player was absent for too many verified rounds">0</span>');
     expect(html).not.toContain('aria-label="Player was absent for too many verified rounds">1</span>');
   });
+});
+
+it('selects the report slide and scope from a deep link without trusting duplicate selectors', () => {
+  function Scope() {
+    const [scope] = useMatchScope('metricsScope');
+    return createElement('b', null, String(useReportView().slide) + '/' + scope);
+  }
+  const render = (url: string) => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] }, createElement(Scope)));
+  expect(render('/matches/m?metricsScope=CT#progress')).toContain('1/CT');
+  expect(render('/matches/m/players/p?metricsScope=T#player-comparison')).toContain('2/T');
+  expect(render('/matches/m?metricsScope=T&metricsScope=CT#moments')).toContain('3/MATCH');
+});
+
+it('bounds all source images before allocating canvases', () => {
+  const budget = { remaining: 100 };
+  for (const invalid of [-1, 0, NaN, Infinity, 8193]) expect(() => reservePixels(budget, invalid, 1)).toThrow();
+  reservePixels(budget, 8, 10);
+  expect(() => reservePixels(budget, 5, 5)).toThrow();
+  expect(budget.remaining).toBe(20);
+});
+
+it('recommends reupload only for missing M2 and offers retry for transient failures', async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: 'en', resources: { en: { match: {}, translation: {} } } });
+  const notice = (code: string) => renderToStaticMarkup(createElement(I18nextProvider, { i18n },
+    createElement(MemoryRouter, null, createElement(AnalyticsNotice, {
+      error: new ApiClientError(code), loading: false, data: undefined, retry: () => undefined,
+    }))));
+  expect(notice('INCOMPLETE_MATCH')).toContain('href="/analyze"');
+  for (const code of ['NETWORK_ERROR', 'INVALID_RESPONSE', 'REPORT_CORRUPT']) {
+    expect(notice(code)).not.toContain('href="/analyze"');
+    expect(notice(code)).toContain('Try again');
+  }
 });

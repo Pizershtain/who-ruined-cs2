@@ -10,9 +10,9 @@ export const playerAnalyticsSchema = z.object({
   kills: nullableCount, deaths: nullableCount, assists: nullableCount, kdaRatio: nullableMetric,
   enemyDamage: nullableCount, teamDamage: nullableCount, adr: nullableMetric,
   recovery: z.strictObject({
-    estimatedAdrRoundIds: z.array(id).max(128), unresolvedAdrRoundIds: z.array(id).max(128),
-    estimatedDamage: z.array(z.strictObject({ roundId: id, amount: z.number().int().nonnegative() })).max(128).optional(),
-    unresolvedKastRoundIds: z.array(id).max(128),
+    estimatedAdrRoundIds: z.array(id), unresolvedAdrRoundIds: z.array(id),
+    estimatedDamage: z.array(z.strictObject({ roundId: id, amount: z.number().int().nonnegative() })).optional(),
+    unresolvedKastRoundIds: z.array(id),
   }).optional(),
   kastRounds: nullableCount, kastPercent: nullableMetric, survivedRounds: nullableCount,
   openingKills: nullableCount, openingDeaths: nullableCount,
@@ -45,39 +45,66 @@ export const matchAnalyticsSchema = z.object({
 });
 export type MatchAnalytics = z.infer<typeof matchAnalyticsSchema>;
 
-/** API-only projection. Stored M2 artifacts and clients predating the projection stay compatible. */
+/** Stored beside M2. Optional on legacy analytics responses. */
 const playerSplitSchema = z.strictObject({
   roundsPlayed: z.number().int().nonnegative(),
   kills: nullableCount, deaths: nullableCount, assists: nullableCount, headshots: nullableCount,
   enemyDamage: nullableCount, adr: nullableMetric, heDamage: nullableCount, partial: z.boolean(),
+  kastRounds: nullableCount.optional(), kastPercent: nullableMetric.optional(),
 });
 export type PlayerSplit = z.infer<typeof playerSplitSchema>;
 export const playerSplitsSchema = z.strictObject({
   schemaVersion: z.literal('player-splits@1'),
   CT: playerSplitSchema, T: playerSplitSchema,
   // Cumulative through roundId, only for rounds in the player's measured scope.
-  timeline: z.array(playerSplitSchema.extend({ roundId: id, roundKills: nullableCount })).max(128),
+  timeline: z.array(playerSplitSchema.extend({ roundId: id, roundKills: nullableCount })),
 }).refine(({ timeline, CT, T }) => CT.roundsPlayed + T.roundsPlayed <= timeline.length
   && new Set(timeline.map(row => row.roundId)).size === timeline.length
   && timeline.every((row, i) => row.roundsPlayed === i + 1));
 export type PlayerSplits = z.infer<typeof playerSplitsSchema>;
-// Keep player-splits@1 strict. Older API readers strip this optional sibling field.
-const sideMultiKills = z.strictObject({
+const completeBuckets = z.strictObject({
   schemaVersion: z.literal('side-multi-kills@1'),
   CT: playerAnalyticsSchema.shape.multiKills.nullable(),
   T: playerAnalyticsSchema.shape.multiKills.nullable(),
 });
+export const matchMultiKillVersion = 'match-multi-kills@1' as const;
+export const multiKillBuckets = [
+  { bucket: 'two', profile: 'doubleKills', count: 2, metricId: 'multikill.rounds.2.m2' },
+  { bucket: 'three', profile: 'tripleKills', count: 3, metricId: 'multikill.rounds.3.m2' },
+  { bucket: 'four', profile: 'quadKills', count: 4, metricId: 'multikill.rounds.4.m2' },
+  { bucket: 'five', profile: 'aces', count: 5, metricId: 'multikill.rounds.5plus.m2' },
+] as const;
+const bucketValues = z.strictObject({ two: nullableCount, three: nullableCount, four: nullableCount, five: nullableCount });
+const measuredBuckets = bucketValues.refine(counts => Object.values(counts).some(value => value !== null));
+export type MeasuredBuckets = z.infer<typeof measuredBuckets>;
+export const sideMultiKills = z.discriminatedUnion('schemaVersion', [
+  completeBuckets,
+  z.strictObject({ schemaVersion: z.literal('side-multi-kills@2'), CT: measuredBuckets.nullable(), T: measuredBuckets.nullable() }),
+]);
+
+/** Unavailable buckets cannot contribute to the lower bound on occupied rounds. */
+export function validSideBuckets(counts: MeasuredBuckets | null | undefined, rounds: number): boolean {
+  if (!counts) return true;
+  const known = Object.values(counts).filter(value => value !== null);
+  return rounds > 0 && known.reduce((sum, value) => sum + value, 0) <= rounds;
+}
 const playerAnalyticsResponseSchema = playerAnalyticsSchema.extend({
+  // Frozen M2 multiKills remains the scoring input. Only the response exposes the measured sample.
+  matchMultiKills: z.strictObject({
+    schemaVersion: z.literal(matchMultiKillVersion), counts: bucketValues, partial: z.boolean(),
+  }).optional(),
   splits: playerSplitsSchema.optional(), multiKillsBySide: sideMultiKills.optional(),
 }).refine(player => {
+  const measured = player.matchMultiKills;
+  if (measured) {
+    const values = Object.values(measured.counts);
+    if (!measured.partial && values.includes(null)) return false;
+    if (values.some(value => value !== null) && !validSideBuckets(measured.counts, player.roundsPlayed)) return false;
+  }
   const { splits, multiKillsBySide } = player;
   if (!splits) return !multiKillsBySide;
   if (splits.timeline.length !== player.roundsPlayed) return false;
-  return !multiKillsBySide || (['CT', 'T'] as const).every(side => {
-    const counts = multiKillsBySide[side];
-    return !counts || (splits[side].roundsPlayed > 0
-      && counts.two + counts.three + counts.four + counts.five <= splits[side].roundsPlayed);
-  });
+  return (['CT', 'T'] as const).every(side => validSideBuckets(multiKillsBySide?.[side], splits[side].roundsPlayed));
 });
 export type PlayerAnalyticsResponse = z.infer<typeof playerAnalyticsResponseSchema>;
 export const matchAnalyticsResponseSchema = matchAnalyticsSchema.extend({ players: z.array(playerAnalyticsResponseSchema) });

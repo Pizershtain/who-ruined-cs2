@@ -23,6 +23,9 @@ services:
     environment:
       DATA_DIR: /data
       DATABASE_URL: postgresql://${POSTGRES_USER:-who_ruined_cs2}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-who_ruined_cs2}?schema=public
+      IMPORT_FACEIT_DATA_ORIGIN: http://anti-cheat:3003
+      FACEIT_DOWNLOADS_TOKEN: ${FACEIT_DOWNLOADS_TOKEN:-}
+      FACEIT_DOWNLOADS_ORIGIN: ${FACEIT_DOWNLOADS_ORIGIN:-}
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-536870912}
       MIN_UPLOAD_FREE_BYTES: ${MIN_UPLOAD_FREE_BYTES:-268435456}
       ENABLE_EXPERIMENTAL_PARTICIPATION_RATING: ${ENABLE_EXPERIMENTAL_PARTICIPATION_RATING:-1}
@@ -130,6 +133,7 @@ services:
       FACEIT_API_KEY: ${FACEIT_API_KEY:-}
       ANTI_CHEAT_STEAM_TTL_SECONDS: ${ANTI_CHEAT_STEAM_TTL_SECONDS:-3600}
       ANTI_CHEAT_FACEIT_TTL_SECONDS: ${ANTI_CHEAT_FACEIT_TTL_SECONDS:-1800}
+    networks: [default, faceit-data]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/healthz').then(r=>{if(!r.ok)process.exit(1)})"]
       interval: 5s
@@ -217,6 +221,10 @@ services:
       dockerfile: infra/docker/auth.Dockerfile
     environment:
       AUTH_DATABASE_URL: postgresql://wrc_auth:${AUTH_DB_PASSWORD:-}@auth-postgres:5432/who_ruined_auth?schema=public&connection_limit=4&pool_timeout=4
+      STEAM_WEB_API_KEY: ${STEAM_WEB_API_KEY:-}
+      FACEIT_CLIENT_ID: ${FACEIT_CLIENT_ID:-}
+      FACEIT_CLIENT_SECRET: ${FACEIT_CLIENT_SECRET:-}
+      AUTH_FACEIT_DATA_ORIGIN: http://anti-cheat:3003
       AUTH_ORIGIN: ${AUTH_ORIGIN:-}
       AUTH_LOOPBACK_ORIGIN: ${AUTH_LOOPBACK_ORIGIN:-}
       AUTH_MODE: ${AUTH_MODE:-production}
@@ -240,7 +248,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
-    networks: [auth-edge, auth-db, auth-egress]
+    networks: [auth-edge, auth-db, auth-egress, faceit-data]
     depends_on:
       auth-db-init:
         condition: service_completed_successfully
@@ -260,6 +268,8 @@ volumes:
   auth-postgres-data:
 
 networks:
+  faceit-data:
+    internal: true
   auth-edge:
     internal: true
   auth-db:

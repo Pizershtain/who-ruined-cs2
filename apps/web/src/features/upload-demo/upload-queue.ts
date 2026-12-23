@@ -8,7 +8,7 @@ import { validateDemo } from './validation.js';
 export const batchLimit = 3;
 
 // Keep only the IDs returned to this tab, never file names, bytes or Steam links.
-// Restored IDs are navigation hints, not permission to poll arbitrary jobs.
+// Validate both IDs before restoring a server job from this tab.
 const storageKey = 'wrc.uploads.v1';
 const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9:_-]{0,159}$/u);
 const receipt = z.strictObject({ matchId: id, jobId: id });
@@ -26,16 +26,7 @@ function readSession(): z.infer<typeof sessionSchema> {
   return { receipts: [], interrupted: false };
 }
 
-// A future Steam adapter must verify the recording before providing this action.
-// Neither the input URL nor the code belongs in a persisted receipt.
-export interface VerifiedSteamMatch {
-  map: string;
-  rounds: number;
-  teamSize: number | null;
-  submit: (signal: AbortSignal) => Promise<MatchUploadResult>;
-}
-
-type Source = File | VerifiedSteamMatch;
+type Source = File;
 type TransferState =
   | { kind: 'waiting'; source: Source }
   | { kind: 'sending'; source: Source; progress?: UploadProgress }
@@ -47,7 +38,7 @@ type TransferState =
 export interface Transfer {
   id: number;
   name: string;
-  size: number | null;
+  size: number;
   state: TransferState;
 }
 
@@ -76,6 +67,8 @@ class UploadQueue {
   private sequence = 0;
 
   snapshot = () => this.entries;
+
+  readonly restored = this.session.receipts;
 
   jobFor(matchId: string) {
     return this.session.receipts.find((item) => item.matchId === matchId)?.jobId;
@@ -110,9 +103,6 @@ class UploadQueue {
     const pending = this.entries.filter(occupiesSlot);
     this.interrupted = false;
     const entries = sources.map((source): Transfer => {
-      if (!(source instanceof File)) {
-        return { id: ++this.sequence, name: source.map, size: null, state: { kind: 'waiting', source } };
-      }
       const error = source.size === 0 ? 'EMPTY_FILE' : validateDemo(source);
       return {
         id: ++this.sequence, name: source.name, size: source.size,
@@ -122,6 +112,14 @@ class UploadQueue {
     this.publish([...pending, ...entries]);
     void this.process();
     return { autoOpen: !restored && !pending.length && entries.length === 1 ? entries[0]?.id : undefined };
+  }
+
+  remember(result: MatchUploadResult) {
+    const saved = receipt.safeParse({ matchId: result.matchId, jobId: result.jobId });
+    if (saved.success) {
+      this.session.receipts = [saved.data, ...this.session.receipts.filter((item) => item.matchId !== result.matchId)].slice(0, receiptLimit);
+      this.persist();
+    }
   }
 
   finish(job: JobDto) {
@@ -161,18 +159,12 @@ class UploadQueue {
     this.update(id, { kind: 'sending', source });
     let loaded: number | undefined;
     try {
-      const result = source instanceof File
-        ? await uploadDemo(source, controller.signal, (progress) => {
+      const result = await uploadDemo(source, controller.signal, (progress) => {
           if (controller.signal.aborted) return;
           loaded = progress.sent ? undefined : progress.loaded;
           this.update(id, { kind: 'sending', source, progress });
-        })
-        : await source.submit(controller.signal);
-      const saved = receipt.safeParse({ matchId: result.matchId, jobId: result.jobId });
-      if (saved.success) {
-        this.session.receipts = [saved.data, ...this.session.receipts.filter((item) => item.matchId !== result.matchId)].slice(0, receiptLimit);
-        this.persist();
-      }
+        });
+      this.remember(result);
       const previous = this.entries.filter((item) => item.state.kind !== 'accepted' || item.state.result.jobId !== result.jobId);
       this.publish(previous.map((item) => item.id !== id ? item : {
         ...item, state: { kind: 'accepted', result, finished: result.reuseStatus === 'RESULT_READY' },

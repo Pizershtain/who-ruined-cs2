@@ -1,3 +1,4 @@
+import { useReportSearch } from '../../entities/match/ScopePicker.js';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MatchData, ReplayMetadata } from '@who-ruined/contracts';
@@ -6,7 +7,8 @@ import { MatchReplay } from '../match-replay/index.js';
 
 export function RoundHistory({ match, replayRounds }: { match: MatchData; replayRounds?: ReplayMetadata['rounds'] | undefined }) {
   const { t } = useTranslation('match');
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const update = useReportSearch();
   const selected = params.get('round');
   const round = match.rounds.find((item) => item.id === selected);
   const recorded = replayRounds?.some(item => item.id === round?.id);
@@ -26,12 +28,7 @@ export function RoundHistory({ match, replayRounds }: { match: MatchData; replay
         const score = match.teams.map(team => item.scoreAfter[team.id] ?? '—').join(' : ');
         const label = [title, score, item.isPistol && t('metrics-pistol', 'Pistol'), !item.isValid && t('round-invalid', 'Unconfirmed round')].filter(Boolean).join(' · ');
         return <button type="button" className={`mr-round mr-team-${winner}${item.isValid ? '' : ' invalid'}`} key={item.id}
-          aria-pressed={selected === item.id} title={label} aria-label={label} onClick={() => setParams(previous => {
-            if (selected === item.id) previous.delete('round');
-            else previous.set('round', item.id);
-            previous.delete('event');
-            return previous;
-          }, { replace: true, preventScrollReset: true })}>
+          aria-pressed={selected === item.id} title={label} aria-label={label} onClick={() => update({ round: selected === item.id ? undefined : item.id, event: undefined })}>
           <span>{item.ordinal}</span><b>{item.winnerSide ?? '—'}</b>
         </button>;
       })}</div>

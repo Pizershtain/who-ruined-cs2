@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRoleLabels } from '../../entities/match/role-labels.js';
+import { useReportSearch } from '../../entities/match/ScopePicker.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,11 +10,11 @@ import {
   type AdaptivePlayerStyle, type MatchData, type PlayerStyleScope, type StoredParticipationRating,
 } from '@who-ruined/contracts';
 import { EvidenceLinks } from '../../entities/match/EvidenceLinks.js';
-import { ApiClientError, request } from '../../shared/api/transport.js';
+import { ApiClientError, publishedRequest, publicationOf } from '../../shared/api/transport.js';
 import { RefreshStatus } from '../../shared/ui/States.js';
 import { Skeleton } from '../../shared/ui/Skeleton.js';
 import { errorMessage } from '../../shared/messages.js';
-import { eventFitsRound, replayPath, useReplayMetadata } from '../match-replay/index.js';
+import { eventFitsRound, replayPath, useReportRounds } from '../match-replay/index.js';
 import { PlayerRadar } from '../participation-rating/index.js';
 import { createStyleLabels, formatStyleValue, styleCategory, styleFormula, styleReason } from './adaptive-radar-labels.js';
 import { styleVocabulary } from './adaptive-radar-vocabulary.js';
@@ -26,14 +28,14 @@ type MatchPlayer = { match: MatchData; playerId: string };
 
 function useStyle({ match, playerId }: MatchPlayer, scope: PlayerStyleScope, enabled: boolean) {
   return useQuery({
-    queryKey: ['adaptive-player-style', match.matchId, match.fileSha256, playerId, scope],
+    queryKey: ['adaptive-player-style', match.matchId, match.fileSha256, playerId, scope, publicationOf(match)],
     enabled,
     staleTime: 60_000,
     retry: false,
     queryFn: async ({ signal }) => {
       const matchPath = '/api/v1/matches/' + encodeURIComponent(match.matchId);
-      const path = matchPath + '/players/' + encodeURIComponent(playerId) + '/style?scope=' + scope;
-      const style = await request(path, { signal }, adaptivePlayerStyleSchema);
+      const path = matchPath + '/players/' + encodeURIComponent(playerId) + '/style?scope=' + scope + '&roles=1';
+      const style = await publishedRequest(path, { signal }, adaptivePlayerStyleSchema, publicationOf(match));
       if (style.matchId !== match.matchId || style.playerId !== playerId || style.scope !== scope || style.sourceBinding.fileSha256 !== match.fileSha256) {
         throw new ApiClientError('INVALID_RESPONSE');
       }
@@ -101,10 +103,10 @@ function StyleChart({ rows, scale }: { rows: AxisRow[]; scale: number }) {
 
 function StyleReasons({ rows, match, playerId }: MatchPlayer & { rows: AxisRow[] }) {
   const { t, i18n } = useTranslation('player');
-  const replay = useReplayMetadata(match.matchId).data;
+  const rounds = useReportRounds(match);
   const numbers = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 2 });
   const events = useMemo(() => new Map(match.events.map(event => [event.id, event])), [match.events]);
-  const replayRounds = replay?.availability === 'AVAILABLE' ? new Map(replay.rounds.filter(round => round.sampleCount > 0).map(round => [round.id, round])) : null;
+  const replayRounds = rounds.length ? new Map(rounds.map(round => [round.id, round])) : null;
   const base = '/matches/' + encodeURIComponent(match.matchId);
   return <ul className="adaptive-radar-reasons">
     {rows.map(({ axis, datum, label, value }) => {
@@ -158,6 +160,9 @@ function StyleCatalog({ metrics }: { metrics: AdaptivePlayerStyle['metrics'] }) 
 
 function StyleContent({ style, ...player }: MatchPlayer & { style: AdaptivePlayerStyle }) {
   const { t, i18n } = useTranslation('player');
+  const roleNames = useRoleLabels();
+  const roles = style.roles;
+  const roleLabel = t('player-role', 'Role in this match');
   const [whyOpen, setWhyOpen] = useState(false);
   const [showRole, setShowRole] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
@@ -173,18 +178,30 @@ function StyleContent({ style, ...player }: MatchPlayer & { style: AdaptivePlaye
       return datum ? [{ id, label: label(datum), value: formatStyleValue(datum.measurement.rawValue, datum.measurement.unit, i18n.resolvedLanguage, t) }] : [];
     }).slice(0, 3);
   return <>
-    <details className="adaptive-radar-disclosure" onToggle={event => setShowRole(event.currentTarget.open)}>
-      <summary>{t('player-role', 'Role in this match')}</summary>
-      {showRole && <><p>{t('player-role-missing', 'No role was reported for this match. The radar shows measured performance.')}</p>
-        <dl className="adaptive-radar-compact">{compact.slice(0, 3).map(item =>
-          <div className="adaptive-radar-value" key={item.id}><dt>{item.label}</dt><dd><bdi>{item.value}</bdi></dd></div>)}</dl>
-      </>}
-    </details>
+    {roles?.primary && <div className="adaptive-radar-primary-role">
+      <span>{roleLabel}</span>
+      <strong>{roleNames[roles.primary.role]}</strong>
+    </div>}
     {style.scope !== 'MATCH' && (style.exposure.verifiedRounds ?? 0) < adaptiveRadarMinimumSideRounds
       && <p className="muted">{styleVocabulary(t)['four-rounds']}</p>}
     {rows.length >= 3 ? <StyleChart rows={rows} scale={style.normalization.maximum}/> : compact.length > 0 ? <dl className="adaptive-radar-compact">
       {compact.map(({ id, label, value }) => <div className="adaptive-radar-value" key={id}><dt>{label}</dt><dd><bdi>{value}</bdi></dd></div>)}
     </dl> : <p className="muted">{t('adaptive-empty', 'Too few comparable measurements for this selection.')}</p>}
+    <details className="adaptive-radar-disclosure" onToggle={event => setShowRole(event.currentTarget.open)}>
+      <summary>{roleLabel}</summary>
+      {showRole && (roles?.primary ? <dl className="adaptive-radar-compact">
+        {[roles.primary, ...roles.additional].map((row, i) => <div className="adaptive-radar-value" key={row.role}>
+          <dt>{i ? roleNames[row.role] : <strong>{roleNames[row.role]}</strong>}</dt>
+          <dd>{t('profile-round-coverage', '{{observed}}/{{expected}} rounds', {
+            observed: row.rounds.length.toLocaleString(i18n.resolvedLanguage),
+            expected: row.observedRounds.toLocaleString(i18n.resolvedLanguage),
+          })}</dd>
+        </div>)}
+      </dl> : <><p>{t('player-role-missing', 'No role was reported for this match. The radar shows measured performance.')}</p>
+        <dl className="adaptive-radar-compact">{compact.slice(0, 3).map(item =>
+          <div className="adaptive-radar-value" key={item.id}><dt>{item.label}</dt><dd><bdi>{item.value}</bdi></dd></div>)}</dl>
+      </>)}
+    </details>
     {rows.length > 0 && <details className="adaptive-radar-disclosure" onToggle={event => setWhyOpen(event.currentTarget.open)}>
       <summary>{t('adaptive-why', 'Why these metrics?')}</summary>
       {whyOpen && <>
@@ -202,7 +219,8 @@ function StyleContent({ style, ...player }: MatchPlayer & { style: AdaptivePlaye
 export function AdaptiveRadar({ match, playerId, rating }: MatchPlayer & { rating: StoredParticipationRating | undefined }) {
   const { t } = useTranslation('player');
   const { t: common } = useTranslation();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const update = useReportSearch();
   const navigate = useNavigate();
   const scope = playerStyleScopeSchema.safeParse(params.get('scope'));
   const selectedScope = scope.success ? scope.data : 'MATCH';
@@ -211,9 +229,7 @@ export function AdaptiveRadar({ match, playerId, rating }: MatchPlayer & { ratin
   const unsupported = query.error instanceof ApiClientError && (query.error.status === 404 || query.error.code === 'REPORT_NOT_READY');
   const classic = explicit === 'classic' || (explicit !== 'adaptive' && unsupported && !query.data);
   function setOption(key: 'radar' | 'scope', value: string) {
-    const search = new URLSearchParams(params);
-    search.set(key, value);
-    setParams(search, { replace: true, preventScrollReset: true });
+    update({ [key]: value });
   }
   const modes = [
     { id: 'adaptive', text: t('adaptive-mode', 'Adaptive') },

@@ -4,7 +4,7 @@
 
 ## Responsibilities
 
-The frontend owns routing, interaction, accessibility, localization, responsive layout and presentation adapters. It does not parse demos, compute M2 features, calculate H2, select awards or infer missing events.
+The frontend owns routing, interaction, accessibility, localization, responsive layout and presentation adapters. It does not parse demos, compute M2 features, calculate H3 or historical H2, select awards or infer missing events.
 
 Server DTOs come from `@who-ruined/contracts`. A view adapter may reorganize a DTO for rendering, but it must preserve roster `teamId`, `null`, availability, coverage and typed errors.
 
@@ -85,7 +85,7 @@ Query keys are centralized per capability and tested for invalidation compatibil
 
 Vite proxies same-origin `/api` requests to `API_URL` and removes the development Origin header. Direct API clients still obey the configured CORS allow-list.
 
-The analytics response can include [player-splits@1](../packages/features/src/player-splits.ts) alongside existing player fields. The API reads stored facts and binds each played round to its observed side. Older responses without the extension remain valid. Missing or incompatible evidence leaves the relevant view unavailable. The UI displays cumulative timeline rows from the response without recomputing ADR or awards.
+The analytics response can include [player-splits@1](../packages/features/src/player-splits.ts) alongside existing player fields. Worker publishes the cumulative points and T/CT measurements inside the canonical result. API reads those rows, with a compatibility projection for older stored facts. The roster defines team membership and the round defines the side. Older responses without the extension remain valid. Missing or incompatible evidence leaves the relevant view unavailable. The UI displays cumulative timeline rows from the response without recomputing ADR or awards.
 
 ## Rating and explanation
 
@@ -101,7 +101,7 @@ The match report lists persisted EVP awards. The player radar displays seven of 
 
 Playback starts paused. Position interpolation and short aim transitions remain enabled with `prefers-reduced-motion` because they convey replay movement. A player appears only once their first recorded position is reached. Hovering a visible marker shows its nickname. Clicking the marker or using the roster or player selector highlights that player.
 
-In the full viewer, Space toggles playback and Left/Right seek by five seconds outside interactive controls. The 2D event log lists the round's recorded events and marks the latest reached entry. The opening duel selects the closest recorded snapshot. The bomb indicator uses recorded events and only shows time remaining when the explosion tick is known. The compact viewer stays available in round details and important moments.
+In the full viewer, Space toggles playback and Left/Right seek by five seconds outside interactive controls. The 2D event log lists the round's recorded events and marks the latest reached entry. The opening duel seeks the elimination tick. Missing calibration only disables the spatial view. The shared [C4 history](../apps/web/src/features/match-replay/bomb-history.ts) supplies both renderers, compact playback and HUD. A conflicting end closes the marker without asserting the outcome. Player logs use match ticks even when playback is unavailable. The bomb indicator uses recorded events and only shows time remaining when the explosion tick is known. The compact viewer stays available in round details and important moments.
 
 The client requests replay metadata version 2, loads the selected map's real radar image, and offers altitude layers when supplied. Failed image loads have a retry action; no player markers are shown over an absent or invented map. See [map assets, updates and Workshop extension](replay-maps.md) for the catalogue workflow and version limitations.
 
@@ -117,7 +117,7 @@ The browser does not reopen the demo or synthesize unseen player positions.
 
 ## Upload and job progress
 
-The [transfer queue](../apps/web/src/features/upload-demo/upload-queue.ts) accepts up to three unpacked .dem files of up to 512 MiB each. Each transfer has independent validation, cancellation and retry. Only server-issued receipt IDs and an interruption flag persist in session storage. The Steam tab validates link or code syntax locally. The service currently requires a demo file for analysis.
+The [transfer queue](../apps/web/src/features/upload-demo/upload-queue.ts) accepts up to three unpacked .dem files of up to 512 MiB each. Each transfer has independent validation, cancellation and retry. Only server-issued receipt IDs and an interruption flag persist in session storage. The [link import form](demo-import.md) submits up to three links to Core and stores a separate batch ID in the tab. Each recording receives a status and, on acceptance, a normal job or report link.
 
 XHR transfer events supply upload percentages. After acceptance, the UI shows the reported job stage.
 
@@ -135,7 +135,13 @@ Successful sign-in opens `/profile`. The same player page renders public and per
 
 The personal profile links to [player analytics](../apps/web/src/features/player-profile/analytics/README.md) at `/profile/analytics`. That route loads on demand outside standalone demo mode. It uses the current account's binding, redirects guests to sign-in and sends unlinked users to the About me tab.
 
-Bookmarks with `?tab=stats`, `?tab=matches` or `?tab=about` open the corresponding section. History loads in pages of 20. Choosing CT or T requests side statistics for up to the latest 20 matches of the selection and reports coverage. Match ratings and awards retain their original scope.
+Bookmarks with `?tab=stats`, `?tab=matches` or `?tab=about` open the corresponding section. History loads in pages of 20. CT and T use the saved Profiles aggregate or all matching published history rows for a filtered selection. They issue no per-match analytics requests. The explicit comparison windows of 10 and 20 remain available. Match ratings and awards retain their original scope.
+
+## Publication consistency
+
+The match GET supplies an opaque `X-Match-Publication`. Dependent DTOs must return the same value and their React Query keys include it. A mismatch refreshes the matching parent query. Replay additionally checks its own revision and round binding. A failed refresh can retain data only under the same key. The participation response supplies awards, rating and exposure. Its rating-specific analytics cannot replace missing M2. PARTIAL results retain factual statistics without ranking.
+
+Saved job receipts are resolved directly by job ID and checked against the match ID even after the match leaves Recent. RESULT_READY denotes reusability. The actual job supplies the terminal status, including PARTIAL. Steam share codes and launch URIs show the file fallback. Direct replay URLs use server-side import.
 
 ## Errors and retained data
 

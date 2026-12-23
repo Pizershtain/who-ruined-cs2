@@ -1,10 +1,10 @@
 import {
-  eventHistoryComplete,
+  eventHistoryComplete, matchMultiKillVersion, multiKillBuckets,
   playerRadarAxisIds,
   profileSteamIdSchema,
   type EvpReport,
   type MatchPublicationState,
-  type PlayerMeasurement,
+  type PlayerMeasurement, type PlayerStyleReport,
   type PlayerRadarAxisId,
   type PlayerRadarWithConfirmedEvidence,
   type ProfilePlayerMatch,
@@ -35,14 +35,20 @@ function measurement(
 }
 
 /** Profile measurements share the in-match facts and remain aggregatable across matches. */
-export function projectMatchMeasurements(
+export type Published = Extract<MatchPublicationState, { state: 'PUBLISHED' }>;
+export type ProfileInputs = Omit<ProfilePlayerMatch, 'measurements'> & {
+  measurements: Omit<ProfilePlayerMatch['measurements'], typeof multiKillBuckets[number]['profile']>;
+};
+export type ProfilePreparation = Omit<Published, 'players'> & { players: ProfileInputs[] };
+
+export function prepareProfileMeasurements(
   canonical: H3Result,
   uploadedAt: Date,
   revision: string,
   evp: EvpReport | null,
   preparedRadar?: PlayerRadarWithConfirmedEvidence | null,
   prepared?: PreparedMatchStatistics,
-): Extract<MatchPublicationState, { state: 'PUBLISHED' }> {
+): ProfilePreparation {
   const { match, analytics } = canonical.artifact;
   const rating = canonical.activeRating;
   const seed = canonical.internal.recomputeSeed;
@@ -73,7 +79,7 @@ export function projectMatchMeasurements(
       if (!(error instanceof Error && error.name === 'ZodError')) throw error;
     }
   }
-  const players: ProfilePlayerMatch[] = match.players.flatMap(identity => {
+  const players: ProfileInputs[] = match.players.flatMap(identity => {
     const steamId = profileSteamIdSchema.safeParse(identity.steamId);
     if (!steamId.success || identity.id !== steamId.data) return [];
     const participant = rating.players.find(row => row.playerId === identity.id);
@@ -173,8 +179,6 @@ export function projectMatchMeasurements(
           { denominator: observed, partial: completeDamageRounds < observed }),
         kast: measurement(kastRounds, observed ? observed - kastIncomplete : 0, expected, { denominator: observed }),
         openingKills: count(scoped?.openingKills), openingDeaths: count(scoped?.openingDeaths), tradeKills: count(match.tickRate === null ? null : scoped?.tradeKills),
-        doubleKills: count(scoped?.multiKills.two), tripleKills: count(scoped?.multiKills.three),
-        quadKills: count(scoped?.multiKills.four), aces: count(scoped?.multiKills.five),
         clutchWins: measurement(axes.CLUTCH.numerator, axes.CLUTCH.observedRounds, expected),
         enemiesFlashed: measurement(enemyBlinds.length || flashRounds.length ? enemyBlinds.length : null, flashRounds.length, expected),
         enemyBlindSeconds: measurement(timedBlindCount || timedRounds ? seconds : null, timedRounds, expected),
@@ -201,7 +205,20 @@ export function projectMatchMeasurements(
   });
   return {
     schemaVersion: 'match-publication-state@1', revision, matchId: match.matchId, state: 'PUBLISHED',
-    fileSha256: match.fileSha256, uploadedAt: uploadedAt.toISOString(), playedAt: null,
+    fileSha256: match.fileSha256, uploadedAt: uploadedAt.toISOString(), playedAt: match.provenance.playedAt ?? null,
     map: match.map, quality: match.quality, policy: rating.policy, players,
   };
+}
+
+export function withProfileMultiKills(players: ProfileInputs[], rows: Pick<PlayerStyleReport['players'][number], 'playerId' | 'teamId' | 'measurements'>[]): ProfilePlayerMatch[] {
+  return players.map(player => {
+    const source = rows.find(row => row.playerId === player.playerId && row.teamId === player.teamId);
+    const counts = Object.fromEntries(multiKillBuckets.map(({ profile, metricId }) => {
+      const row = source?.measurements.find(metric => metric.metricId === metricId);
+      const measured = measurement(row?.rawValue ?? null, row?.coverage.observed ?? null, row?.coverage.expected ?? 0,
+        { partial: row?.availability === 'PARTIAL', notApplicable: row?.availability === 'NOT_APPLICABLE' });
+      return [profile, measured];
+    })) as Pick<ProfilePlayerMatch['measurements'], typeof multiKillBuckets[number]['profile']>;
+    return { ...player, multiKillVersion: matchMultiKillVersion, measurements: { ...player.measurements, ...counts } };
+  });
 }

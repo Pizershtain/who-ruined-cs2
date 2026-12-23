@@ -1,19 +1,44 @@
 import type { MatchEvent } from '@who-ruined/contracts';
-import type { PreparedMatchStatistics } from '@who-ruined/features';
+import { measureMultiKillBuckets, type PreparedMatchStatistics } from '@who-ruined/features';
 import { byRound, firstOrderedEvent, type ScopedEvidence } from './context.js';
 import { median, opportunities, type Measurements } from './measurements.js';
 import { styleWeaponClass, weaponClasses } from './registry.js';
 
-export function projectCombat(out: Measurements, c: ScopedEvidence, facts: PreparedMatchStatistics) {
-  const { playerId, teams, live, measured, coverage, incomplete, related } = c;
+type DeathHistory = Pick<PreparedMatchStatistics, 'deathsByRound' | 'enemyKillIds' | 'hasUnattributedEnemyDeath'>;
+
+function killEvidence(c: ScopedEvidence, facts: DeathHistory) {
+  const { playerId, teams, measured } = c;
   const deaths = measured.flatMap(round => facts.deathsByRound.get(round.id) ?? []).filter(event => !c.doubtful(event));
   const enemyDeaths = deaths.filter(event => facts.enemyKillIds.has(event.id));
-  const tradeResult = facts.trades;
   const validDeaths = c.withObserved('PLAYER_DEATH', event => !event.targetId || !teams.has(event.targetId)
     || (event.actorId === null && event.attrs.weapon == null)
     || (event.actorId !== null && !teams.has(event.actorId)));
-  const deathCoverage = coverage(validDeaths);
   const kills = enemyDeaths.filter(event => event.actorId === playerId);
+  return { deaths, enemyDeaths, validDeaths, kills };
+}
+
+export function projectMultiKills(out: Measurements, c: ScopedEvidence, facts: DeathHistory,
+  { kills, validDeaths }: Pick<ReturnType<typeof killEvidence>, 'kills' | 'validDeaths'> = killEvidence(c, facts)) {
+  const { measured, coverage, incomplete } = c;
+  const killsByRound = byRound(kills);
+  const closed = new Set(validDeaths.map(r => r.id));
+  const sequences = measured.map(({ id }) => ({
+    roundId: id, kills: killsByRound.get(id)?.length ?? 0,
+    complete: closed.has(id) && !facts.hasUnattributedEnemyDeath(id, c.teamId),
+  }));
+  for (const { metricId, observed, matching, value } of measureMultiKillBuckets(sequences)) {
+    const known = new Set(observed.map(round => round.roundId));
+    const decided = measured.filter(round => known.has(round.id));
+    if (value === null) out.unavailable(metricId, 'INCOMPLETE_OBSERVATIONS', coverage(decided));
+    else out.sum(metricId, value, matching.flatMap(r => killsByRound.get(r.roundId) ?? []), coverage(decided), incomplete(decided));
+  }
+}
+
+export function projectCombat(out: Measurements, c: ScopedEvidence, facts: PreparedMatchStatistics) {
+  const { playerId, teams, live, measured, coverage, incomplete, related } = c;
+  const { deaths, enemyDeaths, validDeaths, kills } = killEvidence(c, facts);
+  const tradeResult = facts.trades;
+  const deathCoverage = coverage(validDeaths);
   const fallen = [...deaths, ...live.filter(event => event.kind === 'PLAYER_DEATH_CONFIRMED_STATE')].filter(event => event.targetId === playerId);
   const assists = enemyDeaths.filter(event => event.assisterId === playerId && event.actorId !== playerId
     && event.actorId !== null && teams.get(event.actorId) === c.teamId);
@@ -63,11 +88,7 @@ export function projectCombat(out: Measurements, c: ScopedEvidence, facts: Prepa
   out.rate('open.duel.winrate', wins.length, duels.length, 100, opportunities(duels.length, duels.length), duels,
     incomplete(validDeaths) || ambiguousOpening);
 
-  const multikills = [...byRound(kills).values()];
-  for (const [bucket, count] of [['2', 2], ['3', 3], ['4', 4], ['5plus', 5]] as const) {
-    const matching = multikills.filter(events => count === 5 ? events.length >= count : events.length === count);
-    out.sum('multikill.rounds.' + bucket + '.m2', matching.length, matching.flat(), deathCoverage, incomplete(validDeaths));
-  }
+  projectMultiKills(out, c, facts, { kills, validDeaths });
   for (const [key, sign] of [['lead', 1], ['deficit', -1]] as const) {
     const otherTeam = c.match.teams.find(team => team.id !== c.teamId)?.id;
     const known = kills.filter(e => otherTeam !== undefined && e.context?.aliveByTeamId?.[c.teamId] !== undefined

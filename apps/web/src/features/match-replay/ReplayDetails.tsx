@@ -1,11 +1,13 @@
+import { playableRound } from './queries.js';
+import type { bombAt } from './bomb-history.js';
 import { useTranslation } from 'react-i18next';
-import type { MatchData, MatchEvent, ReplayMetadata, ReplayRoundArtifact } from '@who-ruined/contracts';
+import type { MatchData, ReplayMetadata } from '@who-ruined/contracts';
 import { roundPeriods } from '../../entities/match/presentation.js';
 import type { ReplayEvent } from './playback.js';
 
 type Player = ReplayMetadata['players'][number];
 
-export function firstDuel(events: readonly ReplayEvent[], players: Player[], frames: ReplayRoundArtifact['frames']) {
+export function firstDuel(events: readonly ReplayEvent[], players: Player[]) {
   for (const event of events) {
     if (event.kind !== 'KILL') continue;
     const actor = players.findIndex(item => item.id === event.actorId);
@@ -13,11 +15,7 @@ export function firstDuel(events: readonly ReplayEvent[], players: Player[], fra
     const first = players[actor];
     const second = players[target];
     if (!first || !second || first.teamId === second.teamId) continue;
-    const nearest = frames.reduce<typeof frames[number] | undefined>((best, frame) =>
-      !best || Math.abs(frame.tick - event.tick) < Math.abs(best.tick - event.tick) ? frame : best, undefined);
-    if (!nearest || ![actor, target].every(index =>
-      nearest.states.some(state => state[0] === index && state[1] !== null && state[2] !== null))) return;
-    return { tick: nearest.tick, actor, target, first, second };
+    return { tick: event.tick, actor, target, first, second };
   }
 }
 
@@ -51,7 +49,7 @@ export function ReplayRoundStrip({ metadata, match, selected, select }: {
         return <button type="button" key={item.id} data-team={winner} aria-pressed={selected === item.id}
           aria-label={t('round-button', 'Round {{round}}, winner: {{winner}}', {
             round: number.format(item.ordinal), winner: [metadata.teams[winner]?.label, winnerSide].filter(Boolean).join(' · ') || '—',
-          })} disabled={(item.sampleCount === 0 && item.eventCount === 0) || item.endTick < item.startTick} onClick={() => select(item.id)}>
+          })} disabled={!playableRound(item)} onClick={() => select(item.id)}>
           <b>{number.format(item.ordinal)}</b><span>{winnerSide ?? '—'}</span>
         </button>;
       })}</div>
@@ -60,29 +58,8 @@ export function ReplayRoundStrip({ metadata, match, selected, select }: {
   </section>;
 }
 
-export function replayBombState(facts: MatchEvent[], events: ReplayEvent[], tick: number) {
-  const starts = facts.filter(event => event.tick <= tick && (event.kind === 'BOMB_BEGIN_PLANT' || event.kind === 'BOMB_ABORT_PLANT'));
-  const plant = events.find(event => event.kind === 'BOMB_PLANTED' && event.tick <= tick)
-    ?? facts.find(event => event.kind === 'BOMB_PLANTED' && event.tick <= tick);
-  const defused = events.find(event => event.kind === 'BOMB_DEFUSED')
-    ?? facts.find(event => event.kind === 'BOMB_DEFUSED');
-  const exploded = facts.find(event => event.kind === 'BOMB_EXPLODED');
-  const terminal = defused && exploded ? null : defused ?? exploded;
-  const ended = terminal && terminal.tick <= tick ? terminal : null;
-  const action = ended ?? plant ?? (starts.at(-1)?.kind === 'BOMB_BEGIN_PLANT' ? starts.at(-1) : null);
-  if (!action) return null;
-  const source = plant && facts.find(event => event.kind === 'BOMB_PLANTED' && event.tick === plant.tick);
-  const attrs = source?.attrs;
-  const x = attrs?.plantedX ?? attrs?.x, y = attrs?.plantedY ?? attrs?.y, z = attrs?.plantedZ ?? attrs?.z;
-  const position = !ended && typeof x === 'number' && typeof y === 'number' &&
-    Number.isFinite(x) && Number.isFinite(y) ? { x, y, z: typeof z === 'number' && Number.isFinite(z) ? z : null } : null;
-  // A verified defuse closes the state but is never a detonation deadline.
-  const deadline = plant && terminal?.kind === 'BOMB_EXPLODED' && terminal.tick > tick ? terminal.tick : null;
-  return { action, plant, position, deadline, ended };
-}
-
 export function BombIndicator({ tick, bomb, metadata, rate, playing, speed, time, binding, hp }: {
-  tick: number; bomb: ReturnType<typeof replayBombState>; metadata: ReplayMetadata; rate: number; playing: boolean; speed: number;
+  tick: number; bomb: ReturnType<typeof bombAt>; metadata: ReplayMetadata; rate: number; playing: boolean; speed: number;
   time: (value: number) => string | null;
   binding: MatchData['rounds'][number] | undefined;
   hp: number | null;
@@ -95,11 +72,15 @@ export function BombIndicator({ tick, bomb, metadata, rate, playing, speed, time
   const team = metadata.teams.find(item => item.id === actor?.teamId);
   const side = team && binding?.sideByTeamId[team.id];
   const remaining = deadline === null ? null : (deadline - tick) / rate;
-  const state = ended?.kind === 'BOMB_DEFUSED' ? 'defused' : ended ? 'exploded' : plant ? 'active' : 'planting';
+  const state = bomb.phase;
   const countdown = tm('replay-until-explosion', 'Time to explosion');
   const duration = remaining === null ? '—' :
     new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'unit', unit: 'second' }).format(Math.ceil(remaining));
-  const text = state === 'defused' ? t('recorded-defuse', 'Bomb defused') : state === 'exploded'
+  const text = state === 'carried' ? tm('c4-carried', 'Carrying C4')
+    : state === 'dropped' ? tm('c4-dropped', 'C4 dropped')
+    : state === 'defusing' ? tm('c4-defusing', 'Defusing C4')
+    : state === 'conflict' ? tm('c4-unknown', 'C4 state unknown')
+    : state === 'defused' ? t('recorded-defuse', 'Bomb defused') : state === 'exploded'
     ? t('recorded-explosion', 'Bomb exploded') : plant ? t('recorded-plant', 'Bomb planted') : tm('replay-planting', 'Planting C4');
   return <details className="rb-bomb-panel">
     <summary className="wr-replay-bomb" data-state={state}>

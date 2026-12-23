@@ -1,5 +1,6 @@
-import { eventHistoryComplete, type EvpReport, type MatchAnalytics, type ProfilePlayerMatch, type StoredPlayerRadarReport } from '@who-ruined/contracts';
+import { eventHistoryComplete, type EvpReport, type MatchAnalytics, type StoredPlayerRadarReport } from '@who-ruined/contracts';
 import { storedKastRoundCount } from '@who-ruined/features';
+import type { ProfileInputs } from './profile-measurements.js';
 import type { ScopedEvidence } from './context.js';
 import type { Measurements, Observation } from './measurements.js';
 
@@ -21,8 +22,6 @@ export function projectStoredAnalytics(out: Measurements, c: ScopedEvidence, ana
       'open.kills.m2': m.openingKills, 'open.deaths.m2': m.openingDeaths, 'survival.m2': m.survivedRounds,
       'kill.context.lead.m2': analytics.availability.aliveContext === 'AVAILABLE' ? m.killsWithAdvantage : null,
       'kill.context.deficit.m2': analytics.availability.aliveContext === 'AVAILABLE' ? m.killsAtDisadvantage : null,
-      'multikill.rounds.2.m2': m.multiKills.two, 'multikill.rounds.3.m2': m.multiKills.three,
-      'multikill.rounds.4.m2': m.multiKills.four, 'multikill.rounds.5plus.m2': m.multiKills.five,
       ...Object.fromEntries([1, 2, 3, 4, 5].map(n => ['clutch.wins.1v' + n + '.m2', m.clutches['1v' + n] ?? (combatRounds ? 0 : null)])),
     }).forEach(([id, value]) => stored(id, value, status));
     if (c.match.tickRate !== null) Object.entries({
@@ -50,7 +49,7 @@ export function projectStoredAnalytics(out: Measurements, c: ScopedEvidence, ana
   stored('economy.freeze.rounds.m2', m.economy.freezeRoundsObserved, m.economy.availability, m.economy.freezeRoundsObserved ?? undefined);
 }
 
-export function projectMeasuredProfile(out: Measurements, c: ScopedEvidence, player: ProfilePlayerMatch | undefined): void {
+export function projectMeasuredProfile(out: Measurements, c: ScopedEvidence, player: ProfileInputs | undefined): void {
   if (c.scope !== 'MATCH' || !player) return;
   const { measurements } = player;
   const selected = {

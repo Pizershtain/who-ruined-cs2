@@ -133,13 +133,37 @@ export class PrismaApiRepository
         const { fileSha256, parserVersion, normalizerVersion } = input;
         const duplicate = await this.uploadDuplicate(transaction, { fileSha256, parserVersion, normalizerVersion });
         if (duplicate?.deletionState) return { kind: 'DUPLICATE_DELETING' };
-        if (duplicate) return { kind: 'DUPLICATE', match: duplicate };
+        if (duplicate) {
+          if (input.source) {
+            const { provider, externalMatchId, startedAt } = input.source;
+            const key = { matchId: duplicate.id, provider };
+            await transaction.matchImportSource.createMany({ data: [{ ...key, ...input.source }], skipDuplicates: true });
+            const saved = await transaction.matchImportSource.findUniqueOrThrow({ where: { matchId_provider: key } });
+            if ((saved.externalMatchId && externalMatchId && saved.externalMatchId !== externalMatchId)
+              || (saved.startedAt && startedAt && saved.startedAt.getTime() !== startedAt.getTime())) {
+              return { kind: 'SOURCE_CONFLICT' };
+            }
+            if ((!saved.externalMatchId && externalMatchId) || (!saved.startedAt && startedAt)) {
+              await transaction.matchImportSource.update({
+                where: { matchId_provider: key },
+                data: { externalMatchId: saved.externalMatchId ?? externalMatchId ?? null, startedAt: saved.startedAt ?? startedAt ?? null },
+              });
+            }
+          }
+          return { kind: 'DUPLICATE', match: duplicate };
+        }
 
         const unfinishedJobs = await transaction.job.count({
           where: { status: { in: [...UNFINISHED_JOB_STATUSES] } },
         });
         if (unfinishedJobs >= maximumQueuedJobs) return { kind: 'QUEUE_SATURATED' };
 
+        if (input.reservationId) {
+          if (input.rawFilePath !== 'uploads/' + input.reservationId + '.dem') return { kind: 'RESERVATION_LOST' };
+          const consumed = await transaction.$executeRaw`DELETE FROM "UploadReservation"
+            WHERE "id" = ${input.reservationId} AND "expiresAt" > (clock_timestamp() AT TIME ZONE 'UTC')`;
+          if (consumed !== 1) return { kind: 'RESERVATION_LOST' };
+        }
         await transaction.match.create({
           data: {
             id: input.matchId,
@@ -149,6 +173,7 @@ export class PrismaApiRepository
             parserVersion: input.parserVersion,
             normalizerVersion: input.normalizerVersion,
             rawFilePath: input.rawFilePath,
+            ...(input.source && { importSources: { create: input.source } }),
           },
         });
         await this.transactionCheckpoint('AFTER_UPLOAD_MATCH_CREATED', 'UPLOAD');

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { bombAt, bombClock, bombHistory, observedFuseTicks } from './bomb-history.js';
 import type { MatchData, MatchEvent, ReplayRadarCalibration, ReplayRoundArtifact, ReplayRoundVisuals } from '@who-ruined/contracts';
 import { activeTacticalEvents, roundTacticalEvents, tacticalAppearance, tacticalMarks } from './tactical-events.js';
 import { flightTrailAt, projectGrenadeVisuals, replayPlayerEvidence } from './visual-evidence.js';
-import { replayEquipmentItems } from './equipment-icons.js';
+import { inventoryBombCarrier, replayEquipmentItems } from './equipment-icons.js';
 import { placeEquipmentChip, type ChipBounds } from './draw-replay-visuals.js';
 
 const replay: ReplayRoundArtifact = {
@@ -23,6 +24,41 @@ function event(id: string, fields: Partial<MatchEvent> = {}): MatchEvent {
     source: { eventName: 'synthetic', rowIndex: 1 }, ...fields,
   };
 }
+
+describe('C4 replay timer', () => {
+  const plant = event('p', { kind: 'BOMB_PLANTED', tick: 200 });
+  const explosion = event('e', { kind: 'BOMB_EXPLODED', tick: 520 });
+  const defuse = event('d', { kind: 'BOMB_DEFUSED', tick: 480 });
+
+  it('uses the recorded deadline through defuse attempts, pauses and backward seeks', () => {
+    const history = bombHistory([plant, event('b', { kind: 'BOMB_BEGIN_DEFUSE', tick: 260 }),
+      event('a', { kind: 'BOMB_ABORT_DEFUSE', tick: 350 }), explosion], []);
+    const at = (tick: number) => bombClock(bombAt(history, tick), tick, 64, 800);
+    expect(at(199)).toBeNull();
+    expect(at(200)).toEqual({ kind: 'recorded', seconds: 5 });
+    expect(at(264)).toEqual({ kind: 'recorded', seconds: 4 });
+    expect(at(519)).toEqual({ kind: 'recorded', seconds: 1 });
+    expect(at(520)).toBeNull();
+    expect(at(264)).toEqual({ kind: 'recorded', seconds: 4 });
+  });
+
+  it('labels an estimate, stops on defuse and uses elapsed time without a reliable interval', () => {
+    const fuse = observedFuseTicks(match([plant, explosion]));
+    expect(fuse).toBe(320);
+    const history = bombHistory([plant, defuse], []);
+    expect(bombClock(bombAt(history, 328), 328, 64, fuse)).toEqual({ kind: 'estimated', seconds: 3 });
+    expect(bombClock(bombAt(history, 480), 480, 64, fuse)).toBeNull();
+    expect(bombClock(bombAt(history, 328), 328, 64, null)).toEqual({ kind: 'elapsed', seconds: 2 });
+    expect(bombClock(bombAt(history, 328), 328, 0, fuse)).toBeNull();
+    expect(observedFuseTicks(match([plant, defuse]))).toBeNull();
+    expect(observedFuseTicks(match([plant, { ...explosion, tick: 999 }]))).toBeNull();
+    const conflict = bombHistory([plant, explosion, defuse], []);
+    expect(bombClock(bombAt(conflict, 260), 260, 64, fuse)).toBeNull();
+    const mixed = match([plant, explosion, { ...plant, roundId: 'other' }, { ...explosion, tick: 521, roundId: 'other' }]);
+    mixed.rounds.push({ ...mixed.rounds[0]!, id: 'other' });
+    expect(observedFuseTicks(mixed)).toBeNull();
+  });
+});
 
 function match(events: MatchEvent[]): MatchData {
   return {
@@ -154,6 +190,16 @@ describe('synthetic tactical replay events', () => {
       { icon: 'flash', active: false }, { icon: 'knife', active: false },
     ]);
     expect(replayEquipmentItems({ active: null, inventory: ['Smoke Grenade'] })).toEqual([{ icon: 'smoke', active: false }]);
+  });
+
+  it('identifies C4 Explosive before pickup events and refuses ambiguous ownership', () => {
+    const loadout = { active: 'weapon_c4', inventory: ['knife_t', 'Glock-18', 'C4 Explosive'] };
+    expect(replayEquipmentItems(loadout).filter(item => item.icon === 'bomb')).toEqual([{ icon: 'bomb', active: true }]);
+    const samples = new Map([[0, { ...loadout, active: 'Glock-18' }]]);
+    expect(inventoryBombCarrier(samples)).toBe(0);
+    samples.set(1, loadout);
+    expect(inventoryBombCarrier(samples)).toBeNull();
+    expect(inventoryBombCarrier(new Map())).toBeNull();
   });
 
   it('finds space for equipment at the top of a crowded compact map', () => {

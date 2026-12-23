@@ -1,9 +1,11 @@
+import { bombAt, bombClock, bombHistory, observedFuseTicks } from './bomb-history.js';
+import { publicationOf } from '../../shared/api/transport.js';
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MatchData, ReplayEventKind, ReplayMetadata, ReplayRadarCalibration, ReplayRoundArtifact, ReplayRoundVisuals } from '@who-ruined/contracts';
-import { replayKeys, useReplayMetadata, useReplayRound } from './queries.js';
+import { playableRound, reportRounds, replayKeys, useReplayMetadata, useReplayRound } from './queries.js';
 import { errorMessage } from '../../shared/messages.js';
 import { demoBuild } from '../../shared/env.js';
 import { ReplayCanvas } from './ReplayCanvas.js';
@@ -20,7 +22,7 @@ import { replayLookahead, startReplayPrefetch } from './round-cache.js';
 import { projectPlayerEvidence } from './visual-evidence.js';
 import { replayStatesAtTick } from './geometry.js';
 import { ReplaySpectatorHud } from './scene-3d/ReplaySpectatorHud.js';
-import { BombIndicator, firstDuel, replayBombState, ReplayRoundStrip } from './ReplayDetails.js';
+import { BombIndicator, firstDuel, ReplayRoundStrip } from './ReplayDetails.js';
 import './scene-3d/scene.css';
 import './replay-page.css';
 
@@ -62,7 +64,7 @@ function UnsupportedRadar() {
 
 export function MatchReplay({ matchId, initialRoundId = null, focusTick = null, highlightedPlayerId = null, compact = false, tacticalMatch }: ReplayProps) {
   const { t } = useTranslation('match');
-  const query = useReplayMetadata(matchId);
+  const query = useReplayMetadata(matchId, publicationOf(tacticalMatch));
   const metadata = query.data;
   const revision = metadata?.schemaVersion === 'm4.7-replay-metadata@2' ? metadata.replayRevision : undefined;
   const reportRevision = tacticalMatch?.unifiedRecovery?.replayRevision;
@@ -75,13 +77,12 @@ export function MatchReplay({ matchId, initialRoundId = null, focusTick = null, 
   if (!metadata) return <div className="panel replay-shell replay-loading" role="status"><Skeleton className="replay-skeleton"/><span>{t('replay-loading', 'Loading 2D reconstruction…')}</span></div>;
   if (metadata.availability === 'REPLAY_UNAVAILABLE') return <div className="panel empty-state replay-empty"><Icon name="info"/><h3>{t('replay-unavailable', '2D reconstruction is unavailable')}</h3><p>{t('replay-unavailable-note', 'This match was processed before coordinate snapshots were stored. Movement is not inferred from statistics.')}</p></div>;
   const radar = metadata.calibration && 'layers' in metadata.calibration ? metadata.calibration : null;
-  if (!radar && compact) return <UnsupportedRadar/>;
-  const rounds = metadata.rounds.filter(round => (round.sampleCount > 0 || round.eventCount > 0) && round.endTick >= round.startTick);
+  const rounds = tacticalMatch ? reportRounds(tacticalMatch, metadata) : metadata.rounds.filter(playableRound);
   const initialRound = rounds.find(round => round.id === initialRoundId) ?? rounds[0];
   if (!initialRound) return <div className="panel empty-state replay-empty"><Icon name="info"/><h3>{t('replay-title', '2D reconstruction')}</h3><p>{t('no-rounds', 'No rounds available.')}</p></div>;
   const startAt = initialRound.id === initialRoundId && focusTick !== null && eventFitsRound(focusTick, initialRound) ? focusTick : null;
   const playerId = metadata.players.some(player => player.id === highlightedPlayerId) ? highlightedPlayerId : null;
-  return <AvailableReplay key={JSON.stringify([matchId, revision, initialRoundId, focusTick, highlightedPlayerId])} metadata={metadata}
+  return <AvailableReplay key={JSON.stringify([matchId, publicationOf(tacticalMatch), revision, initialRoundId, focusTick, highlightedPlayerId])} metadata={metadata}
     calibration={radar} rounds={rounds} initialRoundId={initialRound.id} initialTick={startAt}
     initialPlayerId={playerId} compact={compact} tacticalMatch={tacticalMatch}/>;
 }
@@ -101,7 +102,8 @@ function AvailableReplay({ metadata, calibration, rounds, initialRoundId, initia
   const roundInfo = rounds.find(item => item.id === selection.id) ?? rounds[0]!;
   const roundIndex = rounds.indexOf(roundInfo);
   const revision = metadata.schemaVersion === 'm4.7-replay-metadata@2' ? metadata.replayRevision : undefined;
-  const roundQuery = useReplayRound(metadata.matchId, roundInfo.id, revision);
+  const publication = publicationOf(tacticalMatch);
+  const roundQuery = useReplayRound(metadata.matchId, roundInfo.id, revision, publication);
   const roundData = roundQuery.data;
   const [lastRound, setLastRound] = useState(roundData);
   if (roundData && roundData !== lastRound) setLastRound(roundData);
@@ -109,7 +111,7 @@ function AvailableReplay({ metadata, calibration, rounds, initialRoundId, initia
   const round = displayed?.replay;
   const client = useQueryClient();
   async function retryRound() {
-    const key = replayKeys.metadata(metadata.matchId);
+    const key = replayKeys.metadata(metadata.matchId, publication);
     await client.invalidateQueries({ queryKey: key });
     const latest = client.getQueryData<ReplayMetadata>(key);
     const latestRevision = latest?.schemaVersion === 'm4.7-replay-metadata@2' ? latest.replayRevision : undefined;
@@ -118,9 +120,9 @@ function AvailableReplay({ metadata, calibration, rounds, initialRoundId, initia
   const ready = !!roundData;
   useEffect(() => {
     if (!ready || compact) return;
-    const prefetch = startReplayPrefetch(client, metadata.matchId, rounds, roundIndex, replayLookahead(navigator), revision);
+    const prefetch = startReplayPrefetch(client, metadata.matchId, rounds, roundIndex, replayLookahead(navigator), revision, publication);
     return prefetch.cancel;
-  }, [client, compact, metadata.matchId, roundIndex, rounds, ready, revision]);
+  }, [client, compact, metadata.matchId, roundIndex, rounds, ready, revision, publication]);
   const [selectedPlayerId, setSelectedPlayerId] = useState(initialPlayerId);
   const [speed, setSpeed] = useState<Speed>(1);
   const [showTime, setShowTime] = useState(!compact);
@@ -136,7 +138,7 @@ function AvailableReplay({ metadata, calibration, rounds, initialRoundId, initia
         {!compact && <button type="button" className="button secondary replay-round-step" aria-label={t('replay-prev-round', 'Previous round')} disabled={roundIndex === 0} onClick={() => selectRound(rounds[roundIndex - 1]!.id)}><Icon name="back" size={18}/></button>}
         <label className="select-label"><span>{compact ? t('replay-round', 'Round')
           : t('replay-round-position', 'Round {{round}} of {{total}}', { round: numbers.format(roundInfo.ordinal), total: numbers.format(metadata.rounds.length) })}</span>
-          <select value={roundInfo.id} onChange={event => selectRound(event.target.value)}>{metadata.rounds.map(item => <option key={item.id} value={item.id} disabled={(item.sampleCount === 0 && item.eventCount === 0) || item.endTick < item.startTick}>{t('round-label', 'Round {{round}}', { round: numbers.format(item.ordinal) })}</option>)}</select>
+          <select value={roundInfo.id} onChange={event => selectRound(event.target.value)}>{metadata.rounds.map(item => <option key={item.id} value={item.id} disabled={!playableRound(item)}>{t('round-label', 'Round {{round}}', { round: numbers.format(item.ordinal) })}</option>)}</select>
         </label>
         {!compact && <button type="button" className="button secondary replay-round-step" aria-label={t('replay-next-round', 'Next round')} disabled={roundIndex === rounds.length - 1} onClick={() => selectRound(rounds[roundIndex + 1]!.id)}><Icon name="arrow" size={18}/></button>}
       </div>;
@@ -198,7 +200,7 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
   const { startTick, endTick } = visibleReplayRange(round.round);
   const [sceneReady, setSceneReady] = useState(false);
   const [eventFocus, setEventFocus] = useState<{ roundId: string; id: string } | null>(null);
-  const canPlay = roundReady && (mode === '2D' ? calibration !== null : sceneReady);
+  const canPlay = roundReady && (mode === '2D' ? endTick > startTick && round.tickRate > 0 : sceneReady);
   const { tick, playing, seek, toggle } = useReplayPlayback({ startTick, endTick, tickRate: round.tickRate }, focusTick, speed, !compact, canPlay, round.round.id);
   function chooseMode(next: ReplayMode) {
     if (mode === next) return;
@@ -210,10 +212,13 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
   const events = useMemo(() => orderedReplayEvents(round).filter(event => event.tick >= startTick), [round, startTick]);
   const binding = useMemo(() => boundReplayRound(tacticalMatch, round), [tacticalMatch, round]);
   const facts = useMemo(() => boundReplayEvents(tacticalMatch, round), [tacticalMatch, round]);
-  const bomb = useMemo(() => replayBombState(facts, events, tick), [facts, events, tick]);
+  const history = useMemo(() => bombHistory(facts, round.events), [facts, round]);
+  const bomb = bombAt(history, tick);
+  const fuseTicks = useMemo(() => binding && tacticalMatch ? observedFuseTicks(tacticalMatch) : null, [binding, tacticalMatch]);
+  const clock = bombClock(bomb, tick, round.tickRate, fuseTicks);
   const tacticalEvents = useMemo(() => tacticalEventsFrom(facts, startTick), [facts, startTick]);
   const evidence = useMemo(() => projectPlayerEvidence(facts, round, metadata.players, visuals), [facts, round, metadata.players, visuals]);
-  const duel = useMemo(() => firstDuel(events, metadata.players, round.frames), [metadata.players, round, events]);
+  const duel = useMemo(() => firstDuel(events, metadata.players), [metadata.players, events]);
   const [duelRound, setDuelRound] = useState<string | null>(null);
   const showingDuel = !compact && mode === '2D' && !playing && duel && duelRound === round.round.id && duel.tick === tick;
   const states = useMemo(() => replayStatesAtTick(round, tick, !showingDuel, false, evidence.observedLifeAt), [round, tick, evidence, showingDuel]);
@@ -244,6 +249,14 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
   };
   const scores = metadata.teams.map(team => binding?.isValid ? binding.scoreBefore[team.id] : undefined);
   const bombActor = metadata.players.findIndex(player => player.id === bomb?.action.actorId);
+  const timer = clock && <div className="rb-c4-clock" role="timer" dir="ltr"
+    aria-label={clock.kind === 'elapsed' ? t('recorded-plant', { ns: 'translation', defaultValue: 'Bomb planted' })
+      : t('replay-until-explosion', 'Time to explosion')}
+    data-urgent={clock.kind !== 'elapsed' && clock.seconds <= 10}>
+    <span>C4</span>
+    <strong>{clock.kind === 'elapsed' ? '+' : clock.kind === 'estimated' ? '≈' : ''}
+      {speedsFormat.format(Math.floor(clock.seconds / 60))}:{numbers.format(clock.seconds % 60)}</strong>
+  </div>;
   const indicator = <BombIndicator key={round.round.id} tick={tick} rate={round.tickRate} bomb={bomb}
     binding={binding} time={time} hp={snapshots.get(bombActor)?.hp ?? null} metadata={metadata} playing={playing} speed={speed}/>;
   const rosters = <ReplaySpectatorHud metadata={metadata} binding={binding} states={states} snapshots={snapshots}
@@ -286,7 +299,7 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
       </strong>
       {indicator}
     </div>}
-    {mode === '3D' && indicator}
+    {!full2d && indicator}
     <ReplayTacticalNotices events={activeTactics}/>
   </div>;
 
@@ -295,12 +308,13 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
     <Suspense fallback={<p className="data-note" role="status">{t('replay-3d-loading', 'Loading the 3D scene…')}</p>}>
       <ReplayScene3D metadata={metadata} round={round} tick={tick} playing={playing} selectedPlayerId={selectedPlayerId}
         binding={binding} facts={facts} playerEvidence={evidence} hudStates={states} snapshots={snapshots} onReady={setSceneReady} onSelect={selectPlayer} visuals={visuals} showTactical={showTactical}
-        eventFocus={eventFocus?.roundId === round.round.id ? eventFocus : null} transport={transport}/>
+        eventFocus={eventFocus?.roundId === round.round.id ? eventFocus : null} transport={transport} timer={timer}/>
     </Suspense>
   </SceneBoundary> : calibration && layer ? <ReplayCanvas metadata={metadata} calibration={calibration} layer={layer}
     round={round} tick={tick} selectedPlayerId={selectedPlayerId} onSelect={togglePlayer} states={displayedStates} marks={tacticalMarks(activeTactics, calibration, layer)}
-    evidence={evidence} binding={binding} snapshots={snapshots} bomb={bomb?.position ?? null} visuals={visuals} showTactical={showTactical}
+    evidence={evidence} binding={binding} snapshots={snapshots} bomb={bomb} visuals={visuals} showTactical={showTactical}
     label={t('replay-canvas-label', 'Top-down reconstruction of player positions for the selected round')}/> : <UnsupportedRadar/>}
+    {mode === '2D' && timer}
     {full2d && <ReplayKillFeed overlay metadata={metadata} binding={binding} events={events} reachedCount={countReplayEventsAtTick(events, tick)}
       time={time} showTime={showTime} seekEvent={seekEvent}/>}
   </div>;
@@ -333,7 +347,7 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
       </div>}
       <div className={full2d ? 'replay-viewer-layout rb-court' : mode === '2D' && !calibration ? 'rb-events-only' : 'replay-viewer-layout'}>
         {map}
-        {mode === '2D' && calibration && transport}
+        {mode === '2D' && transport}
         {full2d ? rosters : (compact || mode === '3D') && <aside className="replay-sidebar">
           {mode === '2D' && rosters}
           <ReplayKillFeed metadata={metadata} binding={binding} events={events} reachedCount={countReplayEventsAtTick(events, tick)}

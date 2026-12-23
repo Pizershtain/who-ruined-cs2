@@ -142,7 +142,8 @@ export function ReportNav({ sections, ready, player = false, initialSection }: {
         initial.current = undefined;
         handled.current = id;
         if (!demoBuild) void navigate({ search: location.search, hash: '#' + id }, { replace: true, preventScrollReset: true });
-        jump(id, motion());
+        // Wait for the selected carousel slide to become visible before focusing its heading.
+        requestAnimationFrame(() => { if (handled.current === id) jump(id, motion()); });
       }}>
       {vertical ? <span><bdi>{title ?? short}</bdi></span> : short}
     </a>);

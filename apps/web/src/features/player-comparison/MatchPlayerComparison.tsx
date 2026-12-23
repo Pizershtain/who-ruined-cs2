@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useReportSearch } from '../../entities/match/ScopePicker.js';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import type { MatchData, StoredParticipationRating } from '@who-ruined/contracts';
@@ -31,12 +32,10 @@ export function MatchPlayerComparison({ match, analytics, rating, pair, initialP
   const id = useId();
   const [scope, setScope] = useMatchScope('compareScope');
   const { pathname, search: query } = useLocation();
-  const [selection, setSelection] = useState(() => {
-    const params = new URLSearchParams(query);
-    const explicit = params.has('compareA') && params.has('compareB');
-    return { player: initialPlayerId, pair: explicit ? readMatchComparisonSearch(match.players.map(p => p.id), params) : null };
-  });
-  const selected = selection.player === initialPlayerId ? selection.pair : null;
+  const update = useReportSearch();
+  const params = new URLSearchParams(query);
+  const selected = params.has('compareA') && params.has('compareB')
+    ? readMatchComparisonSearch(match.players.map(p => p.id), params) : null;
   const roster: ComparisonPlayer[] = match.players.map(player => ({
     id: player.id, name: player.displayName || t('unnamed-player', 'Unnamed player'),
     steamId: player.steamId, team: match.teams.find(team => team.id === player.teamId)?.label ?? t('no-teams', 'No confirmed rosters are available.'),
@@ -53,8 +52,8 @@ export function MatchPlayerComparison({ match, analytics, rating, pair, initialP
     catch (error) { bindingError = error; }
   }
   function choose(next: ComparisonPair) {
-    setSelection({ player: initialPlayerId, pair: next });
-    onPairChange?.(next);
+    if (onPairChange) onPairChange(next);
+    else update({ compareA: next[0], compareB: next[1] });
   }
   function field(player: ComparisonPlayer, other: ComparisonPlayer, side: 0 | 1) {
     const marker = side === 0 ? 'A' : 'B';

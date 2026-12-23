@@ -32,6 +32,8 @@ Core's API and worker share a database and artifact root. Profiles owns its data
 | --- | --- | --- |
 | GET | `/healthz` | Gateway liveness |
 | GET | `/api/v1/health` | Core health |
+| POST | `/api/v1/demo-imports` | [Core demo import](demo-import.md) |
+| GET | `/api/v1/demo-imports/:id` | Per-file import progress |
 | GET, POST | `/api/v1/matches` | Core match list or upload |
 | GET, DELETE | `/api/v1/matches/:id` | Core match detail or deletion |
 | GET | `/api/v1/jobs/:id` | Core job |
@@ -44,10 +46,12 @@ Core's API and worker share a database and artifact root. Profiles owns its data
 | GET | `/api/v1/players/:steamId/profile`, `/api/v1/players/:steamId/profile/matches` | Profiles read model |
 | POST | `/api/v1/auth/{login,register,refresh,logout}` | Account creation and Auth token lifecycle |
 | GET | `/api/v1/auth/me` | Auth account |
+| GET | `/api/v1/auth/faceit`, `/api/v1/auth/faceit/callback` | Private FACEIT settings and OAuth return |
+| POST | `/api/v1/auth/faceit/{start,finish,refresh,unlink}` | [FACEIT account management](auth-service.md#faceit-in-personal-settings) |
 | GET, PUT, DELETE | `/api/v1/auth/player-link` | Auth account's manual SteamID64 setting |
 | GET, HEAD | SPA pages and static assets outside the API namespace | Web |
 
-Core and Profiles allow HEAD on read routes and OPTIONS for their upstream CORS policies. Auth allows only the stated same-origin methods and rejects query strings. Gateway forwards Auth cookies and Origin only as specified by its route policy. The raw API path must use canonical separators and safe ASCII segments, with encoded colons allowed in opaque IDs. Gateway sends the same normalized path that matched the allowlist.
+Core and Profiles allow HEAD on read routes and OPTIONS for their upstream CORS policies. Auth requires same-origin writes. Only the Steam and FACEIT callbacks accept provider query strings. The private Anti-Cheat lookups `/internal/v1/faceit/:playerId` and `/internal/v1/faceit-matches/:id` have no Gateway upstream. Gateway forwards Auth cookies and Origin only as specified by its route policy. The raw API path must use canonical separators and safe ASCII segments, with encoded colons allowed in opaque IDs. Gateway sends the same normalized path that matched the allowlist.
 
 The internal `/api/v1/internal/match-publications` feed and `/api/v1/internal/match-publications/:id` snapshot are excluded for every HTTP method. Encoded separators, traversal and other ambiguous API paths cannot enter the proxy. Unknown API routes return JSON 404. Core Swagger at `/api/docs` and Profiles readiness at `/api/v1/ready` use the direct loopback diagnostic ports documented in the [local runbook](local-dev.md#urls).
 

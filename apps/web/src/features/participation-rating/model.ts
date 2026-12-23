@@ -35,16 +35,9 @@ export function presentParticipationRating(match: MatchData, base: MatchAnalytic
       throw new ApiClientError('INVALID_RESPONSE');
     }
     seen.add(rated.playerId);
-    const { splits, multiKillsBySide } = base?.players[rated.playerId]?.analytics ?? {};
-    const analytics = splits ? { ...rated.analytics, splits, multiKillsBySide } : rated.analytics;
     players[rated.playerId] = {
       ...(players[rated.playerId] ?? emptyMetrics()),
-      analytics, participation: rated.coverage,
-      kills: rated.baseStats.kills, deaths: rated.baseStats.deaths, assists: rated.baseStats.assists,
-      damage: analytics.enemyDamage, adr: rated.baseStats.adr, kast: rated.baseStats.kastPercent,
-      openingKills: analytics.openingKills, openingDeaths: analytics.openingDeaths, trades: analytics.tradeKills,
-      heDamage: analytics.grenades.heEnemyDamage, fireDamage: analytics.grenades.infernoEnemyDamage,
-      enemiesFlashed: analytics.grenades.enemiesFlashed, enemyBlindSeconds: analytics.grenades.enemyBlindSeconds,
+      participation: rated.coverage,
       rating: rated.availability.status === 'CALCULATED_RESEARCH_ONLY' ? rated.rating : null,
       ratingAvailability: rated.availability.status, ratingReason: rated.availability.reason,
       ratingCoverage: {

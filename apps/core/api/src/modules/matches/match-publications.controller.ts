@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Controller, Get, Header, Headers, Inject, Param, Req } from '@nestjs/common';
-import { publicationRevisionSchema } from '@who-ruined/contracts';
+import { profileStyleRevision, profileStyleHeader, publicationRevisionSchema } from '@who-ruined/contracts';
 import type { Request } from 'express';
 import { MatchPublications } from '../../application/use-cases/match-publications.js';
 import { assertExactQuery, assertOpaqueId } from '../../http-validation.js';
@@ -36,7 +36,7 @@ export class MatchPublicationsController {
   state(@Headers('authorization') authorization: string | undefined, @Param('id') id: string, @Req() request: Request) {
     authorize(authorization);
     assertExactQuery(request, []);
-    return this.queries.state(assertOpaqueId(id, 'MATCH_NOT_FOUND'));
+    return this.queries.state(assertOpaqueId(id, 'MATCH_NOT_FOUND'), request.get(profileStyleHeader) === String(profileStyleRevision));
   }
 
   @Get('matches/:id/measured-stats')

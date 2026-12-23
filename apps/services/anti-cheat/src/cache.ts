@@ -8,6 +8,17 @@ export class BanCache<T extends LookupStatus> {
 
   constructor(private readonly ttlMs: number, private readonly now: () => number) {}
 
+  remember(id: string, value: T) {
+    const incomplete = ['UNAVAILABLE', 'ERROR', 'PARTIAL', 'RATE_LIMITED'].includes(value.status);
+    this.entries.set(id, {
+      value, expires: this.now() + (incomplete ? Math.min(failureTtlMs, this.ttlMs) : this.ttlMs),
+    });
+    if (this.entries.size > maxEntries) {
+      const oldest = this.entries.keys().next().value;
+      if (oldest !== undefined) this.entries.delete(oldest);
+    }
+  }
+
   async getMany(ids: readonly string[], load: (missing: string[]) => Promise<Map<string, T>>): Promise<Map<string, T>> {
     const results = new Map<string, T | Promise<T>>();
     const missing: string[] = [];
@@ -31,14 +42,7 @@ export class BanCache<T extends LookupStatus> {
         const request = batch.then(values => {
           const value = values.get(id);
           if (!value) throw new Error('Lookup did not cover requested player');
-          const incomplete = ['UNAVAILABLE', 'ERROR', 'PARTIAL'].includes(value.status);
-          this.entries.set(id, {
-            value, expires: this.now() + (incomplete ? Math.min(failureTtlMs, this.ttlMs) : this.ttlMs),
-          });
-          if (this.entries.size > maxEntries) {
-            const oldest = this.entries.keys().next().value;
-            if (oldest !== undefined) this.entries.delete(oldest);
-          }
+          this.remember(id, value);
           return value;
         }).finally(() => this.pending.delete(id));
         this.pending.set(id, request);

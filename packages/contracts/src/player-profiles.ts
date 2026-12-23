@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { profileStyleSchema, profileStyleSourceSchema } from './profile-style.js';
 import { idSchema as id } from './internal.js';
 import { h3FamilySchema, h3PolicySchema } from './h3.js';
 import { evpSpecializationIdSchema } from './evp.js';
 import { playerRadarAxisIdSchema, radarNormalizationVersion } from './player-radar.js';
-import { availabilitySchema } from './analytics.js';
+import { availabilitySchema, matchMultiKillVersion } from './analytics.js';
 
 const count = z.number().int().nonnegative();
 const hash = z.string().regex(/^[a-f0-9]{64}$/u);
@@ -52,10 +53,23 @@ const radarMeasurements = z.object({
   axes: z.record(playerRadarAxisIdSchema, playerMeasurementSchema),
 }).strict();
 
+export const profileSideIds = ['rounds', 'kills', 'deaths', 'assists', 'adr', 'kast'] as const;
+// profile-sides@1 pins these definitions. New semantics need a new side schema.
+export const profileSideSources = {
+  kills: 'kills.m2', deaths: 'deaths.m2', assists: 'assists.m2', adr: 'adr.verified', kast: 'kast.canonical',
+} as const;
+export const profileSideFormulaVersion = '1';
+const sideFields = z.enum(profileSideIds);
+const sideMeasurements = z.record(sideFields, playerMeasurementSchema);
 export const profilePlayerMatchSchema = z.object({
+  styleSource: profileStyleSourceSchema.optional(),
+  multiKillVersion: z.literal(matchMultiKillVersion).optional(),
   playerId: id, steamId: profileSteamIdSchema, displayName: z.string().max(512).nullable(),
   teamId: id, teamLabel: z.string().max(512).nullable(),
   outcome: z.enum(['WIN', 'LOSS', 'DRAW', 'UNKNOWN']),
+  sides: z.strictObject({
+    schemaVersion: z.literal('profile-sides@1'), T: sideMeasurements, CT: sideMeasurements,
+  }).optional(),
   measurements,
   radar: radarMeasurements.nullable(),
   rating: z.object({
@@ -110,9 +124,11 @@ const h3Summary = z.object({
 }).strict();
 export const playerProfileSchema = z.object({
   schemaVersion: z.literal('player-profile@1'),
+  style: profileStyleSchema.optional(),
   steamId: profileSteamIdSchema, displayName: z.string().max(512).nullable(),
   matchCount: count,
   results: z.object({ wins: count, losses: count, draws: count, unknown: count, winRate: aggregate }).strict(),
+  sides: z.record(z.enum(['T','CT']), z.record(sideFields, aggregate)).optional(),
   measurements: z.record(profileMetricId, aggregate),
   ratings: z.array(h3Summary),
   awards: z.object({
@@ -122,7 +138,7 @@ export const playerProfileSchema = z.object({
   radar: z.object({ normalizationVersion: z.literal(radarNormalizationVersion), axes: z.record(playerRadarAxisIdSchema, aggregate) }).strict(),
 }).strict();
 export const playerProfileHistorySchema = z.object({
-  schemaVersion: z.literal('player-profile-history@1'), steamId: profileSteamIdSchema,
-  matches: z.array(z.object({ ...publishedMatchHeader, matchId: id, player: profilePlayerMatchSchema }).strict()).max(50),
+  schemaVersion: z.literal('player-profile-history@1'), snapshot: hash.optional(), steamId: profileSteamIdSchema,
+  matches: z.array(z.object({ ...publishedMatchHeader, matchId: id, revision: publicationRevisionSchema.optional(), player: profilePlayerMatchSchema }).strict()).max(50),
   nextCursor: z.string().max(512).nullable(),
 }).strict();

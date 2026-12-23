@@ -273,3 +273,22 @@ export type ParticipationExplanationReport = z.infer<typeof participationExplana
 export type ParticipationExplanationPlayer = z.infer<typeof participationExplanationPlayerSchema>;
 export type ParticipationExplanationFamilyRow = z.infer<typeof participationExplanationFamilyRowSchema>;
 export type ImportantMoment = z.infer<typeof importantMomentSchema>;
+
+/** Shared binding of stored measurements to the played rounds of each participant. */
+export function playedRoundIds(
+  profiles: readonly { playerId: string; countedRoundIds: readonly string[] }[],
+  starts: readonly { roundId: string; boundaryComplete: boolean; players: readonly {
+    playerId: string; counted: boolean; startObserved: boolean; startAlive: boolean | null; classification?: string; leftBeforeDeath?: true | undefined;
+  }[] }[],
+) {
+  const played = new Map(profiles.map(player => [player.playerId, new Set(player.countedRoundIds)]));
+  for (const round of starts) {
+    if (!round.boundaryComplete) continue;
+    for (const player of round.players) {
+      if (player.classification === 'INTERRUPTED_PARTIAL_ROUND' && !player.leftBeforeDeath) {
+        played.get(player.playerId)?.add(round.roundId);
+      }
+    }
+  }
+  return played;
+}

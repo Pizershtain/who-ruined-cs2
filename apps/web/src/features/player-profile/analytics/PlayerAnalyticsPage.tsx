@@ -84,7 +84,7 @@ function History({ steamId }: { steamId: string }) {
   const { label, number } = useAnalyticsText();
   const { t } = useTranslation('player');
   const summary = usePlayerProfile(steamId);
-  const query = useProfileHistory(steamId, 20, 'analytics');
+  const query = useProfileHistory(summary.isPending ? null : steamId, 20, 'analytics', summary.data?.snapshot);
   const { hasNextPage, fetchNextPage, isFetching, isError } = query;
   useEffect(() => {
     if (hasNextPage && !isFetching && !isError) void fetchNextPage({ cancelRefetch: false });
@@ -95,6 +95,11 @@ function History({ steamId }: { steamId: string }) {
     ) : (
       <AnalyticsSkeleton />
     );
+  if (hasNextPage && !isError) return <p className="inline-alert" role="status">
+    {t('profile-history-progress', 'Only loaded matches are included so far ({{loaded}}).', {
+      loaded: number(query.data.pages.reduce((n, page) => n + page.matches.length, 0)),
+    })}
+  </p>;
   const rows = uniqueProfileMatches(query.data.pages);
   const code = summary.error instanceof ApiClientError ? summary.error.code : null;
   const stale = summary.data?.syncState !== 'CURRENT';

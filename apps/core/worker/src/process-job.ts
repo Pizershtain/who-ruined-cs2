@@ -11,7 +11,7 @@ import {
 } from '@who-ruined/database';
 import { type ScoringConfig, type ScoringReport } from '@who-ruined/contracts';
 import { NORMALIZER_VERSION, PARSER_LIBRARY_VERSION } from '@who-ruined/parser-adapter';
-import { observeReplayWeapons, projectCanonicalStatistics, scoreMatch, SUCCESSOR_75_25_CONFIG, V1_CONFIG, type PlayerStyleReplayWeapon } from '@who-ruined/scoring';
+import { prepareRoleSpace, observeReplayWeapons, projectCanonicalStatistics, scoreMatch, SUCCESSOR_75_25_CONFIG, V1_CONFIG, type PlayerStyleReplayWeapon } from '@who-ruined/scoring';
 import { buildH3MatchResult } from '@who-ruined/scoring/h3';
 import { resolveWorkerRuntimeConfig, type WorkerRuntimeConfig } from './runtime-config.js';
 import { publishCanonicalMatchResult } from './match-result-storage.js';
@@ -138,11 +138,12 @@ export async function processJob(
     const weapons = new Map<string, NonNullable<ReturnType<PlayerStyleReplayWeapon['get']>>>();
     if (replaySnapshot) {
       try {
+        const space = prepareRoleSpace(validated);
         const replayIndex = await persistReplayArtifacts({
           dataRoot, match: validated, snapshot: replaySnapshot, roundStarts, config, assertOwned,
           observe(index, replay, visuals) {
             const metadata = { ...index, matchId: index.binding.matchId };
-            for (const [playerId, rounds] of observeReplayWeapons(validated, metadata, { replay, visuals })) {
+            for (const [playerId, rounds] of observeReplayWeapons(validated, metadata, { replay, visuals }, space)) {
               weapons.set(playerId, [...weapons.get(playerId) ?? [], ...rounds]);
             }
           },

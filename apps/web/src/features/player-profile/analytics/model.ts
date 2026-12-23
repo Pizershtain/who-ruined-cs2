@@ -67,6 +67,8 @@ export function verifiedRounds(rows: readonly Row[]) {
 }
 export function metric(rows: readonly Row[], id: MetricId) {
   if (id === 'rating' || id === 'winRate') {
+    if (id === 'rating' && new Set(rows.filter(r => r.player.rating).map(r => r.policy.id + '/' + r.policy.digest)).size > 1)
+      return measure(rows.map(() => undefined), true);
     const values = rows.flatMap(({ player }) =>
       id === 'rating'
         ? player.rating
@@ -133,4 +135,12 @@ export function byMap(rows: readonly Row[], sort: 'count' | 'winRate') {
         b.matches.length - a.matches.length ||
         (a.map ?? '').localeCompare(b.map ?? ''),
     );
+}
+
+export function sideMetrics(rows: readonly Row[], side: 'CT' | 'T') {
+  const sources = rows.map(row => row.player.sides?.[side]);
+  const sum = (key: 'kills' | 'deaths' | 'assists' | 'rounds' | 'adr' | 'kast') =>
+    measure(sources.map(s => s?.[key]), key === 'adr' || key === 'kast', key === 'kast' ? 100 : 1);
+  return { kills: sum('kills'), deaths: sum('deaths'), assists: sum('assists'), rounds: sum('rounds'),
+    adr: sum('adr'), kast: sum('kast') };
 }

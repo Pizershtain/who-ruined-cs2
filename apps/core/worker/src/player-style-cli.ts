@@ -7,7 +7,7 @@ import {
   playerStyleRegistryVersion, playerStyleReportSchema, playerStyleScopeSchema, storedPlayerRadarReportSchema,
   replayMetadataSchema, versionedReplayRoundSchema,
 } from '@who-ruined/contracts';
-import { observeReplayWeapons, playerStyleRegistry, projectPlayerStyle, type PlayerStyleReplayWeapon, type PlayerStyleSources } from '@who-ruined/scoring';
+import { prepareRoleSpace, observeReplayWeapons, playerStyleRegistry, projectPlayerStyle, type PlayerStyleReplayWeapon, type PlayerStyleSources } from '@who-ruined/scoring';
 import { resolveWorkerRuntimeConfig } from './runtime-config.js';
 
 const limits = resolveWorkerRuntimeConfig({});
@@ -70,6 +70,7 @@ async function fromHttp(api: string, matchId: string, includeReplay: boolean): P
   const replayWeapons = new Map<string, NonNullable<ReturnType<PlayerStyleReplayWeapon['get']>>[number][]>();
   const metadata = includeReplay ? await get('/replay?version=2', replayMetadataSchema, true) : null;
   if (metadata?.availability === 'AVAILABLE') {
+    const space = prepareRoleSpace(match);
     const valid = new Set(match.rounds.filter(round => round.isValid).map(round => round.id));
     for (const round of metadata.rounds) {
       if (!valid.has(round.id) || round.sampleCount === 0) continue;
@@ -77,7 +78,7 @@ async function fromHttp(api: string, matchId: string, includeReplay: boolean): P
       const data = await get(path, versionedReplayRoundSchema, true);
       if (data?.schemaVersion !== 'm4.7-replay-round@2') continue;
       if (data.replay.round.id !== round.id) throw new Error('Replay round response mismatch');
-      for (const [playerId, observations] of observeReplayWeapons(match, metadata, data)) {
+      for (const [playerId, observations] of observeReplayWeapons(match, metadata, data, space)) {
         const existing = replayWeapons.get(playerId);
         if (existing) existing.push(...observations);
         else replayWeapons.set(playerId, [...observations]);

@@ -1,6 +1,8 @@
+import { FaceitMatches } from './providers/faceit-matches.js';
 import type { FaceitBanStatus, MatchBanStatus, SteamBanStatus } from '@who-ruined/contracts';
 import { BanCache } from './cache.js';
 import { BanStatusRequestError, readMatchRoster } from './match-roster.js';
+import { FaceitPlayers } from './providers/faceit-players.js';
 import { FaceitBans, withCurrentSanctionState } from './providers/faceit.js';
 import { SteamBans } from './providers/steam.js';
 import { ProviderHttp } from './transport.js';
@@ -18,6 +20,8 @@ export class BanStatusService {
   private readonly faceitCache: BanCache<FaceitBanStatus>;
   private readonly steam: SteamBans;
   private readonly faceit: FaceitBans;
+  readonly rooms: FaceitMatches;
+  private readonly players: FaceitPlayers;
   private readonly pendingMatches = new Map<string, Promise<MatchBanStatus>>();
 
   constructor(
@@ -28,7 +32,14 @@ export class BanStatusService {
     this.steamCache = new BanCache(config.steamTtlMs, now);
     this.faceitCache = new BanCache(config.faceitTtlMs, now);
     this.steam = new SteamBans(config.steamKey, new ProviderHttp(fetcher, 2, 12, now), now);
-    this.faceit = new FaceitBans(config.faceitKey, new ProviderHttp(fetcher, 6, 120, now), now);
+    const faceitHttp = new ProviderHttp(fetcher, 6, 120, now);
+    this.rooms = new FaceitMatches(config.faceitKey, faceitHttp, now);
+    this.players = new FaceitPlayers(config.faceitKey, faceitHttp, now, config.faceitTtlMs);
+    this.faceit = new FaceitBans(config.faceitKey, faceitHttp, now, this.players);
+  }
+
+  faceitProfile(id: string) {
+    return this.players.profile(id);
   }
 
   forMatch(matchId: string): Promise<MatchBanStatus> {

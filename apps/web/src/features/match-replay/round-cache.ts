@@ -22,7 +22,7 @@ function estimatedBytes(round: ReplayRoundWithVisuals): number {
     + ((round.visuals?.effects.length ?? 0) + (round.visuals?.continuingEffects?.length ?? 0)) * 160;
 }
 
-export function startReplayPrefetch(client: QueryClient, matchId: string, rounds: ReplayMetadata['rounds'], index: number, lookahead: number, revision?: string | null) {
+export function startReplayPrefetch(client: QueryClient, matchId: string, rounds: ReplayMetadata['rounds'], index: number, lookahead: number, revision?: string | null, publication?: string) {
   const current = rounds[index];
   const next = rounds.slice(index + 1, index + 1 + lookahead);
   const previous = lookahead > 0 ? rounds[index - 1] : undefined;
@@ -47,7 +47,8 @@ export function startReplayPrefetch(client: QueryClient, matchId: string, rounds
     cached.sort((a, b) => rank(b.id) - rank(a.id));
     for (const { query, id, revision: cachedRevision, bytes: size } of cached) {
       if (query.getObserversCount() > 0 || query.state.fetchStatus !== 'idle') continue;
-      const currentRevision = revision === undefined || (cachedRevision ?? null) === revision;
+      const currentRevision = (revision === undefined || (cachedRevision ?? null) === revision)
+        && (!publication || query.queryKey.at(-1) === publication);
       if (currentRevision && (id === current?.id || (rank(id) <= next.length && count <= roundLimit && bytes <= byteBudget))) continue;
       client.removeQueries({ queryKey: query.queryKey, exact: true });
       count--;
@@ -62,7 +63,7 @@ export function startReplayPrefetch(client: QueryClient, matchId: string, rounds
       if (stop || bytes >= byteBudget) break;
       // Estimate before requesting, then enforce the limit using the decoded response.
       if (bytes + round.sampleCount * 256 > byteBudget) continue;
-      const options = replayRoundOptions(matchId, round.id, revision);
+      const options = replayRoundOptions(matchId, round.id, revision, publication);
       const state = client.getQueryState(options.queryKey);
       if (state && state.fetchStatus !== 'idle') continue;
       ownedKey = options.queryKey;

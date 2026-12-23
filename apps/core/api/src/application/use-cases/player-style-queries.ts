@@ -3,7 +3,7 @@ import {
   adaptivePlayerStyleSchema, playerStyleScopeSchema,
   type AdaptivePlayerStyle, type PlayerStyleScope,
 } from '@who-ruined/contracts';
-import { buildAdaptivePlayerStyles, projectCanonicalStatistics } from '@who-ruined/scoring';
+import { buildAdaptivePlayerStyles, currentMatchStyle, projectCanonicalStatistics } from '@who-ruined/scoring';
 import { ApplicationError } from '../application-error.js';
 import { ArtifactReaderPort, type StoredMatch } from '../ports.js';
 import { StoredMatchAccess } from '../stored-match-access.js';
@@ -54,7 +54,8 @@ export class PlayerStyleQueries {
         }) : null;
         statistics = projectCanonicalStatistics(canonical, evp);
       }
-      const { style } = statistics;
+      const style = canonical.schemaVersion === 'match-result@2'
+        ? { ...statistics.style, MATCH: currentMatchStyle(canonical, statistics.style.MATCH) } : statistics.style;
       return new Map(playerStyleScopeSchema.options.map(scope => [scope,
         new Map(buildAdaptivePlayerStyles(style[scope]).map(player => [player.playerId, adaptivePlayerStyleSchema.parse(player)]))]));
     } catch {

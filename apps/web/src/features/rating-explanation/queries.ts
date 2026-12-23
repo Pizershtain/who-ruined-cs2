@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { MatchData } from '@who-ruined/contracts';
 import { getScoringReport } from '../match-report/index.js';
-import { ApiClientError } from '../../shared/api/transport.js';
+import { ApiClientError, publicationOf } from '../../shared/api/transport.js';
 import { getParticipationExplanation } from './api.js';
 
 export const ratingExplanationKeys = {
@@ -19,11 +19,11 @@ export function isReportPending(error: unknown): boolean {
 
 export function useEvidenceReport(match: MatchData | undefined) {
   return useQuery({
-    queryKey: ratingExplanationKeys.evidence(match?.matchId),
+    queryKey: [...ratingExplanationKeys.evidence(match?.matchId), publicationOf(match)],
     enabled: !!match,
     queryFn: ({ signal }) => {
       if (!match) throw new Error('A match is required');
-      return getScoringReport(match.matchId, signal);
+      return getScoringReport(match.matchId, signal, publicationOf(match));
     },
     staleTime: 60_000,
     retry: retryRating,
@@ -33,11 +33,11 @@ export function useEvidenceReport(match: MatchData | undefined) {
 
 export function useParticipationExplanation(match: MatchData | undefined) {
   return useQuery({
-    queryKey: ratingExplanationKeys.explanation(match?.matchId),
+    queryKey: [...ratingExplanationKeys.explanation(match?.matchId), publicationOf(match)],
     enabled: !!match,
     queryFn: ({ signal }) => {
       if (!match) throw new Error('A match is required');
-      return getParticipationExplanation(match.matchId, signal);
+      return getParticipationExplanation(match.matchId, signal, publicationOf(match));
     },
     staleTime: 60_000,
     retry: retryRating,

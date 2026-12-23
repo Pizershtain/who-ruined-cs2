@@ -1,3 +1,4 @@
+import type { ReplayMetadata } from '@who-ruined/contracts';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MatchData } from '@who-ruined/contracts';
@@ -56,7 +57,7 @@ function SideCards({ metrics, scope, rating }: { metrics: PlayerMetrics | undefi
   const multi = stats.multiKills;
   const groups = [
     { title: t('family-combat', { ns: 'player', defaultValue: 'Combat' }), rows: [
-      ['K / D / A', format.kda(stats)], [t('mr-hs', 'Headshots'), format.number(stats.headshots)], ['KAST', '—'], ...(rating ? [[rating, '—']] : []),
+      ['K / D / A', format.kda(stats)], [t('mr-hs', 'Headshots'), format.number(stats.headshots)], ['KAST', format.value('kast', stats.kast)], ...(rating ? [[rating, '—']] : []),
     ] },
     { title: t('source-damage', 'Damage'), rows: [
       [t('metrics-rounds', 'Counted rounds'), format.number(stats.rounds)],
@@ -111,9 +112,9 @@ export function MetricCards({ metrics, scope = 'MATCH', rating }: {
       })}</div>;
 }
 
-export function PlayerDetails({ match, player, metrics, loading, select, open, rating, replayAvailable }: {
+export function PlayerDetails({ match, player, metrics, loading, select, open, rating, replayRounds }: {
   match: MatchData; player: Player; metrics: PlayerMetrics | undefined; loading: boolean;
-  select: (id: string) => void; open: (id: string) => void; rating?: string | undefined; replayAvailable?: boolean;
+  select: (id: string) => void; open: (id: string) => void; rating?: string | undefined; replayRounds?: ReplayMetadata['rounds'] | undefined;
 }) {
   const { t, i18n } = useTranslation('match');
   const [scope, setScope] = useMatchScope('metricsScope');
@@ -124,7 +125,7 @@ export function PlayerDetails({ match, player, metrics, loading, select, open, r
   const { context } = reportTitle(match, i18n.resolvedLanguage, t('unknown-map', 'Unknown map'));
   const search = new URLSearchParams({ metricsScope: scope, focusPlayer: player.id });
   return <>
-    <RoundTimeline match={match} player={player} metrics={metrics} pending={loading} select={select} replayAvailable={!!replayAvailable}/>
+    <RoundTimeline match={match} player={player} metrics={metrics} pending={loading} select={select} replayRounds={replayRounds}/>
     <section className="mr-section" id="metrics" aria-labelledby="metrics-title">
       <div className="mr-heading"><div><h2 id="metrics-title">{title}</h2><p><bdi>{name}</bdi> · <bdi>{team?.label ?? '—'}</bdi> · {displayMapName(match.map)}</p></div>
         <div className="mr-actions" data-share-exclude="">
