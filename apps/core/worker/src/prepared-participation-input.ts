@@ -456,7 +456,10 @@ function trajectories(
     const lifecycleAtBoundary = lifecycle.filter((event) => (
       event.tick === boundary.liveStart || event.tick === boundary.liveEnd
     ));
+    // Participation is [liveStart, liveEnd). Keep combat at liveEnd, but a
+    // disconnect there cannot shorten anyone's live participation.
     const uncertainBoundaryLifecycle = lifecycleAtBoundary.filter((event) => !(
+      (event.name === 'player_disconnect' && event.tick === boundary.liveEnd && event.tick > boundary.liveStart) ||
       ['player_spawn', 'player_team'].includes(event.name) && start.complete
     ));
     const reasons: string[] = [];

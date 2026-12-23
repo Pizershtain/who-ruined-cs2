@@ -6,7 +6,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { prisma } from '@who-ruined/database';
 import { AppModule } from './app.module.js';
 import { SafeExceptionFilter } from './safe-exception.filter.js';
-import { dataDir } from './storage.js';
+import { dataDir, safeExistingDataPath } from './storage.js';
+import { uploadReservations } from './infrastructure/upload-reservations.js';
 import { resolveApiRuntimeConfig } from './runtime-config.js';
 import { configureApiHttp } from './http-hardening.js';
 
@@ -26,6 +27,12 @@ try {
   }));
   throw new Error('DATABASE_UNAVAILABLE');
 }
+const uploads = await safeExistingDataPath('uploads');
+await uploadReservations.recover(uploads, true);
+const sweep = setInterval(() => {
+  void uploadReservations.recover(uploads).catch(() => console.error(JSON.stringify({ event: 'upload_recovery_failed' })));
+}, 60_000);
+sweep.unref();
 const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
 app.enableShutdownHooks();
 app.setGlobalPrefix('api/v1');

@@ -41,3 +41,19 @@ export async function requestWithHeaders<T>(url: string, init: RequestInit, sche
   }
   return { data: decodeResponse(body, response.status, schema, response.headers), headers: response.headers };
 }
+
+/** The match envelope alone owns this field. Do not copy it into persisted MatchData. */
+export function publicationOf(match: unknown) {
+  return typeof match === 'object' && match !== null && 'publication' in match && typeof match.publication === 'string' ? match.publication : undefined;
+}
+
+export class PublicationChanged extends ApiClientError {
+  constructor(readonly expected: string) { super('INVALID_RESPONSE', 409); }
+}
+
+export async function publishedRequest<T>(url: string, init: RequestInit, schema: z.ZodType<T>, publication?: string) {
+  const { data, headers } = await requestWithHeaders(url, init, schema);
+  if (publication !== undefined && headers.get('X-Match-Publication') !== publication)
+    throw new PublicationChanged(publication);
+  return data;
+}

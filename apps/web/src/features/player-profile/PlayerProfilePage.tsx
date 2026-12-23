@@ -46,7 +46,7 @@ export function PlayerProfileView({
   const { t } = useTranslation('player');
   const common = useTranslation().t;
   const query = usePlayerProfile(steamId);
-  const history = useProfileHistory(steamId, 20);
+  const history = useProfileHistory(query.isPending ? null : steamId, 20, 'list', query.data?.snapshot);
   const matches = history.data ? uniqueProfileMatches(history.data.pages) : [];
   const profile = query.data?.profile;
   const syncState = query.data?.syncState;
@@ -118,6 +118,11 @@ export function PlayerProfileView({
                 <Link className="button secondary" to={publicPath}>
                   {t('profile-public', 'Public profile')}
                 </Link>
+                {!empty && (
+                  <a className="button secondary" href="#ac-matches">
+                    {t('profile-history', 'Match history')}
+                  </a>
+                )}
               </>
             )}
             {!personal && steam && (

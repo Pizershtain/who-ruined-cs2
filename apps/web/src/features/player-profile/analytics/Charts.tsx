@@ -24,9 +24,10 @@ export function PerformanceTrends({
   const dated = items.filter((item) => item.at !== null).sort((a, b) => Date.parse(a.at!) - Date.parse(b.at!));
   const min = dated.length ? Date.parse(dated[0]!.at!) : 0;
   const max = dated.length ? Date.parse(dated[dated.length - 1]!.at!) : 0;
-  const ceiling = Math.max(id === 'kast' || id === 'winRate' ? 100 : 1, ...dated.map((item) => item.value ?? 0));
-  const floor = Math.min(0, ...dated.map((item) => item.value ?? 0));
-  const points = dated.map((item) => ({
+  // The table retains every row. Limit graphic detail to the display resolution.
+  const ceiling = dated.reduce((max, item) => Math.max(max, item.value ?? 0), id === 'kast' || id === 'winRate' ? 100 : 1);
+  const floor = dated.reduce((min, item) => Math.min(min, item.value ?? 0), 0);
+  const points = chartWindow(dated).map((item) => ({
     ...item,
     x: max === min ? 155 : 24 + (262 * (Date.parse(item.at!) - min)) / (max - min),
     y: item.value === null ? null : 105 - (91 * (item.value - floor)) / (ceiling - floor),
@@ -47,7 +48,7 @@ export function PerformanceTrends({
       .filter(Boolean)
       .join(' · ');
   // Match order is independent of the optional date chart. Unknown dates remain unknown.
-  const columns = items.slice().reverse();
+  const columns = chartWindow(items).reverse();
   const upper = Math.max(id === 'winRate' || id === 'kast' ? 100 : 1, ...columns.map((item) => item.value ?? 0));
   const lower = Math.min(0, ...columns.map((item) => item.value ?? 0));
   const selected = columns.find((item) => item.row.matchId === active) ?? columns.at(-1);
@@ -77,6 +78,7 @@ export function PerformanceTrends({
           </div>
           <output>{selected && describe(selected)}</output>
         </div>
+        {columns.length < items.length && <small>{number(columns.length)} / {number(items.length)}</small>}
         <div className="pa-columns" key={id}>
           {columns.map((item) => (
             <button
@@ -148,7 +150,7 @@ export function PerformanceTrends({
                       const prev = points[i - 1];
                       return (
                         <g key={p.row.matchId}>
-                          {dated.length === items.length && prev && prev.y !== null && (
+                          {dated.length === items.length && points.length === dated.length && prev && prev.y !== null && (
                             <line x1={prev.x} y1={prev.y} x2={p.x} y2={p.y} className="pa-a" />
                           )}
                           <g
@@ -273,4 +275,9 @@ export function PerformanceRadar({
       <ProfileRadar sets={sets} labels={labels} />
     </ProfileSection>
   );
+}
+
+export function chartWindow<T>(items: readonly T[], maxPoints = 300): T[] {
+  if (items.length <= maxPoints) return items.slice();
+  return Array.from({ length: maxPoints }, (_, i) => items[Math.round(i * (items.length - 1) / (maxPoints - 1))]!);
 }

@@ -43,7 +43,7 @@ export function ProfileTrends({ matches }: { matches: readonly Row[] }) {
   const { t } = useTranslation('player');
   const { t: tm } = useTranslation('match');
   if (!matches.length) return null;
-  const recent = matches.slice(0, 4).reverse();
+  const recent = matches.slice(0, 10).reverse();
   const names = recent.map(row => row.map ? displayMapName(row.map) : tm('unknown-map', 'Unknown map'));
   const series = (id: 'rating' | 'kd' | 'adr' | 'enemyBlindSeconds') => recent.map((row, i) => ({
     name: names[i]!,

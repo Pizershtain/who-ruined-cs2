@@ -1,4 +1,4 @@
-import { eventHistoryComplete, isDeathState, type MatchData, type MatchEvent, type PlayerAnalytics } from '@who-ruined/contracts';
+import { playedRoundIds, eventHistoryComplete, isDeathState, type MatchData, type MatchEvent, type PlayerAnalytics } from '@who-ruined/contracts';
 import { buildCanonicalTradeLinks, type CanonicalTradeLink } from './trades.js';
 
 export interface PlayerRoundScope {
@@ -7,17 +7,13 @@ export interface PlayerRoundScope {
 }
 
 export function playerRoundScope(
-  profiles: readonly { playerId: string; countedRoundIds: readonly string[] }[],
-  starts: readonly { roundId: string; boundaryComplete: boolean; players: readonly {
-    playerId: string; counted: boolean; startObserved: boolean; startAlive: boolean | null; classification?: string; leftBeforeDeath?: true | undefined;
-  }[] }[],
+  ...[profiles, starts]: Parameters<typeof playedRoundIds>
 ): PlayerRoundScope {
   const startedAlive = new Map<string, Set<string>>();
-  const played = new Map(profiles.map(player => [player.playerId, new Set(player.countedRoundIds)]));
+  const played = playedRoundIds(profiles, starts);
   for (const round of starts) {
     if (!round.boundaryComplete) continue;
     for (const player of round.players) {
-      if (player.classification === 'INTERRUPTED_PARTIAL_ROUND' && !player.leftBeforeDeath) played.get(player.playerId)?.add(round.roundId);
       if (!player.counted || !player.startObserved || player.startAlive !== true) continue;
       const rounds = startedAlive.get(player.playerId) ?? new Set<string>();
       rounds.add(round.roundId);
@@ -35,6 +31,14 @@ export interface KastRound {
   traded: boolean;
   value: boolean;
   incomplete: boolean;
+}
+
+export function summarizeKast(played: readonly KastRound[]) {
+  const positive = played.filter(round => round.value).length;
+  return {
+    kastRounds: played.length ? positive : null,
+    kastPercent: played.length ? 100 * positive / played.length : null,
+  };
 }
 
 const lifecycleKinds = ['PLAYER_DISCONNECT', 'PLAYER_CONNECT_FULL', 'BOT_TAKEOVER', 'PLAYER_TEAM'];

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createServer, type Server, type ServerResponse } from 'node:http';
-import type { PublicApiErrorCode, PublicApiErrorEnvelope } from '@who-ruined/contracts';
+import { faceitRoomIdSchema, faceitIdSchema, type PublicApiErrorCode, type PublicApiErrorEnvelope } from '@who-ruined/contracts';
 import { BanStatusRequestError } from './match-roster.js';
 import type { BanStatusService } from './service.js';
 
@@ -27,6 +27,23 @@ export function createBanStatusServer(service: BanStatusService): Server {
       return;
     }
 
+    // Private service route. Gateway never forwards this prefix.
+    const room = /^\/internal\/v1\/faceit-matches\/([^/]+)$/u.exec(target);
+    if (room && request.method === 'GET') {
+      const id = faceitRoomIdSchema.safeParse(room[1]);
+      if (!id.success) return error(422, 'INVALID_REQUEST', 'Invalid match ID.');
+      try { send(response, 200, await service.rooms.get(id.data)); }
+      catch { error(503, 'INTERNAL_ERROR', 'Match unavailable.'); }
+      return;
+    }
+    const profile = /^\/internal\/v1\/faceit\/([^/]+)$/u.exec(target);
+    if (profile && request.method === 'GET') {
+      const id = faceitIdSchema.safeParse(profile[1]);
+      if (!id.success) return error(422, 'INVALID_REQUEST', 'Invalid player ID.');
+      try { send(response, 200, await service.faceitProfile(id.data)); }
+      catch { error(500, 'INTERNAL_ERROR', 'Profile unavailable.'); }
+      return;
+    }
     const matchId = path.match(route)?.[1];
     if (!matchId || request.method !== 'GET') {
       error(404, 'MATCH_NOT_FOUND', 'Route not found.');

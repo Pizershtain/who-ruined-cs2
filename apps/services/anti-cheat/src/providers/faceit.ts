@@ -1,14 +1,10 @@
 import type { BanLookupError, FaceitBanStatus, FaceitSanction } from '@who-ruined/contracts';
+import { faceitPlayersUrl, type FaceitPlayers } from './faceit-players.js';
 import { z } from 'zod';
 import { failedLookup, type ProviderHttp, unconfiguredLookup } from '../transport.js';
 
 const pageSize = 100;
 const pageLimit = 3;
-const baseUrl = 'https://open.faceit.com/data/v4/players';
-const playerSchema = z.object({
-  player_id: z.uuid(),
-  games: z.object({ cs2: z.object({ game_player_id: z.string() }) }),
-});
 const date = z.iso.datetime({ offset: true });
 const banSchema = z.object({
   user_id: z.uuid(),
@@ -53,32 +49,24 @@ export function withCurrentSanctionState(status: FaceitBanStatus, now: number): 
 }
 
 export class FaceitBans {
-  constructor(private readonly key: string, private readonly http: ProviderHttp, private readonly now: () => number) {}
+  constructor(private readonly key: string, private readonly http: ProviderHttp, private readonly now: () => number, private readonly players: FaceitPlayers) {}
 
   async lookup(steamId: string): Promise<FaceitBanStatus> {
     if (!this.key) return { source: 'FACEIT', ...unconfiguredLookup };
     const signal = AbortSignal.timeout(20_000);
     const headers = { Authorization: 'Bearer ' + this.key };
-    const lookup = new URL(baseUrl);
-    lookup.searchParams.set('game', 'cs2');
-    lookup.searchParams.set('game_player_id', steamId);
-    const player = await this.http.get(lookup, signal, headers);
+    const player = await this.players.player(steamId, true, signal);
     const checkedAt = (): string => new Date(this.now()).toISOString();
-    if (player.kind === 'NOT_FOUND') {
+    if (player.status === 'NOT_FOUND') {
       return { source: 'FACEIT', status: 'ACCOUNT_NOT_FOUND', checkedAt: checkedAt(), error: null, data: null };
     }
-    if (player.kind === 'ERROR') return { source: 'FACEIT', ...failedLookup(player.error, checkedAt()) };
-    const details = playerSchema.safeParse(player.json);
-    if (!details.success || details.data.games.cs2.game_player_id !== steamId) {
-      return { source: 'FACEIT', ...failedLookup('INVALID_RESPONSE', checkedAt()) };
-    }
-
-    const playerId = details.data.player_id;
+    if (player.status === 'ERROR') return { source: 'FACEIT', ...failedLookup(player.error, checkedAt()) };
+    const playerId = player.player.player_id;
     const sanctions: FaceitSanction[] = [];
     const partial = (error: BanLookupError): FaceitBanStatus => ({
       source: 'FACEIT', status: 'PARTIAL', checkedAt: checkedAt(), error, data: { playerId, sanctions },
     });
-    const url = new URL(baseUrl + '/' + playerId + '/bans');
+    const url = new URL(faceitPlayersUrl + '/' + playerId + '/bans');
     url.searchParams.set('limit', String(pageSize));
 
     let hasInvalidRow = false;

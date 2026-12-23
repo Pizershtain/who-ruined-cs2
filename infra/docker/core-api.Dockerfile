@@ -14,7 +14,7 @@ FROM node:22.17.0-bookworm-slim
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssl \
+    && apt-get install -y --no-install-recommends openssl bzip2 zstd ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 WORKDIR /app

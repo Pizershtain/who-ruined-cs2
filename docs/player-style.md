@@ -1,6 +1,6 @@
 # Player Style measurements
 
-PLAYER-STYLE-02A materializes the existing 263-metric registry during normal match processing. The stat block is a factual read model for the match page, Player Style and Profiles. Ratings and awards retain their own selection policies.
+PLAYER-STYLE-03 extends the 263 definitions from PLAYER-STYLE-02A to 277. The [role classifier](player-roles.md) uses the [measurement matrix](player-role-matrix.md) during normal match processing. The stat block is a factual read model for the match page, Player Style and Profiles. Ratings and awards retain their own selection policies.
 
 ## Formation and storage
 
@@ -11,6 +11,8 @@ flowchart LR
   C --> D[M2 and prepared observations]
   C --> E[Player Style and match measurements]
   D --> F[Immutable canonical result]
+  E --> R[Roles by MATCH, T and CT]
+  R --> F
   E --> F
   F --> G[Adaptive candidate selection]
   F --> H[Match API]
@@ -33,7 +35,7 @@ The player report opens in **Adaptive** mode. Its **Classic** mode uses the orig
 
 The MATCH chart has no separate participation threshold. A T or CT chart requires four played rounds in that scope, including exactly four. This is a display rule. The measurements and catalogue are available below that threshold. The locale kit supplies localized labels, calculation descriptions, numerical substitutions and units. For changed ratios the explanation identifies the denominator of the formula version stored in the result. The directions and links in the explanation use the existing localized Replay UI.
 
-The scoring package exposes `PlayerStyleBaseline` as the comparison interface and optional preferred metric IDs for a future role classifier. Preferences only adjust the ordering of eligible candidates. A future reference population needs a new published normalization identity. HTTP projection reads the existing canonical artifacts and never loads Replay rounds. The explanation opens Replay links only for evidence matched to available Replay metadata.
+Request `&roles=1` with a scope to include `player-roles@1` in the same response. Omit the option for the original DTO. The scoring package uses `PlayerStyleBaseline` for chart comparisons and passes role preferences to the existing selection step. The four-round side rule applies only to the chart. Preferences only adjust the ordering of eligible candidates. A future reference population needs a new published normalization identity. HTTP projection reads the existing canonical artifacts and never loads Replay rounds. The explanation opens Replay links only for evidence matched to available Replay metadata.
 
 ## Running the projection
 
@@ -47,7 +49,7 @@ pnpm.cmd player-style:project --match <match-id> --player <player-id> --scope AL
 pnpm.cmd player-style:project --artifact <exported-canonical.json.gz> --sha256 <gzip-sha256> --player <player-id> --scope MATCH
 ~~~
 
-`--match` uses the existing GET routes at `http://127.0.0.1:5173/api/v1`. Override the base with `--api`. `--replay` optionally reads stored Replay v2 rounds one at a time for active-weapon samples. It does not load map geometry or calculate line of sight. `--artifact` uses an explicitly supplied exported `match-result@1` or `match-result@2`. When given, the checksum refers to the gzip file itself. The persisted normalized match and canonical binding remain subject to the existing artifact schema and reader checks.
+`--match` uses the existing GET routes at `http://127.0.0.1:5173/api/v1`. Override the base with `--api`. `--replay` optionally reads stored Replay v2 rounds one at a time for active-weapon, team and position samples. It does not load map geometry or calculate line of sight. `--artifact` uses an explicitly supplied exported `match-result@1` or `match-result@2`. When given, the checksum refers to the gzip file itself. The persisted normalized match and canonical binding remain subject to the existing artifact schema and reader checks.
 
 ## Contracts and provenance
 
@@ -55,7 +57,7 @@ pnpm.cmd player-style:project --artifact <exported-canonical.json.gz> --sha256 <
 - [Projection](../packages/scoring/src/player-style/projection.ts) is deterministic on the same saved inputs. Use `projectPlayerStyle(sources, scope, playerId?)`. With a canonical result, use its `artifact.match` as `sources.match`. `MATCH`, `T` and `CT` use the roster team and side recorded in each round, including overtime. `ALL` is a CLI convenience that emits the three reports.
 - [Result schema](../packages/contracts/src/player-style.ts) is `player-style-measurements@1`. Each row includes the raw value, numerator, denominator when meaningful, unit, availability, reason, coverage and bounded event/round references. `sourceBinding` holds the normalized demo SHA and available source versions. The published stats GET uses revision `0` as a sentinel, so the CLI exposes `publishedRevision: null` for this read.
 - `AVAILABLE` denotes a complete measurement in its scope. `PARTIAL` denotes a usable value with diagnostic gaps. `UNAVAILABLE` has null values. `NOT_APPLICABLE` identifies an incompatible scope or scenario. A confirmed zero requires usable evidence. In a partial ratio, absence of an established match for the numerator does not turn an unknown attribute into a negative observation.
-- `coverage.roundIds` identifies rounds counted by the coverage diagnostic where available. `expected` describes the coverage target, which can differ from the formula denominator. `evidence` lists actual anchors and is capped at 64 distinct event IDs and 64 round IDs. Use `truncated` to distinguish a shortened anchor list.
+- `coverage.roundIds` identifies rounds counted by the coverage diagnostic where available. `expected` describes the coverage target, which can differ from the formula denominator. `evidence` lists actual anchors and is capped at 64 distinct event IDs and 64 round IDs. Use `truncated` to distinguish a shortened anchor list. New canonical players also have `roleRoundIds` for the complete positive round sets used by [role classification](player-roles.md). These sets stay internal to the report. The adaptive HTTP DTO keeps the original evidence limits.
 - Current saved results use the common played-round scope, including supported partial participation, intersected with the selected side. An older public H3 report without the full seed can supply the union of observed and withheld `ROUND_IMPACT` round IDs. Its fallback scope is bound against valid normalized rounds and the stored verified-round count.
 
 ## Current denominators
@@ -82,7 +84,7 @@ The CLI emits a definition for each parameterized metric. The table groups relat
 | Map objectives | Confirmed plant/defuse/explosion, hostage rescue from a bound supplement, canonical attempt pairing and postplant conversion | Retakes need spatial evidence. Map prefix establishes applicability. It does not establish that an event was captured. |
 | Economy and weapon use | Confirmed freeze mean, item flags, balance and round spend when present, matched team equipment gap, lower-gear kills, independently bound inventory and active-weapon samples, active entity carryover when both boundary observations identify it | Equipment-class cutoffs and contextual ADR depend on a future versioned classification. Public reads do not expose H3 equipment handles, inventory and round-end observations. Replay active share uses adjacent sampled intervals with the same known active class and both states alive. It has gaps and does not infer inventory or continuous equipped time. |
 | H3 and EVP | Exact stored rating, family attributions and confirmed award strength | Unavailable in the absence of the bound stored source. Values are intended for diagnostics and are excluded from role inputs. |
-| Position, timing, aim, higher-resolution and new evidence | Sampled distance and speed use adjacent alive observations in Source units. Team spacing uses the recorded nearest living teammate at samples with a complete teammate comparison. | Zones, paths, higher-resolution aim, sightlines and smoke effectiveness need stronger position or map evidence. Economy transactions, communication, intent and causal claims need separate measurements. |
+| Position, timing, aim, higher-resolution and new evidence | Sampled distance and speed use adjacent alive observations in Source units. Team spacing uses the recorded nearest living teammate at samples with a complete teammate comparison. | Observed plant neighbourhoods, team separation, linked support and response timing are covered by [player-roles@1](player-roles.md). Full routes, higher-resolution aim, sightlines and smoke effectiveness need stronger position or map evidence. Economy transactions, communication, intent and causal claims need separate measurements. |
 
 ## Historical verification
 
@@ -106,3 +108,13 @@ Baseline research should use the registry/version, `scope`, unit, formula and ex
 - Baseline Engine consumes same-version, same-scope observations and can return cohort statistics keyed by metric ID and formula version.
 - Role Classifier consumes applicable measured characteristics, evidence and sample sizes with its own separately versioned rules.
 - Adaptive Radar Selector consumes the resulting comparable metrics with the registry's direction, duplicate group and suitability flags. It can select axes independently of frozen H3, EVP and fixed Radar outputs.
+
+## Publication and consumers after the redesign
+
+* Worker shares one prepared HP, death and trade history with M2 and the three Player Style scopes. The optional `statistics.breakdowns` in `match-statistics@1` stores one ordered prefix per played round and player. Each prefix includes K/D/A, enemy HP, ADR, HE, headshots, partial status and kills in the current round. The timeline is the only consumer of prefixes. Historical inconsistencies invalidate only the conflicting series. The persisted roster, played membership, order, side counts and non-null final values bind the projection to M2.
+* The analytics endpoint joins these rows by player. Scoreboard, details, timeline and match comparison use `player-splits@1`. Player Style supplies compatible side totals. For older results without Style the adapter groups the shared canonical KAST observations by the player's actual round side, including incomplete played rounds in the denominator. There is no 128-round cutoff. Gzip, decoded-size and integrity checks still apply.
+* MATCH, T and CT use the same `measureMultiKillBuckets` rules on their own played rounds. A round with no recorded side can contribute to MATCH alone. Player Style MATCH marked `multiKillVersion: match-multi-kills@1` supplies the four counts for the analytics response and Profiles. The API returns `matchMultiKills.counts` and `matchMultiKills.partial`. The table, charts and player cards use these fields together. A null count never falls through to the legacy number. Only responses without this projection use the original M2 display. Sorting and comparison keep missing values distinct from zero.
+* A pre-marker report may contain aggregate M2 values that overwrote its MATCH observations. Reproject only these four Style measurements from the stored death history and participant scope. H2 uses its saved counted round IDs. Plain historical M2 without a participation binding retains the legacy response. New published rows require no event pass to display multikills. The frozen numeric M2 fields still feed scoring, awards and their consistency checks. Classic Radar measures 2+ rounds per 10 verified rounds independently of the exact 2/3/4/5+ categories.
+* Side multikills use `side-multi-kills@1` for fully numeric buckets or a whole unavailable side. Mixed buckets use `side-multi-kills@2`. Deploy compatible API, artifact and Web readers before publishing v2. Each unknown count is null. A positive count survives gaps in other rounds and the split signals partial data. Zero requires exclusion in every applicable round. Three established kills in an open sequence exclude 2K but cannot establish exactly 3K. Five establish 5+ even in an open sequence. The stored M2 match totals and award inputs keep their existing contract.
+* The denominator of ADR and KAST is all played rounds in the selected scope. Incomplete observation remains visible. A known zero, unavailable value and inapplicable scope are distinct. H3 exposure, awards and radar selection use their own policies.
+* Profiles consumes the [compact side measurements](player-profiles.md) and never needs the timeline. Rolling deployment must upgrade DTO readers before enabling extended writers. Coordinate Web and API deployment because the new Web requires a publication header and older strict split readers do not accept the added KAST fields. No historical results are modified.

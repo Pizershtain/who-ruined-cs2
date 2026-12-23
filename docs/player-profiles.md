@@ -53,4 +53,115 @@ The profile route reads a saved aggregate and returns its revision and freshness
 | EVP/APIs | Own report readers validate integrity. Missing or invalid optional EVP leaves match measurements and separate known awards readable; an unknown EVP outcome cannot become zero. |
 | Profiles | Aggregates report available, partial, unavailable and inapplicable values independently. No repair of canonical byte streams, unknown denominators, unknown identity or guessed awards. |
 
-The pipeline does not infer match timestamps from upload time. Current canonical results lack reliable played time, so the response keeps it null and exposes the distinct database upload timestamp. Hostage rescues use recorded supplemental events; a missing observation cannot confirm zero. The local read model handles only H3. Existing canonical reader compatibility remains separate.
+The pipeline does not infer match timestamps from upload time. Core passes through an authoritative UTC match timestamp when supplied in `match.provenance.playedAt`. Current native captures do not supply one. Keep it null when unknown and expose the distinct upload timestamp. Neither normalization time, file metadata nor game-relative seconds establish that date. Hostage rescues use recorded supplemental events; a missing observation cannot confirm zero. The local read model handles only H3. Existing canonical reader compatibility remains separate.
+
+## Side measurements and consistent paging
+
+Core adds optional `profile-sides@1` to each eligible player in the publication feed. T and CT carry played rounds plus version 1 of `kills.m2`, `deaths.m2`, `assists.m2`, `adr.verified` and `kast.canonical`. A changed formula needs a compatible projection or a new version. Each measurement carries numerator, denominator, status and expected/observed rounds. Aggregation sums compatible numerators and denominators before division. H3 ratings remain grouped by policy. The history includes the match revision. An unknown play date remains null even if the upload time orders the list.
+
+The aggregate and history use existing JSON columns. The summary returns an opaque `X-Profile-Snapshot` alongside revision and synchronization state. Each history page reads its snapshot and rows in one repeatable-read transaction. The token incorporates the aggregate row generation and the high-water revision, so a delayed lower revision also invalidates older pages. Compare tokens for equality only. A changed snapshot requires restarting pagination.
+
+Upgrade Profiles and other strict readers before Core writers. Historical rows without sides remain readable. An explicit `pnpm --filter @who-ruined/profiles rebuild --replay-core-feed` can add missing side data at equal revision only for matching demo SHA, SteamID, player and team. It can also upgrade the four legacy multikill measurements when the incoming player carries the new measurement version. All other saved facts and awards are preserved. Rebuilding only local aggregates cannot supply missing Core measurements. No direct access to demo files or automatic database migration is needed.
+
+### MATCH multikills
+
+Core publishes `doubleKills`, `tripleKills`, `quadKills` and `aces` from Player Style MATCH with the optional player marker `multiKillVersion: match-multi-kills@1`. Each has its own observed and expected rounds. A positive sum survives missing observations. A zero is conclusive only across the full applicable sample. The public and personal summaries share this aggregate. Deploy compatible readers before the new writers. Existing local projections retain their prior values until a new publication or an explicit feed replay. Equal-revision enrichment is idempotent and uses the same identity and SHA checks as side enrichment. No source demo is needed.
+
+## Playing style and roles
+
+The personal and public profile summaries use the same materialized `profile-style@1` data.
+This is a descriptive heuristic. It is not a calibrated probability or a measure of skill.
+Its inputs exclude rating, MVP, EVP, Who Ruined, win rate and round outcomes as labels.
+A future Baseline Engine can compare versioned measurements with their observation counts.
+There are no population baselines or percentiles in this policy.
+
+### Storage, compatibility and update
+
+1. Profiles requests `X-Profile-Style: 2` on the existing private Core publication feed.
+   Core attaches a compact `styleSource` (`profile-style-source@1`, projection revision 2, classifier `player-roles@1`)
+   to each bound participant in the state response. The public measured-stats route stays unchanged.
+   [Core projection](../packages/scoring/src/player-style/profile-style.ts) reads the three saved
+   canonical scopes by player and team. Pre-statistics artifacts use the existing canonical projection.
+   No demo, map, Replay or historical archive is opened for this feature.
+2. The subscriber stores the sample in the existing participation JSON. The transactional
+   [store](../apps/services/profiles/src/store.ts) replaces a changed publication, removes excluded
+   results and recomputes affected summaries. At the same publication revision, a matching match,
+   SHA, player, team and SteamID permit replacing an obsolete or different style sample.
+   An identical replay leaves the participation untouched. Old samples without projection revision 2
+   remain readable but do not supply classifications. Replay also fills a missing played time for
+   the same SHA and refreshes the affected windows. A later revision of that SHA without a date
+   retains a known match time.
+   Existing summary and participation JSON remain readable without these optional fields.
+3. The [builder](../apps/services/profiles/src/profile-style.ts) consumes the same cursor as the
+   rest of the profile. One latest upload per SHA contributes. Order is descending by played time
+   with upload time as the per-match fallback, then match ID. Each window exposes its ordering
+   as PLAYED, UPLOADED or MIXED. The ALL, 10 and 20 windows count actual
+   matches including missing observations. MATCH, T and CT are independent. Work is linear in the
+   distinct matches during refresh. Trend storage is bounded to the first 20 positions per role.
+4. Web requests `GET /api/v1/players/:steamId/profile` with `X-Profile-Style: 2`.
+   Read `style.windows[ALL|10|20].scopes[MATCH|T|CT]` from the saved summary.
+   The profile GET does not scan history. The original public opt-in 1 omits ordering metadata. Without opt-in the style block is omitted.
+   Public history omits the private sample. Existing freshness, revision and snapshot headers apply.
+   The updated private reader requests revision 2 so older subscribers do not receive new fields.
+   Switches are local and do not request another history page.
+
+Deploy compatible Profiles readers and Core before enabling the Web view. For an existing installation,
+schedule **one** `pnpm --filter @who-ruined/profiles rebuild --replay-core-feed` in the configured
+Profiles environment with its worker running. This replays the existing publication feed, including
+unchanged revisions. Rebuilding local aggregates alone cannot add missing source rows. No schema
+migration, reparse or rescore is required. Until enrichment, aggregates with no style sources omit
+the section. Keep old response negotiation until strict clients have migrated.
+
+### Evidence and thresholds
+
+Only measurements with compatible registry source, scope, unit and pinned formula versions enter
+a cohort. The source schema fixes the classifier and the projection pins the metric versions.
+A changed input definition requires a new sample version and separate projection. Never mix cohorts.
+Use saved primary **and** additional assignments from the [single-match classifier](player-roles.md).
+Where absent, reuse that classifier on compatible measurements with complete positive round
+membership. A truncated diagnostic list is insufficient. Missing spatial evidence consumes applicable
+exposure without counting as a negative. Compatible event or weapon evidence remains usable independently.
+
+For each eligible match and role, let k be distinct assigned rounds, n observed rounds and e
+expected applicable rounds. A negative requires complete joint round coverage of the anchor and
+its corroboration. Equal counts with different IDs cannot establish it. A weapon share must be
+complete. If both fire and freeze could still qualify a majority user, both channels must be closed.
+Missing measurements add known applicable rounds to sum(e) only, including matches without a style
+source. Use played rounds for the relevant side, excluding inapplicable scenarios. Unknown side
+allocations are never split by guesswork. At least two observed rounds are needed to test repetition. For one-side roles, cap MATCH exposure at the known
+rounds on the applicable side. Flex uses the classifier's recurring distinct tactical functions
+within one side. MATCH pools the disjoint side samples for Flex only. Neither switching sides nor
+alternating weapons establishes Flex. A negative Flex requires common coverage across
+all applicable tactical functions. A missing side cannot establish a negative MATCH Flex.
+
+- Require at least 5 assessed matches, 30 observed rounds, half the selected matches and half the
+  expected exposure across all applicable matches. Five permits a 3/5 majority with two atypical matches.
+  Thirty limits the weight of an individual round to at most 1/30. The coverage floors prevent
+  classifying an entire period on a small observed minority. These are engineering defaults,
+  not empirically fitted cutoffs.
+- Strength = sum(k) / sum(n). Frequency = matches with k > 0 / assessed matches.
+  Frequency at least 60% yields a recurring role. Order recurring roles by strength × frequency
+  × sum(n) / sum(e), then total episodes descending, then role ID ascending. The first is primary,
+  the others additional. Less frequent positives are situational. A scope without a recurring role
+  has no forced primary. Distinguish SITUATIONAL, NO_PATTERN and INSUFFICIENT_DATA.
+- Stability = 1 − mean absolute difference of successive k/n. Require at least three observed adjacent
+  pairs. Never bridge missing matches. Strength change compares the most recent h matches with the
+  preceding h, where h = min(10, floor(window matches / 2)). Require three measured matches on each
+  side. Display the difference in percentage points. Undefined comparisons stay null.
+- Traits pool the registry numerators and denominators before multiplying by 100. They cover first
+  firearm contact participation, AWP and rifle active time shares, bombsite exposure and separation
+  from teammates. Show measured match coverage on partial values. Do not invent site data for
+  historical results without spatial observations.
+
+### Manual acceptance
+
+1. Compare the same player in personal and public summaries. Check primary, additional and situational
+   roles, frequency counts and confirmed zero traits. One unusual match must not create a primary.
+2. Switch MATCH/T/CT and ALL/10/20. Compare an entry on attack and a hold on defence with a genuine
+   same-side Flex. Verify signs and comparison periods after a switch of specialization.
+3. Try fewer than five matches, a sparse history and an old match without positions. Check the
+   insufficient-data state, absent traits and null comparisons. Missing matches still occupy their positions.
+4. On an authorized development installation, republish one changed result and replay the feed twice.
+   Check the match count, revision, REBUILDING indicator, final summary equality and deletion of a match.
+5. Check keyboard navigation, narrow layouts, RTL, reduced motion and network requests. There should
+   be no additional history fetch when switching windows, and no demo or Replay requests.

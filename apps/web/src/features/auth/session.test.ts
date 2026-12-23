@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthTokensDto } from '@who-ruined/contracts';
+import type { AuthSteamFinish, AuthLoginChange, AuthTokensDto } from '@who-ruined/contracts';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { AuthSession, waitUntil } from './session.js';
 import type { RefreshGuard, SessionEvent } from './coordination.js';
@@ -38,25 +38,42 @@ function browser(canRefresh = true) {
 function api() {
   return { login: vi.fn(async () => tokens), register: vi.fn(async () => tokens), refresh: vi.fn(async () => tokens),
     logout: vi.fn(async () => undefined), me: vi.fn(async () => user),
-    steamFinish: vi.fn<(state: string, claim: boolean) => Promise<AuthTokensDto>>(async () => tokens) };
+    changeLogin: vi.fn<(input: AuthLoginChange, token: string) => Promise<AuthTokensDto>>(async () => tokens),
+    steamFinish: vi.fn<(input: AuthSteamFinish) => Promise<AuthTokensDto>>(async () => tokens) };
 }
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
 describe('Auth session on a shared browser origin', () => {
-  it('finishes Steam through the same coordinated session and preserves the guard on a required manual claim', async () => {
+  it('finishes Steam through the same coordinated session and preserves the guard when a manual link suggests sign-in', async () => {
     const service = api();
     const coordination = browser()();
     const auth = new AuthSession(true, service, coordination);
     const state = 'a'.repeat(43);
     service.steamFinish.mockRejectedValueOnce(new ApiClientError('STEAM_LINK_REQUIRED', 409));
-    await expect(auth.finishSteam(state, false)).resolves.toBe(false);
+    await expect(auth.finishSteam({ state, claim: false })).resolves.toBe(false);
     expect(coordination.guard()).toBe('ready');
     expect(auth.getSnapshot().error).toMatchObject({ code: 'STEAM_LINK_REQUIRED' });
-    await expect(auth.finishSteam(state, true)).resolves.toBe(true);
+    await expect(auth.finishSteam({ state, claim: true, accountId: user.id })).resolves.toBe(true);
     expect(auth.getSnapshot()).toMatchObject({ state: 'AUTHENTICATED', user });
-    expect(service.steamFinish.mock.calls).toEqual([[state, false], [state, true]]);
+    expect(service.steamFinish.mock.calls).toEqual([[{ state, claim: false }], [{ state, claim: true, accountId: user.id }]]);
+  });
+
+  it.each(['STEAM_SIGNUP_REQUIRED', 'STEAM_LINK_REQUIRED'])('allows explicit signup after %s, then accepts a rotated login method session', async code => {
+    const service = api();
+    const auth = new AuthSession(true, service, browser()());
+    const state = 's'.repeat(43);
+    service.steamFinish.mockRejectedValueOnce(new ApiClientError(code, 409));
+    expect(await auth.finishSteam({ state, claim: false })).toBe(false);
+    expect(auth.getSnapshot().user).toBeNull();
+    expect(service.steamFinish).toHaveBeenCalledTimes(1);
+    expect(await auth.finishSteam({ state, claim: false, create: true })).toBe(true);
+    const input = { username: 'test-user', password: 'synthetic-password' };
+    service.changeLogin.mockResolvedValueOnce({ ...tokens, accessToken: 'replacement' });
+    expect(await auth.changeLogin(input)).toBe(true);
+    expect(service.changeLogin).toHaveBeenCalledWith(input, tokens.accessToken);
+    expect(await auth.withAccess(async token => token)).toBe('replacement');
   });
 
   it('uses the same session for registration, preserves the cookie guard on conflict and rejects duplicate submits', async () => {

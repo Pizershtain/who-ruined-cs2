@@ -9,8 +9,8 @@ import {
   type ScoringReport,
   type StateReconstructionReport,
 } from '@who-ruined/contracts';
-import { buildActiveParticipationRating, buildParticipationExplanation, buildPlayerRadar, scoringConfigHash } from '@who-ruined/scoring';
-import { computeMatchAnalytics, storedKastRoundCount, withPlayerSplits } from '@who-ruined/features';
+import { buildActiveParticipationRating, buildParticipationExplanation, buildPlayerRadar, scoringConfigHash, withMatchMultiKills } from '@who-ruined/scoring';
+import { computeMatchAnalytics, prepareMatchStatistics, storedKastRoundCount, withPlayerSplits } from '@who-ruined/features';
 import { ApplicationError } from '../application-error.js';
 import { resolveScoringConfig } from '../scoring-config.js';
 import {
@@ -30,10 +30,17 @@ export class ReportQueries {
   ) {}
 
   async analytics(id: string): Promise<MatchAnalyticsResponse> {
-    const { match, analytics: stored, statisticsScope } = await this.storedMatches.load(id);
+    const { match, analytics: stored, statistics, statisticsScope, historicalBucketScope } = await this.storedMatches.load(id);
     if (!stored) throw new ApplicationError('INCOMPLETE_MATCH', 'M2-аналитика для этого артефакта отсутствует; требуется повторный разбор.', 409);
+    if (historicalBucketScope) return withMatchMultiKills(match, stored, undefined, historicalBucketScope);
+    if (statistics?.breakdowns) {
+      const rows = new Map(statistics.breakdowns.map(row => [row.playerId, row]));
+      const response = { ...stored, players: stored.players.map(player => ({ ...player, ...rows.get(player.playerId) })) };
+      return withMatchMultiKills(match, response, statistics.style.MATCH, statisticsScope);
+    }
+    const prepared = statisticsScope ? prepareMatchStatistics(match, statisticsScope) : undefined;
     const analytics = statisticsScope && stored.roundScope !== 'PARTICIPATION'
-      ? computeMatchAnalytics(match, stored.generatedAt, statisticsScope) : stored;
+      ? computeMatchAnalytics(match, stored.generatedAt, statisticsScope, prepared) : stored;
     if (analytics.factBasis !== 'CANONICAL_HISTORY') return analytics;
     // Older scoped results may have excluded the unresolved rounds from the rate.
     const players = analytics.players.map(player => {
@@ -44,7 +51,9 @@ export class ReportQueries {
       return { ...player, kastRounds, kastPercent };
     });
     const result = { ...analytics, players };
-    return statisticsScope ? withPlayerSplits(match, result, statisticsScope) : result;
+    if (!statisticsScope) return result;
+    const response = withPlayerSplits(match, result, statisticsScope, prepared, statistics?.style);
+    return withMatchMultiKills(match, response, statistics?.style.MATCH, statisticsScope, prepared);
   }
 
   async reconstruction(id: string): Promise<StateReconstructionReport> {

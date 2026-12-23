@@ -11,6 +11,7 @@ This index separates the current system contract from milestone evidence. A docu
 | API Gateway and service layout | [Gateway guide](api-gateway-and-service-layout.md) | Public routes, private feed, runtime commands and failure isolation |
 | Anti-Cheat | [Ban status API](anti-cheat.md) | Steam and FACEIT ban lookups for saved matches |
 | Auth | [Service and operations](auth-service.md), [frontend handoff](auth-frontend-handoff.md) | Password accounts, JWT and refresh lifecycle, private database and UI integration |
+| Demo import | [Links and permissions](demo-import.md) | Steam and FACEIT formats, deployment and acceptance |
 | Profiles aggregation and demo reuse | [Backend design](profiles-aggregation-and-demo-reuse.md), [frontend handoff](profiles-aggregation-frontend-handoff.md) | Durable summaries, recovery, deduplication, and readiness |
 | Development | [development guide](development.md) | Windows setup, isolated native/Docker runs, targeted checks and troubleshooting |
 | API | [API reference](api.md) | Routes, versioned DTOs and public error envelope |

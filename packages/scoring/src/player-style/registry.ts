@@ -1,4 +1,4 @@
-import type { PlayerStyleMeasurement, PlayerStyleScope, PlayerStyleUnit } from '@who-ruined/contracts';
+import { multiKillBuckets, type PlayerStyleMeasurement, type PlayerStyleScope, type PlayerStyleUnit } from '@who-ruined/contracts';
 
 export type MetricDefinition = Readonly<{
   id: string;
@@ -47,6 +47,7 @@ function formulaVersion(id: string): MetricDefinition['formulaVersion'] {
   return updated ? '2' : '1';
 }
 const currentFormulas = new Set([
+  'role.entry', 'role.second', 'role.fire.follow',
   'combat.headshot.share', 'death.traded.rate.canonical', 'utility.effect.linked.rate.flash', 'utility.impact.peruse.flash',
   'economy.weapon.carryover.observed', 'survival.verified', 'survival.late.exposure', 'phase.postplant.rounds',
   'objective.attempt.completion', 'postplant.conversion.verified',
@@ -105,7 +106,7 @@ add('trade-m2', 'A', 'trade', 'M2', deathScope, deaths, [
   ['trade.participation.m2', 'Trade participation (M2)', 'COUNT', 'M2 revenge kills plus traded deaths', 'STYLE', 'metrics-trade-participation'],
 ], historic);
 add('multikills', 'A', 'multikill', 'M2', deathScope, deaths, [
-  ...(['2','3','4','5plus'] as const).map((count): Metric => ['multikill.rounds.' + count + '.m2', count + '-kill rounds', 'COUNT', 'Rounds in the corresponding enemy-kill bucket']),
+  ...multiKillBuckets.map(({ metricId, count }): Metric => [metricId, (count === 5 ? '5plus' : count) + '-kill rounds', 'COUNT', 'Rounds in the corresponding enemy-kill bucket']),
 ]);
 add('multikills', 'A', 'multikill', 'FIXED_RADAR', deathScope, deaths, [
   ['multikill.rate.fixed', 'Multi-kill rounds', 'PER_10_ROUNDS', '10 × rounds with 2+ kills / verified rounds'],
@@ -294,19 +295,52 @@ add('movement', 'B', 'position', 'REPLAY', metre, ['POSITION_SAMPLE'], [
   ['movement.speed.sampled','Sampled movement speed','SOURCE_UNITS_PER_SECOND','Sampled distance / observed interval','STYLE'],
   ['position.team.spacing','Team spacing','SOURCE_UNITS','Median nearest live teammate distance','STYLE'],
 ]);
-const zoned = { ...later, scopes: ALL.slice() };
-add('zones', 'C', 'position', 'REPLAY', 'Versioned spatial zones and verified altitude matching', ['POSITION_SAMPLE'], [
+const zoned = { implemented: true, radar: false, role: true };
+const tOnly = { ...zoned, sides: ['T'] } satisfies Options;
+const ctOnly = { ...zoned, sides: ['CT'] } satisfies Options;
+add('zones', 'B', 'position', 'REPLAY', 'Versioned spatial zones and verified altitude matching', ['POSITION_SAMPLE'], [
   ['position.site.dwell','Site presence','PERCENT','100 × verified time in zone / observed alive time','STYLE'],
   ['position.site.arrival.rank','Site arrival rank','RATIO','Observed rank among comparable entries','STYLE'],
   ['position.rotation.observed','Observed rotations','COUNT','Verified transitions between versioned zones','STYLE'],
   ['position.split.share','Separated route share','PERCENT','100 × separated exposure / verified team co-observation','STYLE'],
   ['position.late.rejoin','Late rejoin','COUNT','Verified late rejoin events','STYLE'],
 ], zoned);
-add('timing', 'B', 'position', 'REPLAY', 'Verified chronological and positional anchors', ['POSITION_SAMPLE'], [
+add('timing', 'B', 'position', 'NORMALIZED_EVENTS', 'Ally contact with prompt utility', ['PLAYER_HURT'], [
   ['timing.first.support','First support timing','SECONDS','Median time from contact to confirmed supporting action','STYLE'],
+], zoned);
+add('timing', 'B', 'position', 'REPLAY', 'Verified chronological and positional anchors', ['POSITION_SAMPLE'], [
   ['timing.first.rotation','First rotation timing','SECONDS','Median time from trigger to confirmed rotation','STYLE'],
+], zoned);
+add('timing', 'B', 'position', 'REPLAY', metre, ['POSITION_SAMPLE'], [
   ['timing.distance.to.objective','Distance to objective','SOURCE_UNITS','Distance between verified player and objective positions','STYLE'],
 ], later);
+// Classifier inputs stay outside the display catalogue.
+add('timing', 'B', 'position', 'NORMALIZED_EVENTS', 'Distinct played rounds with ordered LIVE anchors',
+  ['POSITION_SAMPLE','WEAPON_FIRE','PLAYER_HURT','PLAYER_DEATH','BOMB_PICKUP','BOMB_DROPPED','BOMB_BEGIN_PLANT','BOMB_PLANTED'], [
+    ['role.entry','First contact with follow-up','COUNT','T first bullet contact followed by another teammate engaging the same enemy or a spatially linked successor within five seconds','STYLE'],
+    ['role.second','Second contact','COUNT','T next distinct teammate engaging the opening opponent or a spatially linked successor within five seconds','STYLE'],
+    ['role.carrier','C4 transport','COUNT','Player picked up C4 before attempting a plant without an intervening drop','STYLE'],
+    ['role.plant.attempt','Plant attempts','COUNT','T rounds with a recorded attempt or completed plant','STYLE'],
+  ], tOnly);
+add('timing', 'B', 'position', 'NORMALIZED_EVENTS', 'Distinct played rounds with ordered LIVE anchors',
+  ['WEAPON_FIRE','PLAYER_HURT','PLAYER_BLIND','FLASH_DETONATE','SMOKE_DETONATE','HE_DETONATE','INFERNO_START'], [
+    ['role.support','Coordinated utility','COUNT','Linked cover flash or distinct utility before and after a teammate contact','STYLE'],
+    ['role.flash.cover','Flash cover','COUNT','An enemy blinded by the player is in contact with a teammate during the blind','STYLE'],
+    ['role.shots.awp','AWP use','COUNT','Played rounds firing an AWP','STYLE'],
+    ['role.shots.rifle','Rifle use','COUNT','Played rounds firing a rifle','STYLE'],
+    ['role.fire.follow','Follow-up fire','COUNT','Player fires within five seconds of an ally opening and by the linked follow-up contact','STYLE'],
+  ], zoned);
+add('zones', 'B', 'position', 'REPLAY', metre, ['POSITION_SAMPLE','BOMB_PLANTED','PLAYER_HURT','PLAYER_DEATH'], [
+  ['role.hold','Repeated site hold','COUNT','CT rounds holding the same observed plant neighbourhood for a majority of pre-plant exposure','STYLE'],
+  ['role.rotation.response','Response rotation','COUNT','CT rounds completing a site change after contact, an allied loss or plant','STYLE'],
+], ctOnly);
+add('zones', 'B', 'position', 'REPLAY', metre, ['POSITION_SAMPLE'], [
+  ['role.detached','Sustained separation','COUNT','T rounds with sustained separation from a clustered group before the plant','STYLE'],
+], tOnly);
+add('zones', 'B', 'position', 'REPLAY', metre, ['POSITION_SAMPLE'], [
+  ['role.postplant.move','Post-plant movement','SOURCE_UNITS','Distance across observed adjacent samples after a plant','STYLE'],
+  ['role.contact.move','Post-contact movement','SOURCE_UNITS','Distance across observed adjacent samples after first firearm contact','STYLE'],
+], zoned);
 add('scopes', 'B', 'coverage', 'NORMALIZED_EVENTS', 'Verified roster side, scenario, and round result binding', [], [
   ['side.rounds','Rounds on selected side','COUNT','Scoped valid team rounds','STYLE'],
   ['phase.postplant.rounds','Post-plant opportunities','COUNT','Rounds with one verified plant while participant was alive','STYLE'],

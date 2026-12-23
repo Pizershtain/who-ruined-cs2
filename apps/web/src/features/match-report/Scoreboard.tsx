@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import type { MatchBanStatus, MatchData } from '@who-ruined/contracts';
@@ -6,7 +6,7 @@ import type { MatchAnalytics, PlayerMetrics } from '../../entities/match/types.j
 import { finalScore, teamOutcome } from '../../entities/match/presentation.js';
 import { Skeleton } from '../../shared/ui/Skeleton.js';
 import { compareMetricValues, metricGroups } from '../../entities/match/metric-groups.js';
-import { ScopePicker, useMatchScope, type MatchScope } from '../../entities/match/ScopePicker.js';
+import { ScopePicker, useReportSearch, useMatchScope, type MatchScope } from '../../entities/match/ScopePicker.js';
 import { bansForPlayer, hasSanctions, SanctionsBadge } from '../match-bans/index.js';
 import { ShareButton } from '../../shared/ui/ShareButton.js';
 import { mapCover } from '../../shared/map-art.js';
@@ -41,8 +41,9 @@ export function Scoreboard({ match, analytics, awards, base, banStatus, notice, 
 }) {
   const { t, i18n } = useTranslation('match');
   const location = useLocation();
-  const [shared] = useState(() => scoreboardSearch(location.search));
-  const [scope, setScope] = useMatchScope('scoreScope');
+  const shared = scoreboardSearch(location.search);
+  const update = useReportSearch();
+  const [scope] = useMatchScope('scoreScope');
   const ranked = match.quality === 'VALID';
   const whole = scope === 'MATCH';
   const format = useMatchFormat();
@@ -53,29 +54,24 @@ export function Scoreboard({ match, analytics, awards, base, banStatus, notice, 
   const ratingName = rating ?? t('rating', 'Rating');
   const columns: Column[] = [
     { id: 'name', label: t('player', 'Player') }, { id: 'kills', label: 'K / D / A' }, { id: 'adr', label: 'ADR' },
-    ...(whole ? [{ id: 'kast', label: 'KAST' }] : [{ id: 'headshots', label: 'HS' }]),
+    { id: 'kast', label: 'KAST' }, ...(!whole ? [{ id: 'headshots', label: 'HS' }] : []),
     ...(whole && ranked ? [{ id: 'rating', label: ratingName }] : []),
   ];
   const extra = whole ? metricGroups(t).flatMap(group => group.columns).filter(column => !columns.some(item => item.id === column.id)) : [];
   const sortLabels = [...columns.slice(0, 3), { id: 'deaths', label: 'D' }, { id: 'assists', label: 'A' },
     ...columns.slice(3), ...extra];
-  const [sort, setSort] = useState<Sort>(() => {
-    const column = sortLabels.find(item => item.id === shared?.metric);
-    const direction = shared?.direction;
-    return column && (direction === 'asc' || direction === 'desc')
-      ? { id: column.id, direction } : initialSort(scope, ranked);
-  });
+  const column = sortLabels.find(item => item.id === shared?.metric);
+  const sort: Sort = column && (shared?.direction === 'asc' || shared?.direction === 'desc')
+    ? { id: column.id, direction: shared.direction } : initialSort(scope, ranked);
   const selectedMetric = extra.find(metric => metric.id === sort.id);
   const sortedBy = sortLabels.find(column => column.id === sort.id)?.label ?? ratingName;
   const changeSort = (id: string) => {
     if (!sortLabels.some(column => column.id === id)) return;
-    setSort(current => ({ id, direction: current.id === id
-      ? current.direction === 'desc' ? 'asc' : 'desc' : id === 'name' ? 'asc' : 'desc' }));
+    update({ scoreScope: scope, scoreSort: id, scoreDir: sort.id === id
+      ? sort.direction === 'desc' ? 'asc' : 'desc' : id === 'name' ? 'asc' : 'desc' });
   };
   const setSide = (next: MatchScope) => {
-    if (scope === next) return;
-    setScope(next);
-    setSort(initialSort(next, ranked));
+    if (scope !== next) update({ scoreScope: next, scoreSort: undefined, scoreDir: undefined });
   };
   // Share only the table state, never unrelated parameters from the current URL.
   const tableSearch = new URLSearchParams({ scoreScope: scope, scoreSort: sort.id, scoreDir: sort.direction });
@@ -97,7 +93,7 @@ export function Scoreboard({ match, analytics, awards, base, banStatus, notice, 
     const combat = whole ? metrics ?? roster.get(id)?.scoreboard : split;
     const numbers: Record<string, number | null | undefined> = {
       kills: combat?.kills, deaths: combat?.deaths, assists: combat?.assists, headshots: split?.headshots,
-      adr: whole ? metrics?.adr : split?.adr, kast: whole ? metrics?.kast : null, rating: whole && ranked ? metrics?.rating?.value : null,
+      adr: whole ? metrics?.adr : split?.adr, kast: whole ? metrics?.kast : split?.kastPercent, rating: whole && ranked ? metrics?.rating?.value : null,
     };
     if (selectedMetric) numbers[selectedMetric.id] = selectedMetric.value(metrics);
     return { numbers, combat, split, metrics };

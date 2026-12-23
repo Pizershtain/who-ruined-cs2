@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import {
-  playerProfileHistorySchema, playerProfileSchema, profilePlayerMatchSchema, type MatchPublicationState, type MatchPublications,
+  profileStyleRevision, multiKillBuckets, playerProfileHistorySchema, playerProfileSchema, profilePlayerMatchSchema, type MatchPublicationState, type MatchPublications,
 } from '@who-ruined/contracts';
 import { Prisma, PrismaClient } from '../generated/client/index.js';
 import { ProfileAggregateBuilder } from './aggregate.js';
@@ -10,6 +11,34 @@ type Published = Extract<MatchPublicationState, { state: 'PUBLISHED' }>;
 export type ProfileMatch = Pick<Published, 'matchId' | 'fileSha256' | 'uploadedAt' | 'playedAt' | 'map' | 'quality' | 'policy'> & {
   player: Published['players'][number];
 };
+// At equal revision only refresh versioned projections or fill missing data. Other facts and awards stay frozen.
+export function enrichHistoricalMeasurements(previous: { fileSha256: string | null; revision: bigint;
+  players: readonly { steamId: string; player: unknown }[] }, state: MatchPublicationState) {
+  if (state.state !== 'PUBLISHED' || previous.revision !== BigInt(state.revision)
+    || previous.fileSha256 !== state.fileSha256) return [];
+  return previous.players.flatMap(row => {
+    const saved = profilePlayerMatchSchema.parse(row.player);
+    if (saved.steamId !== row.steamId) return [];
+    const current = state.players.find(p => p.steamId === saved.steamId && p.playerId === saved.playerId
+      && p.teamId === saved.teamId);
+    if (!current) return [];
+    const sides = !saved.sides && current.sides;
+    const upgrade = !saved.multiKillVersion && current.multiKillVersion;
+    const styleSource = current.styleSource?.projectionRevision === profileStyleRevision
+      && !isDeepStrictEqual(saved.styleSource, current.styleSource) ? current.styleSource : undefined;
+    if (!sides && !upgrade && !styleSource) return [];
+    if (styleSource) saved.styleSource = styleSource;
+    if (sides) saved.sides = sides;
+    if (upgrade) {
+      for (const { profile: key } of multiKillBuckets) {
+        saved.measurements[key] = current.measurements[key];
+      }
+      saved.multiKillVersion = upgrade;
+    }
+    return [saved];
+  });
+}
+
 export type HistoryCursor = { time: string; matchId: string };
 const AGGREGATE_VERSION = 1;
 const profileHistoryMatchSchema = playerProfileHistorySchema.shape.matches.element;
@@ -18,7 +47,7 @@ const transactionLimits = { maxWait: 10_000, timeout: 60_000 };
 function representatives(steamId: string) {
   return Prisma.sql`
     SELECT DISTINCT ON (m."fileSha256") m."matchId", m."fileSha256", m."uploadedAt",
-      m."playedAt", m."map", m."policy", m."quality",
+      m.revision, m."playedAt", m."map", m."policy", m."quality",
       COALESCE(m."playedAt", m."uploadedAt") AS sort_time
     FROM "ProfileParticipation" p JOIN "ProfileMatch" m ON p."matchId" = m."matchId"
     WHERE p."steamId" = ${steamId} AND m."fileSha256" IS NOT NULL
@@ -29,17 +58,17 @@ async function compute(tx: Tx, steamId: string) {
   const builder = new ProfileAggregateBuilder(steamId);
   await tx.$executeRaw`
     DECLARE profile_aggregate_rows NO SCROLL CURSOR FOR
-      SELECT d."policy", p."player"
+      SELECT d."policy", d."playedAt", p."player"
       FROM (${representatives(steamId)}) d JOIN "ProfileParticipation" p
         ON p."steamId" = ${steamId} AND p."matchId" = d."matchId"
       ORDER BY d.sort_time DESC, d."matchId" DESC`;
   try {
     for (;;) {
-      const rows = await tx.$queryRaw<Array<{ policy: unknown; player: unknown }>>`FETCH FORWARD 256 FROM profile_aggregate_rows`;
+      const rows = await tx.$queryRaw<Array<{ policy: unknown; playedAt: Date | null; player: unknown }>>`FETCH FORWARD 256 FROM profile_aggregate_rows`;
       for (const row of rows) {
         const player = profilePlayerMatchSchema.parse(row.player);
         if (player.steamId !== steamId) throw new Error('PROFILE_STORAGE_IDENTITY_MISMATCH');
-        builder.add({ policy: profileHistoryMatchSchema.shape.policy.parse(row.policy), player });
+        builder.add({ playedAt: row.playedAt?.toISOString() ?? null, policy: profileHistoryMatchSchema.shape.policy.parse(row.policy), player });
       }
       if (rows.length < 256) break;
     }
@@ -153,7 +182,9 @@ export class ProfileStore {
       if (!previous || previous.revision < revision) {
         const match = state.state === 'PUBLISHED' ? {
           revision, fileSha256: state.fileSha256, uploadedAt: new Date(state.uploadedAt),
-          playedAt: state.playedAt === null ? null : new Date(state.playedAt), map: state.map,
+          playedAt: state.playedAt ? new Date(state.playedAt)
+            : previous?.fileSha256 === state.fileSha256 ? previous.playedAt : null,
+          map: state.map,
           quality: state.quality, policy: state.policy,
         } : { revision, fileSha256: null, uploadedAt: null, playedAt: null, map: null, quality: null, policy: Prisma.DbNull };
         await tx.profileMatch.upsert({ where: { matchId }, create: { matchId, ...match }, update: match });
@@ -168,12 +199,30 @@ export class ProfileStore {
         const representativeChanged = previous?.fileSha256 !== match.fileSha256
           || previous?.uploadedAt?.getTime() !== match.uploadedAt?.getTime()
           || previous?.playedAt?.getTime() !== match.playedAt?.getTime()
+          || previous?.map !== match.map || previous?.quality !== match.quality
           || !isDeepStrictEqual(previous?.policy, match.policy);
         for (const steamId of new Set([...before.keys(), ...after.keys()])) {
           if (representativeChanged || !isDeepStrictEqual(before.get(steamId), after.get(steamId))) {
-            await refresh(tx, steamId, revision, true);
+            if (await refresh(tx, steamId, revision, true)) continue;
           }
+          // The history can change without altering a single aggregate. Advance the row
+          // generation even when a delayed publication is below the high watermark.
+          await tx.$executeRaw`UPDATE "ProfileAggregate" SET revision = GREATEST(revision, ${revision})
+            WHERE "steamId" = ${steamId}`;
         }
+      } else if (previous.revision === revision) {
+        const refreshIds = new Set<string>();
+        if (state.state === 'PUBLISHED' && state.fileSha256 === previous.fileSha256
+          && state.playedAt && !previous.playedAt) {
+          await tx.profileMatch.update({ where: { matchId }, data: { playedAt: new Date(state.playedAt) } });
+          for (const row of previous.players) refreshIds.add(row.steamId);
+        }
+        for (const player of enrichHistoricalMeasurements(previous, state)) {
+          const { steamId } = player;
+          await tx.profileParticipation.updateMany({ where: { matchId, steamId }, data: { player } });
+          refreshIds.add(steamId);
+        }
+        for (const steamId of refreshIds) await refresh(tx, steamId, revision, true);
       }
       await tx.profilePendingMatch.delete({ where: { matchId } });
     }, transactionLimits);
@@ -190,10 +239,10 @@ export class ProfileStore {
 
   async aggregate(steamId: string) {
     const [row] = await this.db.$queryRaw<Array<{
-      version: number | null; revision: bigint | null; summary: string | null; feedRevision: bigint;
+      version: number | null; revision: bigint | null; generation: string | null; summary: string | null; feedRevision: bigint;
       rebuilding: boolean; playerPending: boolean;
     }>>`
-      SELECT a.version, a.revision, a.summary::text AS summary, c.revision AS "feedRevision",
+      SELECT a.version, a.revision, a.xmin::text AS generation, a.summary::text AS summary, c.revision AS "feedRevision",
         (c.replaying OR NOT c."aggregateBackfillComplete") AS rebuilding,
         (EXISTS (SELECT 1 FROM "ProfilePendingMatch" WHERE "affectedSteamIds" IS NULL)
           OR EXISTS (SELECT 1 FROM "ProfilePendingMatch" WHERE "affectedSteamIds" ? ${steamId}::text)) AS "playerPending"
@@ -204,7 +253,7 @@ export class ProfileStore {
     if (profile && (profile.steamId !== steamId || row.version !== AGGREGATE_VERSION)) {
       throw new Error('PROFILE_AGGREGATE_BINDING_MISMATCH');
     }
-    return { profile, revision: row.revision?.toString() ?? null, feedRevision: row.feedRevision.toString(),
+    return { profile, snapshot: snapshotStamp(steamId, row), revision: row.revision?.toString() ?? null, feedRevision: row.feedRevision.toString(),
       rebuilding: row.rebuilding, playerPending: row.playerPending };
   }
 
@@ -266,12 +315,18 @@ export class ProfileStore {
     return this.db.$transaction(run, { isolationLevel: 'RepeatableRead', timeout: 15_000 });
   }
 
+  async historySnapshot(tx: Tx, steamId: string) {
+    const [row] = await tx.$queryRaw<Array<{ revision: bigint; generation: string }>>`
+      SELECT revision, xmin::text AS generation FROM "ProfileAggregate" WHERE "steamId" = ${steamId}`;
+    return row ? snapshotStamp(steamId, row) : undefined;
+  }
+
   async history(tx: Tx, steamId: string, take: number, cursor: HistoryCursor | null): Promise<ProfileMatch[]> {
     const whereCursor = cursor
       ? Prisma.sql`WHERE (sort_time, "matchId") < (${new Date(cursor.time)}::timestamp, ${cursor.matchId})`
       : Prisma.empty;
     const rows = await tx.$queryRaw<Array<{
-      matchId: string; fileSha256: string; uploadedAt: Date; playedAt: Date | null;
+      matchId: string; revision: bigint; fileSha256: string; uploadedAt: Date; playedAt: Date | null;
       map: string | null; policy: unknown; quality: string; player: unknown;
     }>>`
       WITH page AS (
@@ -286,7 +341,7 @@ export class ProfileStore {
       const validated = profilePlayerMatchSchema.parse(player);
       if (validated.steamId !== steamId) throw new Error('PROFILE_STORAGE_IDENTITY_MISMATCH');
       return profileHistoryMatchSchema.parse({
-        matchId, fileSha256, uploadedAt: uploadedAt.toISOString(), playedAt: playedAt?.toISOString() ?? null,
+        matchId, revision: row.revision.toString(), fileSha256, uploadedAt: uploadedAt.toISOString(), playedAt: playedAt?.toISOString() ?? null,
         map, quality, policy, player: validated,
       });
     });
@@ -295,4 +350,10 @@ export class ProfileStore {
 
 export function historyCursor(match: ProfileMatch): HistoryCursor {
   return { time: match.playedAt ?? match.uploadedAt, matchId: match.matchId };
+}
+
+// Opaque cache validator only. xmin is not an ordered publication ID.
+function snapshotStamp(steamId: string, row: { revision: bigint | null; generation: string | null }) {
+  if (!row.generation || row.revision === null) return undefined;
+  return createHash('sha256').update([steamId, row.revision, row.generation].join('/')).digest('hex');
 }

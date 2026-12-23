@@ -11,7 +11,7 @@ import type { MatchList } from './api.js';
 import { useFileSize, useTransfers } from './upload-queue.js';
 import './upload.css';
 
-const stages = ['QUEUED', 'PARSING', 'NORMALIZING', 'VALIDATING', 'FEATURIZING', 'SCORING'] as const;
+const parseStages = ['QUEUED', 'PARSING', 'NORMALIZING', 'VALIDATING', 'FEATURIZING', 'SCORING'] as const;
 
 export function JobProgress({ job, reportPath, onRefresh, refreshing }: {
   job: JobDto; reportPath?: string; onRefresh?: () => void; refreshing?: boolean;
@@ -29,6 +29,7 @@ export function JobProgress({ job, reportPath, onRefresh, refreshing }: {
   const stopped = job.status === 'FAILED' || job.status === 'CANCELLED';
   const ready = job.status === 'COMPLETED' || job.status === 'PARTIAL';
   const stage = statusLabel(stopped || ready ? job.status : job.stage, common);
+  const stages = job.type === 'RESCORE' ? parseStages.filter(s => s === 'QUEUED' || s === 'SCORING') : parseStages;
   const current = stages.findIndex((stage) => stage === job.stage);
   const elapsed = useElapsed(job.createdAt, !stopped && !ready);
   const digits = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumIntegerDigits: 2, useGrouping: false });
@@ -64,12 +65,12 @@ export function JobProgress({ job, reportPath, onRefresh, refreshing }: {
       <div className="demo-grid demo-job-grid">
         <ol className="demo-panel demo-steps">
           {stages.map((stage, index) => {
-            const done = ready || index < current;
+            const done = job.type !== undefined && (ready || index < current);
             const active = !ready && !stopped && index === current;
             return <li key={stage} className={done ? 'is-complete' : active ? 'is-current' : undefined} aria-current={active ? 'step' : undefined}>
               <span>{done ? <Icon name="check" size={18}/> : number.format(index + 1)}</span>
               <strong>{statusLabel(stage, common)}</strong>
-              <small>{done ? t('job-done', 'Complete') : stopped ? '—' : active
+              <small>{done ? t('job-done', 'Complete') : stopped || ready ? '—' : active
                 ? t('job-current', 'Current stage') : t('job-next', 'Upcoming')}</small>
             </li>;
           })}

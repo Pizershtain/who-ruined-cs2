@@ -5,8 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { MatchData } from '@who-ruined/contracts';
 import { DemoUploadForm } from './DemoUploadForm.js';
 import type { MatchList } from './api.js';
-import { useRecentMatches } from './queries.js';
-import { batchLimit, uploadQueue } from './upload-queue.js';
+import { useRecentMatches, useRestoredJobs } from './queries.js';
+import { uploadQueue } from './upload-queue.js';
 import { finalScore } from '../../entities/match/presentation.js';
 import { matchReportKeys } from '../../entities/match/query-keys.js';
 import { previewEnabled } from '../../shared/env.js';
@@ -20,14 +20,14 @@ const pageSize = 3;
 export function UploadDemoWorkspace() {
   const { t } = useTranslation('home');
   const recent = useRecentMatches();
-  const restored = recent.data?.pages.flatMap((page) => page.items)
-    .filter((item) => uploadQueue.jobFor(item.id) && !['COMPLETED', 'PARTIAL'].includes(item.status))
-    .slice(0, batchLimit) ?? [];
+  const jobs = useRestoredJobs();
+  const recentById = new Map(recent.data?.pages.flatMap(page => page.items.map(item => [item.id, item] as const)));
+  const restored = jobs.map(item => ({ ...item, map: recentById.get(item.id)?.map ?? null }));
   return <article className="demo-workspace">
     <header className="demo-intro">
       <span className="demo-kicker">{t('upload-kicker', 'Demo analysis')}</span>
       <h1>{t('upload-title', 'Add a match')}</h1>
-      <p>{t('upload-lead', 'Upload a CS2 recording or check a Steam match link.')}</p>
+      <p>{t('import-lead', 'Upload a .dem file or paste up to three links, one per line.')}</p>
     </header>
     <DemoUploadForm restored={restored}/>
     <RecentMatches recent={recent}/>

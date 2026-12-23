@@ -1,0 +1,76 @@
+# Player roles in a single match
+
+PLAYER-STYLE-03 · `player-roles@1` · [Measurements](player-style.md) · [All 277 decisions](player-role-matrix.md)
+
+A role describes a repeated observable function. The terminology follows the distinctions between defensive anchoring, rotations and lurking in [HLTV’s viewing guide](https://www.hltv.org/news/38480/how-to-watch-counter-strike) and between entering and scoring an opening kill in [HLTV’s attributes](https://www.hltv.org/news/39672/introducing-hltv-attributes). The operational definitions below are project hypotheses. No accuracy, probability calibration or causal interpretation is claimed.
+
+## Functions and counterexamples
+
+All roles can appear in MATCH. T and CT indicate when they can also occur in side reports. Side-specific patterns require the actual side in each played round, including overtime. MATCH uses all played rounds directly. Unknown sides can still support side-neutral patterns in MATCH. Roster teams remain stable across swaps.
+
+| Role | Side | What must recur | What alone does not qualify |
+| --- | --- | --- | --- |
+| Entry Fragger | T | First firearm contact for the attack with a distinct teammate following up | Solo opening kill, contact only after a teammate |
+| Second Entry | T | Next teammate in that sequence with own gunfire between first and follow-up contact | Being shot second, unrelated kills, a grenade throw |
+| Support | Both | Blind covering a teammate's engagement with that opponent or linked utility around a teammate's contact | Flash count, team blinds, damage or assists alone |
+| Bomb Carrier | T | Own C4 pickup followed by an attempt or plant without an intervening transfer | Passing the bomb on, plant count alone, ambiguous last transfer |
+| Anchor | CT | Majority hold near the same observed plant site before planting, backed by zone dwell | Running through, changing sites or holding a different elevation |
+| Rotator | CT | Observed transition between distinct sites after a contact, teammate loss to an enemy or plant | Long route, teammate death alone, pre-contact transition with no cue |
+| Lurker | T | Sustained separation from the core followed by a return after contact | One split, lost tracking, permanent isolation or sparse teammates |
+| AWPer | Both | AWP majority in observed active time with repeated use and corroboration | Picking up a dropped AWP once or AWP kill share |
+| Rifler | Both | Same rule for the rifle class in the registry | Kill count, scoped sniper use or a single buy |
+| Flex | Both | Two tactical patterns each recurring in rounds outside the other pattern | Two labels for the same sequence, or weapon plus tactic |
+
+Weapons are specialisations. Either can coexist with any tactical role. Entry and Second Entry describe distinct participants in the opening, and hold and rotation are exclusive within the same round. Both pairs can alternate between rounds. Support and carrying can accompany other actions. The output preserves multiple functions with their round IDs, including side changes. There are no team quotas.
+
+Distance, aggressiveness, timing and utility volume describe tendencies. Conversions, kills, survival and damage describe performance. Neither group establishes a duty by itself. A trader can be a Second Entry even when the exchange fails. A dedicated closer, retake specialist or defuser cannot be separated confidently from whoever happened to be alive and nearby. An IGL, caller, planned bait, designated secondary AWPer and deliberate fake require assignment, communication or strategy evidence. No such labels are emitted.
+
+## Rules and strength
+
+[Events](../packages/scoring/src/player-style/role-events.ts) use canonical LIVE facts, including accepted recovered facts. The first enemy firearm hurt in either direction is a contact proxy. An unresolved first-tick tie cannot select an initiator. First contact does not prove first sight or physical site entry. The next teammate can engage the same opponent within five seconds. For a different opponent the initiator must eliminate the first one and a second teammate must fire after that elimination and engage within the same window. This branch additionally requires the spatial checks below. Formula version 2 applies to `role.entry`, `role.second` and `role.fire.follow`. Opening deaths count. Support requires either a positive enemy blind overlapping an ally's contact with that enemy, or two distinct owned utility kinds on opposite sides of the ally's first contact, each within five seconds. The latter is temporal association and can coincide by chance. The support time is the median delay to the first qualifying subsequent utility. Missing tick rate prevents time-based inference.
+
+[Classification](../packages/scoring/src/player-style/roles.ts) accepts implemented role-enabled rows with matching source, scope, formula version and unit. A measured zero, a missing value and an inapplicable side have distinct meanings. Available and partial evidence can support a role. No absent signal casts a negative vote. Each tactical anchor must intersect its supporting measurement in at least two distinct played rounds. Alternatives are united by round ID. The pairs are listed in the [matrix](player-role-matrix.md). The conjunction often comes from the same sequence, for example a pickup and subsequent attempt. The second row checks that sequence and contributes no extra points.
+
+For weapon specialisation, over half of measured active time must be in class and at least two rounds must contain the class. Require two intersecting rounds of own fire, or a majority of measured freeze loadouts with at least two positive observations. The latter permits compatible old equipment rows without a shot marker. The freeze share is aggregate corroboration. Its value is never substituted for active time.
+
+- Strength is the number of unique qualifying round IDs divided by observed rounds for that anchor. For weapons use active observation rounds. The UI shows the fraction as counts. Partial exposure can produce a high fraction even with few observations. Compare denominators before comparing strengths.
+- Two is the smallest repeat. A single isolated incident cannot establish routine behaviour. Flex takes the first qualifying pair in descending tactical order with at least two exclusive rounds on each side. Its numerator is the union, its denominator all played rounds in scope. This describes changes across rounds without inferring an exact switch time.
+- Rank tactics before weapons to answer the function question first. Within each group sort by decreasing strength, then by supporting round count and finally by role ID for stable ties. No learned weights, performance features, awards, team result, table rank, roster quotas or cross-match baseline participate.
+- Five seconds links nearby actions and rejects momentary separation or transit. A strict majority distinguishes dominant holds and equipment from ties. These are explicit working thresholds. They have not been calibrated on real matches.
+- `AVAILABLE` has a primary role. `NO_PATTERN` means at least one test was assessable but no pattern qualified. `INSUFFICIENT_DATA` means no test was assessable. Both empty cases have null primary and no additional roles. An individual role can remain unknown while others qualify. For each role input that needs round membership, the Worker stores all positive round IDs in `players[].roleRoundIds[metricId]` before truncating diagnostic references. A measured zero has an empty positive set. Intersections, weapon use, Flex differences, unions and strength use these full sets. The limit of 64 diagnostic links has no effect on them.
+
+## Position and map coverage
+
+[Spatial observation](../packages/scoring/src/player-style/role-space.ts) uses `plant-neighborhoods@1`. Each unique LIVE plant in a valid round with a site label and finite planted entity X/Y/Z supplies a local centre for that labelled site in this match. The method does not use arbitrary map rectangles, actor coordinates in place of C4 or another map revision. The local neighbourhood is within 384 Source units in 3D and at most 64 units vertically. Different overlapping labels give no assignment. The smaller vertical bound limits floor leakage. Walls and near-overlapping levels can still fool this proximity rule.
+
+For a follow-up against a new opponent we use the same local distance and elevation bounds for three comparisons. Both attackers must be close together at the opening. The second attacker must still be close to the entry point when engaging, and the second defender must be near the first defender's original position. Samples are from the existing Replay pass, at most one sampling step before each event. This avoids reading the dead victim's position after a fatal shot. An exact-tick sample may be used if no preceding frame is available. If positions are unknown the switch cannot confirm a joint push. Same-opponent exchanges retain their event-based rule. This is a proximity test with no visibility or map mesh requirement.
+
+Adjacent alive observations from freeze end through the decision tick are used. A missing position or interval larger than one expected sample step breaks continuity. Dwell is the fraction of observed time with both endpoints in the same neighbourhood. Arrival ranks use first observed entries to the same site, at least two comparable teammates, average ranks on ties and no tracked group gaps. A hold needs at least five seconds in that site and over half of observed pre-plant exposure, without an observed rotation. The most recurrent site supplies hold rounds. Transitions require two stable endpoints in distinct zones within a continuous track. First rotation timing uses the latest eligible cue at or before the last observation in the old zone. Distance after contact and after plant is measured along sampled segments, never as an inferred path through walls.
+
+Separation uses at least three mutually close teammates within 384 units of each other. This gives a majority core in ordinary 5v5. Competing clusters and missing living teammates interrupt group observation. A detached player must remain at least 768 units from that core for five consecutive seconds before plant and return within 384 after first contact. The two radii prevent a boundary crossing from creating a full departure and return. Separation and rejoining do not require a labelled site.
+
+| Maps in the local catalogue | Actual structural coverage |
+| --- | --- |
+| de_dust2, de_mirage, de_inferno, de_ancient, de_ancient_night, de_anubis, de_cache, de_cbble, de_dust, de_overpass | Conditional plant neighbourhoods and group observations |
+| de_nuke, de_train, de_vertigo | Same checks including altitude. No certified per-floor topology or reachability |
+| de_boulder, de_debris, de_eldorado, de_fachwerk, de_poseidon and other bomb maps | Same conditional support when replay and bound plant facts exist |
+| cs_italy, cs_office, cs_shelter, ar_baggage, ar_shoots, ar_shoots_night | No inferred bomb sites in non-bomb scenarios. Group observations still require playable rounds, sides and suitable samples |
+
+No labelled centre means no zone classification. One site permits only local measurements and holds, two distinct sites enable transitions. A single neighbourhood does not describe the entire site. No map has manually verified tactical polygons in this version. Coverage here describes implemented conditions, not measured success rates. Authoritative overlays would require map revision, Source coordinates, floor extents, non-overlapping site and route IDs, tested transitions and an explicit compatibility rule.
+
+## Publication and reads
+
+1. The Worker indexes contact, loss and plant cues from the existing normalized match, then collects compact observations during the existing Replay pass. No second demo read or new storage service is involved.
+2. [Projection](../packages/scoring/src/player-style/projection.ts) forms each scope and assigns roles before axis selection. The immutable result holds `statistics.style[scope].players[].roles`. The [schema](../packages/contracts/src/player-style.ts) keeps roles optional. Each assignment carries its role, strength, observedRounds, rounds and signals with metric ID, formula version, value and coverage. Parent fields supply player, team, scope, match and source binding. The [artifact reader](../packages/artifacts/src/match-result.ts) checks references against the saved measurements and played rounds.
+3. Request `GET /api/v1/matches/:matchId/players/:playerId/style?scope=MATCH&roles=1` with MATCH, T or CT. Original clients can omit roles. The same publication-aware cache serves both shapes. Published classifications are preserved. When both classification and the optional full index are absent, the legacy adapter accepts compatible complete memberships only. A round-count measurement may recover its entire set from coverage when every observed round was positive. A truncated subset cannot stand in for the whole. Version 1 entry measurements cannot establish a version 2 successor link. Earlier results without statistics use the existing canonical projection with whatever evidence survives. Reads never load Replay frames, maps or demos and never rewrite old results. The separate [long-term profile policy](player-profiles.md#playing-style-and-roles) consumes these assignments and their observation scope.
+4. Only after classification, role preferences guide [Adaptive Radar](../packages/scoring/src/player-style/adaptive-radar.ts). The existing 0.03 preference breaks close selection contests after eligibility and the 0.17 distinction threshold. Hidden axes stay hidden. No role requires an axis. The match participant baseline, 0–5 coordinates, diversity rules and four-round side chart threshold stay unchanged. The role disclosure works below that threshold.
+
+## Manual acceptance
+
+- Open an existing report, switch MATCH → T → CT, then change players. Match each role disclosure and count to the response for that player, scope and publication. Test keyboard operation, narrow RTL and reduced motion.
+- On a newly published result inspect two first contacts with teammate follow-up including an opening death. Check whether a separate fight and a lone grenade were rejected. Compare repeated cover with unrelated high grenade usage.
+- Inspect the round IDs of a holder and a responding rotator on a two-site match. Verify player height, the trigger preceding departure and gap handling on a multi-floor map. A lone split must not create Lurker.
+- Repeat on a side with two qualifying rounds and fewer than four played rounds. The chart may be empty while the role remains available. Check compatible weapon measurements on an old result and empty output without evidence.
+- Check the network panel for absence of Replay, geometry and demo requests during style reads. Omit the query option to verify the original DTO and repeat the same request to check reproducibility. No automatic reprocessing is expected.
+
+[Targeted tests](../packages/scoring/test/player-roles.test.ts) exercise constructed canonical facts and position samples. These tests establish rule behaviour only. Assessing accuracy on players requires separately authorized real match review.

@@ -1,13 +1,17 @@
+import { uniqueProfileMatches } from '../queries.js';
 import { readFileSync } from 'node:fs';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { it, expect } from 'vitest';
+import { ProfileStylePanel } from '../ProfileStylePanel.js';
+import { ProfileTrends } from '../ProfileTrends.js';
+import { SideStatistics } from '../SideStatistics.js';
+import { it, expect, vi } from 'vitest';
 import { playerProfileHistorySchema, type PlayerMeasurement } from '@who-ruined/contracts';
 import { Dashboard } from './Dashboard.js';
-import { PerformanceRadar, PerformanceTrends } from './Charts.js';
-import { axis, byMap, compare, initialFilters, metric, periods, sample } from './model.js';
+import { chartWindow, PerformanceRadar, PerformanceTrends } from './Charts.js';
+import { sideMetrics, axis, byMap, compare, initialFilters, metric, periods, sample } from './model.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('../../../../../../docs/examples/player-profile-mixed-data.json', import.meta.url), 'utf8'),
@@ -142,4 +146,57 @@ it('renders Russian empty, single match and undated states without synthetic cha
   const chart = render(<PerformanceTrends rows={[first, second]} />);
   expect(chart).toContain('Нет датированных');
   expect(chart).not.toContain('class="pa-trend"');
+});
+
+it('decouples the graphics budget and the 20-row list from the filtered side population', () => {
+  const side = { rounds: data(20,null), kills: data(0,null), deaths: data(null,null), assists: data(1,null),
+    adr: data(100,20), kast: data(15,20) };
+  const history = Array.from({ length: 10000 }, (_, i) => ({ ...rows[0]!, matchId: 'row-' + i, fileSha256: i.toString(16).padStart(64, '0'),
+    player: { ...rows[0]!.player, sides: { schemaVersion: 'profile-sides@1' as const, CT: side, T: side } } }));
+  const selected = sample(history, initialFilters);
+  const columns = chartWindow(selected);
+  expect(columns).toHaveLength(300);
+  expect(columns.at(-1)).toBe(history.at(-1));
+  expect(sideMetrics(selected,'CT')).toMatchObject({ adr: { numerator: 1000000, value: 5 },
+    kast: { value: 75 }, kills: { value: 0 }, deaths: { value: null } });
+  expect(sideMetrics(periods(selected, '10').recent, 'CT').adr.observed).toBe(10);
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  try {
+    // No QueryClient or Core API is needed to show the full side population.
+    const html = render(<SideStatistics side="CT" matches={selected} total={selected.length} />);
+    expect(html).toContain('KAST');
+    expect(html).toContain('75');
+    expect(fetch).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('does not append a page from a concurrent rebuild or mix policy means', () => {
+  const history = playerProfileHistorySchema.parse(fixture.history);
+  const a = { ...history, snapshot: 'a'.repeat(64) };
+  expect(uniqueProfileMatches([a, a])).toEqual(history.matches);
+  expect(uniqueProfileMatches([a, { ...a, snapshot: 'b'.repeat(64) }])).toEqual([]);
+  const mixed = history.matches.map((row,i) => ({...row, policy: {...row.policy, digest: String(i).repeat(64)}}));
+  expect(playerProfileHistorySchema.safeParse({ ...history, matches: mixed }).success).toBe(false);
+  expect(metric(rows, 'adr').value).toBe(2100 / 22);
+});
+
+it('plots only the ten most recent matches in chronological order across all four trends', () => {
+  const matches = Array.from({ length: 11 }, (_, i) => ({ ...rows[0]!, map: i === 10 ? 'de_dust2' : i === 0 ? 'de_nuke' : 'de_mirage' }));
+  const chart = render(<ProfileTrends matches={matches}/>);
+  expect(chart.match(/<li /g)).toHaveLength(40);
+  expect(chart).not.toContain('Dust');
+  expect(chart.indexOf('Mirage')).toBeLessThan(chart.indexOf('Nuke'));
+});
+
+it('identifies the clock used to order profile style without inventing match dates', () => {
+  const panel = (ordering: 'PLAYED' | 'UPLOADED' | 'MIXED') => {
+    const empty = { primary: null, additional: [], situational: [], traits: {}, availability: 'INSUFFICIENT_DATA' as const };
+    const window = { ordering, matches: 3, comparisonMatches: 1, scopes: { MATCH: empty, T: empty, CT: empty } };
+    return render(<ProfileStylePanel style={{ version: 'profile-style@1', source: 'profile-style-source@1',
+      windows: { ALL: window, '10': window, '20': window } }} />);
+  };
+  expect(panel('UPLOADED')).toContain('Дата загрузки');
+  expect(panel('PLAYED')).toContain('Дата игры');
+  expect(panel('MIXED')).toContain('Если дата игры неизвестна');
 });

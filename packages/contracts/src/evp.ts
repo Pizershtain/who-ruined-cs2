@@ -58,7 +58,7 @@ export const evpReportBindingSchema = z.object({
 
 const evpEvidenceSchema = z.object({
   eventIds: z.array(idSchema).max(512),
-  roundIds: z.array(idSchema).max(128),
+  roundIds: z.array(idSchema),
   quality: evpEvidenceQualitySchema,
 }).strict();
 

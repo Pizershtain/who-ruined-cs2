@@ -1,4 +1,4 @@
-import type { AuthRegistrationInput, AuthTokensDto, AuthUserDto } from '@who-ruined/contracts';
+import type { AuthSteamFinish, AuthLoginChange, AuthRegistrationInput, AuthTokensDto, AuthUserDto } from '@who-ruined/contracts';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { authApi } from './api.js';
 import { browserCoordination, type SessionEvent } from './coordination.js';
@@ -154,8 +154,15 @@ export class AuthSession {
     return this.start('register', () => this.api.register(input));
   }
 
-  finishSteam(state: string, claim: boolean): Promise<boolean> {
-    return this.start('steam', () => this.api.steamFinish(state, claim));
+  finishSteam(input: AuthSteamFinish): Promise<boolean> {
+    return this.start('steam', () => this.api.steamFinish(input));
+  }
+
+  async changeLogin(input: AuthLoginChange): Promise<boolean> {
+    const userId = this.snapshot.user?.id;
+    const token = await this.withAccess(async access => access);
+    if (!userId || userId !== this.snapshot.user?.id) throw new ApiClientError('UNAUTHENTICATED', 401);
+    return this.start('steam', () => this.api.changeLogin(input, token));
   }
 
   retryDeadline(action: SessionAction) {

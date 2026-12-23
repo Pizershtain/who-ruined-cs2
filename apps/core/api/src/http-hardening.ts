@@ -1,3 +1,4 @@
+import { publicationObserver } from './application/stored-match-access.js';
 import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
@@ -25,13 +26,15 @@ export function configureApiHttp(app: NestExpressApplication, config: ApiRuntime
       reject(response, 403, 'ORIGIN_NOT_ALLOWED', 'Источник браузерного запроса не разрешён.');
       return;
     }
-    next();
+    if (request.method !== 'GET') return next();
+    publicationObserver.run(fingerprint => response.setHeader('X-Match-Publication', fingerprint), next);
   });
   app.useBodyParser('json', { limit: config.jsonBodyBytes, strict: true });
   app.useBodyParser('urlencoded', { limit: config.jsonBodyBytes, extended: false, parameterLimit: 32 });
   app.enableCors({
     origin(origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) { callback(null, !origin || config.corsOrigins.has(origin)); },
     methods: ['GET','POST','DELETE','OPTIONS'],
+    exposedHeaders: ['X-Match-Publication'],
     allowedHeaders: ['content-type','accept'],
     credentials: false,
     maxAge: 600

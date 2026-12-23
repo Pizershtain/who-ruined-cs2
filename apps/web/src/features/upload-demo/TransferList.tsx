@@ -54,7 +54,7 @@ function AcceptedTransfer({ entry, result }: { entry: Transfer; result: MatchUpl
   const common = useTranslation().t;
   const { t: jobText } = useTranslation('job');
   const client = useQueryClient();
-  const job = useAnalysisJob(result.jobId, result.reuseStatus !== 'RESULT_READY');
+  const job = useAnalysisJob(result.jobId);
   const status = job.data?.matchId === result.matchId ? job.data.status : undefined;
   const ready = result.reuseStatus === 'RESULT_READY' || status === 'COMPLETED' || status === 'PARTIAL';
   const stopped = status === 'FAILED' || status === 'CANCELLED';
@@ -66,15 +66,15 @@ function AcceptedTransfer({ entry, result }: { entry: Transfer; result: MatchUpl
 
   return <>
     <div className="demo-filename">
-      <strong><bdi>{entry.size == null ? displayMapName(entry.name) : entry.name}</bdi></strong>
-      <small>{entry.size == null ? t('steam-source', 'Steam match') : size(entry.size)} · {ready
+      <strong><bdi>{entry.name}</bdi></strong>
+      <small>{size(entry.size)} · {ready
         ? t('queue-available', 'Report available')
-        : status && (stopped || entry.size == null) ? statusLabel(status, common)
-        : entry.size == null ? statusLabel('QUEUED', common) : t('queue-sent', 'File transferred')}</small>
+        : status && stopped ? statusLabel(status, common)
+        : t('queue-sent', 'File transferred')}</small>
       {!ready && job.error && <small className="demo-error" role="alert">{errorMessage(job.error, common)}</small>}
     </div>
     <span className={ready ? 'pill success' : stopped ? 'pill demo-error' : 'pill warning'} role="status">
-      {ready || stopped || status === 'QUEUED' ? statusLabel(status ?? 'COMPLETED', common) : jobText('job-running', 'Processing')}
+      {status ? statusLabel(status, common) : ready ? t('queue-available', 'Report available') : jobText('job-running', 'Processing')}
     </span>
     <div className="demo-actions">
       {!ready && job.error && <button type="button" className="button secondary" disabled={job.isFetching} onClick={() => void job.refetch()}>{common('retry', 'Try again')}</button>}
@@ -96,15 +96,9 @@ function LocalTransfer({ entry, choose, reserved, full }: { entry: Transfer; cho
   const recovery = state.kind === 'failed' ? uploadRecovery(state.error) : null;
   const bad = state.kind === 'failed' || state.kind === 'rejected';
   const size = useFileSize();
-  const { t: matchText } = useTranslation('match');
   const invalidFile = state.kind === 'failed' && state.error instanceof ApiClientError && ['INVALID_DEMO', 'SIZE_LIMIT'].includes(state.error.code);
 
   function details() {
-    if ('source' in state && !(state.source instanceof File) && state.kind !== 'failed') {
-      const { teamSize, rounds } = state.source;
-      return <>{t('steam-source', 'Steam match')} · {teamSize != null && <><bdi>{teamSize} × {teamSize}</bdi> · </>}
-        {matchText('round-count', '{{count}} rounds', { count: rounds, defaultValue_one: '{{count}} round', defaultValue_other: '{{count}} rounds' })}</>;
-    }
     switch (state.kind) {
       case 'rejected':
         if (state.error === 'EMPTY_FILE') return t('empty-file', 'This file is empty. Save the demo again in CS2.');
@@ -130,16 +124,16 @@ function LocalTransfer({ entry, choose, reserved, full }: { entry: Transfer; cho
       case 'sending':
         if (progress?.sent) return t('upload-confirming', 'Upload sent. Waiting for the server…');
         if (progress?.total) return t('queue-progress', '{{sent}} of {{total}}', { sent: size(progress.loaded), total: size(progress.total) });
-        return entry.size != null ? size(entry.size) : statusLabel('QUEUED', common);
-      default: return entry.size != null ? size(entry.size) : statusLabel('QUEUED', common);
+        return size(entry.size);
+      default: return size(entry.size);
     }
   }
 
   return <>
     <div className="demo-filename">
-      <strong><bdi>{entry.size == null ? displayMapName(entry.name) : entry.name}</bdi></strong>
+      <strong><bdi>{entry.name}</bdi></strong>
       <small className={bad ? 'demo-error' : undefined} role={bad ? 'alert' : undefined}>{details()}</small>
-      {state.kind === 'sending' && entry.size != null && <progress max={1} value={fraction} aria-label={t('uploading', 'Uploading your demo…')}/>}
+      {state.kind === 'sending' && <progress max={1} value={fraction} aria-label={t('uploading', 'Uploading your demo…')}/>}
     </div>
     <span className={bad ? 'pill demo-error' : 'pill warning'} role="status">
       {bad ? t('queue-error', 'Not uploaded') : state.kind === 'cancelled' ? t('queue-cancelled', 'Stopped')
@@ -147,7 +141,7 @@ function LocalTransfer({ entry, choose, reserved, full }: { entry: Transfer; cho
         : fraction === undefined ? t('uploading', 'Uploading your demo…') : new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'percent' }).format(fraction)}
     </span>
     <div className="demo-actions">
-      {state.kind === 'sending' && entry.size != null && !progress?.sent && <>
+      {state.kind === 'sending' && !progress?.sent && <>
         <button type="button" className="button secondary" onClick={() => dialog.current?.showModal()}>{t('cancel-upload', 'Cancel upload')}</button>
         <dialog ref={dialog} className="demo-panel demo-cancel" aria-labelledby={titleId}>
           <h3 id={titleId}>{t('queue-cancel-title', 'Cancel upload of {{file}}?', { file: entry.name })}</h3>

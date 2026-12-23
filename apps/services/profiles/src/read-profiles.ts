@@ -30,9 +30,14 @@ export class ProfileQueries {
   history(steamId: string, limit: number, cursor: HistoryCursor | null) {
     return this.store.read(async tx => {
       const rows = await this.store.history(tx, steamId, limit + 1, cursor);
-      const matches = rows.slice(0, limit);
+      // Keep private aggregation inputs out of the public, versioned history.
+      const matches = rows.slice(0, limit).map(row => {
+        const player = { ...row.player };
+        delete player.styleSource;
+        return { ...row, player };
+      });
       return playerProfileHistorySchema.parse({
-        schemaVersion: 'player-profile-history@1', steamId, matches,
+        schemaVersion: 'player-profile-history@1', steamId, matches, snapshot: await this.store.historySnapshot(tx, steamId),
         nextCursor: rows.length > limit ? encodeHistoryCursor(historyCursor(matches[matches.length - 1]!)) : null,
       });
     });

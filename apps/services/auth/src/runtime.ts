@@ -48,6 +48,13 @@ export function readAuthConfig(env: NodeJS.ProcessEnv) {
   const refreshSeconds = boundedInteger(env, 'AUTH_REFRESH_SECONDS', 30 * 86400, 900, 90 * 86400);
   const idleSeconds = boundedInteger(env, 'AUTH_REFRESH_IDLE_SECONDS', 7 * 86400, 60, refreshSeconds);
   return {
+    faceit: {
+      clientId: env.FACEIT_CLIENT_ID?.trim(),
+      clientSecret: env.FACEIT_CLIENT_SECRET?.trim(),
+      redirectUri: new URL('/api/v1/auth/faceit/callback', origin).href,
+      dataOrigin: env.AUTH_FACEIT_DATA_ORIGIN || 'http://127.0.0.1:3003',
+    },
+    steamWebApiKey: env.STEAM_WEB_API_KEY?.trim(),
     local, lan, trustGateway, origin, bindHost, port: boundedInteger(env, 'AUTH_PORT', 3002, 1, 65535),
     keyFile: env.AUTH_SIGNING_KEY_FILE,
     accessSeconds: boundedInteger(env, 'AUTH_ACCESS_SECONDS', 720, 60, 900),

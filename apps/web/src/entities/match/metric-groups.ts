@@ -1,3 +1,4 @@
+import { matchKillCounts } from './adapter.js';
 import type { TFunction } from 'i18next';
 import type { PlayerMetrics } from './types.js';
 
@@ -47,10 +48,10 @@ export function metricGroups(t: TFunction<'match'>): MetricGroup[] {
     { id: 'clutches', label: t('metrics-clutches', 'Clutch wins & multi-kills'),
       note: t('metrics-clutch-note', 'Clutch wins are derived from recorded deaths and round wins. Survival and clutch coverage depend on the available participation data. A dash means unavailable, not zero.'), columns: [
       ...(['1v1', '1v2', '1v3', '1v4', '1v5'] as const).map(id => ({ id, label: id, value: (p: PlayerMetrics | undefined) => p?.analytics?.clutches[id] })),
-      { id: '2k', label: '2K', value: p => p?.analytics?.multiKills.two },
-      { id: '3k', label: '3K', value: p => p?.analytics?.multiKills.three },
-      { id: '4k', label: '4K', value: p => p?.analytics?.multiKills.four },
-      { id: '5k', label: '5K', value: p => p?.analytics?.multiKills.five },
+      { id: '2k', label: '2K', value: p => matchKillCounts(p)?.two },
+      { id: '3k', label: '3K', value: p => matchKillCounts(p)?.three },
+      { id: '4k', label: '4K', value: p => matchKillCounts(p)?.four },
+      { id: '5k', label: '5K', value: p => matchKillCounts(p)?.five },
     ] },
     { id: 'objectives', label: t('metrics-objectives', 'Bomb & equipment'), columns: [
       { id: 'plants', label: t('metrics-plants', 'Bomb plants'), value: p => p?.analytics?.bomb.plants },

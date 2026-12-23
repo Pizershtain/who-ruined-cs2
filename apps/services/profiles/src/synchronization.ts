@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
-  matchPublicationStateSchema, matchPublicationsSchema, type MatchPublications, type MatchPublicationState,
+  profileStyleRevision, profileStyleHeader, matchPublicationStateSchema, matchPublicationsSchema, type MatchPublications, type MatchPublicationState,
 } from '@who-ruined/contracts';
 import type { ProfileStore } from './store.js';
 
@@ -11,7 +11,7 @@ export class MatchPublicationClient {
 
   private async get(path: string, signal: AbortSignal): Promise<unknown> {
     const response = await fetch(new URL(path, this.origin), {
-      headers: { authorization: 'Bearer ' + this.token }, redirect: 'error',
+      headers: { authorization: 'Bearer ' + this.token, [profileStyleHeader]: String(profileStyleRevision) }, redirect: 'error',
       signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
     }).catch((cause: unknown) => { throw new PublicationConnectionError('PUBLICATION_CONNECTION_FAILED', { cause }); });
     if (!response.ok || !response.body) {

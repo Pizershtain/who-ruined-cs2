@@ -1,4 +1,6 @@
-import { profileSteamIdSchema } from '@who-ruined/contracts';
+import { z } from 'zod';
+import { authPlayerLinkInputSchema, profileSteamIdSchema, steamAvatarSchema } from '@who-ruined/contracts';
+import { boundedReply } from './provider-reply.js';
 import { AuthFault } from './fault.js';
 
 const steam = 'https://steamcommunity.com/openid/login';
@@ -50,26 +52,31 @@ export function steamCallback(query: string, browserKey: string) {
   return { key, params, mode };
 }
 
+// Display metadata never establishes identity and must not gate a valid OpenID login.
+export async function steamProfile(steamId: string, key: string | undefined, request: typeof fetch) {
+  if (!key) return {};
+  try {
+    const response = await request('https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?steamids=' + steamId, {
+      headers: { 'x-webapi-key': key }, redirect: 'error', signal: AbortSignal.timeout(2000),
+    });
+    const player = z.object({
+      steamid: z.literal(steamId),
+      personaname: authPlayerLinkInputSchema.shape.nickname.catch('').optional(),
+      avatarfull: steamAvatarSchema.catch('').optional(),
+    });
+    const body = z.object({ response: z.object({ players: z.tuple([player]) }) });
+    const [profile] = body.parse(JSON.parse(await boundedReply(response, 16_384))).response.players;
+    return {
+      ...(profile.personaname && { nickname: profile.personaname }),
+      ...(profile.avatarfull && { avatarUrl: profile.avatarfull }),
+    };
+  } catch {
+    return {};
+  }
+}
+
 async function readVerification(response: Response): Promise<boolean> {
-  const reader = response.body?.getReader();
-  if (!response.ok || !reader) {
-    await reader?.cancel();
-    throw new AuthFault('AUTH_UNAVAILABLE');
-  }
-  const decoder = new TextDecoder();
-  let length = 0;
-  let reply = '';
-  for (;;) {
-    const chunk = await reader.read();
-    if (chunk.done) break;
-    length += chunk.value.length;
-    if (length > 4096) {
-      await reader.cancel();
-      throw new AuthFault('AUTH_UNAVAILABLE');
-    }
-    reply += decoder.decode(chunk.value, { stream: true });
-  }
-  reply += decoder.decode();
+  const reply = await boundedReply(response, 4096);
   const lines = reply.split(/\r?\n/u);
   const valid = lines.filter(line => line.startsWith('is_valid:'));
   return lines.includes('ns:' + namespace) && valid.length === 1 && valid[0] === 'is_valid:true';

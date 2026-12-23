@@ -30,6 +30,26 @@ export function median(values: readonly number[]): number | null {
   return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
+function contributingRounds(row: Observation): string[] {
+  return ids([...(row.events?.map(event => event.roundId) ?? []), ...(row.evidenceRoundIds ?? [])]);
+}
+
+// Historical reports without a full index can only supply complete positive sets.
+// A truncated event list can still contain all rounds for a round-count metric.
+export function legacyRoleRounds(rows: PlayerStyleMeasurement[]): Record<string, string[]> {
+  const full: Record<string, string[]> = {};
+  for (const row of rows) {
+    if (!row.numerator) continue;
+    const counted = row.metricId.startsWith('weapon.active.rounds.') || row.metricId.startsWith('role.');
+    if (counted && row.coverage.roundIds?.length === row.numerator) {
+      full[row.metricId] = row.coverage.roundIds;
+    } else if (counted ? row.evidence.roundIds.length === row.numerator : !row.evidence.truncated) {
+      full[row.metricId] = row.evidence.roundIds;
+    }
+  }
+  return full;
+}
+
 export class Measurements {
   private readonly rows = new Map<string, Observation | { unavailable: PlayerStyleMeasurement['reason']; coverage?: Coverage; inapplicable?: boolean }>();
 
@@ -59,8 +79,17 @@ export class Measurements {
       ...(events ? { events } : {}), status: partial ? 'PARTIAL' : 'AVAILABLE' });
   }
 
-  finish(scope: PlayerStyleScope): PlayerStyleMeasurement[] {
-    return playerStyleRegistry.map(definition => this.measurement(definition, scope));
+  roleRounds(metrics: Iterable<string>): Record<string, string[]> {
+    const rounds: Record<string, string[]> = {};
+    for (const id of metrics) {
+      const row = this.rows.get(id);
+      if (row && !('unavailable' in row)) rounds[id] = row.numerator ? contributingRounds(row) : [];
+    }
+    return rounds;
+  }
+
+  finish(scope: PlayerStyleScope, definitions: readonly MetricDefinition[] = playerStyleRegistry): PlayerStyleMeasurement[] {
+    return definitions.map(definition => this.measurement(definition, scope));
   }
 
   private measurement(definition: MetricDefinition, scope: PlayerStyleScope): PlayerStyleMeasurement {
@@ -76,8 +105,8 @@ export class Measurements {
         evidence: { kind: 'NONE', eventIds: [], roundIds: [], truncated: false } };
     }
     const eventIds = ids(row.events?.map(event => event.id) ?? []);
-    const anchors = [...(row.events?.map(event => event.roundId) ?? []), ...(row.evidenceRoundIds ?? [])];
-    const roundIds = ids(anchors.length ? anchors : row.coverage?.roundIds ?? []);
+    const anchors = contributingRounds(row);
+    const roundIds = anchors.length ? anchors : ids(row.coverage?.roundIds ?? []);
     const status = row.status ?? 'AVAILABLE';
     return { ...base, source: row.source ?? base.source, rawValue: row.rawValue ?? row.numerator, numerator: row.numerator,
       denominator: row.denominator ?? null, availability: status,

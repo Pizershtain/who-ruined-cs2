@@ -75,7 +75,7 @@ function AccountProfile({ userId, displayName, logout }: { userId: string; displ
             signal: signal ?? AbortSignal.timeout(15_000),
             headers: input
               ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-              : { Authorization: `Bearer ${token}` },
+              : { Authorization: `Bearer ${token}`, Prefer: 'include="steam-avatar"' },
             ...(input ? { body: JSON.stringify(input) } : {}),
           },
           authPlayerLinkSchema,

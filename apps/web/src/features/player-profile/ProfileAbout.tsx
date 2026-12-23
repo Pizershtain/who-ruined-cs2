@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { authPlayerLinkInputSchema, type AuthPlayerLink, type AuthPlayerLinkInput } from '@who-ruined/contracts';
+import { useQueryClient } from '@tanstack/react-query';
+import { authAddPasswordSchema, authSteamUnlinkSchema, authPlayerLinkInputSchema, type AuthPlayerLink, type AuthPlayerLinkInput } from '@who-ruined/contracts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { steamProfileUrl } from '../../entities/match/player.js';
+import { FaceitSettings } from './FaceitSettings.js';
 import { ProfileSection } from './ProfileSection.js';
 import { errorMessage } from '../../shared/messages.js';
 import { ApiClientError } from '../../shared/api/transport.js';
@@ -48,10 +50,13 @@ export function ProfileAbout({
   const steam = linked ? steamProfileUrl(link.steamId) : null;
   const username = snapshot.user?.username;
   return (
-    <ProfileSection title={t('profile-steam', 'Steam link')} id="ac-about">
+    <ProfileSection title={common('account-heading', 'Who Ruined account')} id="ac-about">
       <div className="ac-duo">
         <div className="ac-panel ac-account">
           <div className="ac-actions">
+            {verified && link.avatarUrl && (
+              <img src={link.avatarUrl} alt="" width="56" height="56" referrerPolicy="no-referrer" />
+            )}
             <h3>
               {linked ? t('profile-linked-player', 'Linked player') : t('profile-link-player', 'Link a player')}
             </h3>
@@ -102,7 +107,7 @@ export function ProfileAbout({
               {t('steam', 'Steam profile')} ↗
             </a>
           )}
-          {verified && username && <SteamReplacement />}
+          {verified && <SteamLoginSettings key={username ?? ''} steamId={link.steamId} hasPassword={!!username} />}
           {!verified && (
             <>
               <p>
@@ -181,6 +186,7 @@ export function ProfileAbout({
             </p>
           )}
         </div>
+        {snapshot.user && <FaceitSettings key={snapshot.user.id} userId={snapshot.user.id} />}
         <div className="ac-panel ac-account">
           <h3>{t('profile-upload', 'Upload a demo')}</h3>
           <p>
@@ -196,4 +202,69 @@ export function ProfileAbout({
       </div>
     </ProfileSection>
   );
+}
+
+function SteamLoginSettings({ steamId, hasPassword }: { steamId: string; hasPassword: boolean }) {
+  const { t } = useTranslation();
+  const { t: playerText } = useTranslation('player');
+  const { session, snapshot } = useAuth();
+  const client = useQueryClient();
+  const [error, setError] = useState<unknown>(null);
+  const title = hasPassword
+    ? playerText('profile-link-remove', 'Unlink SteamID')
+    : t('auth-add-password', 'Add a username and password');
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const userId = snapshot.user?.id;
+    if (!userId || snapshot.busy) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const password = data.get('password');
+    const input = hasPassword
+      ? authSteamUnlinkSchema.safeParse({ steamId, password })
+      : authAddPasswordSchema.safeParse({ username: data.get('username'), password });
+    setError(null);
+    if (!input.success) {
+      setError(new ApiClientError('INVALID_REQUEST'));
+      return;
+    }
+    form.reset();
+    try {
+      if (!(await session.changeLogin(input.data))) {
+        setError(session.getSnapshot().error ?? new ApiClientError('RATE_LIMITED'));
+      } else if (hasPassword) {
+        await Promise.all([
+          client.invalidateQueries({ queryKey: ['auth-player-link', userId] }),
+          client.invalidateQueries({ queryKey: ['auth-faceit', userId] }),
+        ]);
+      }
+    } catch (reason) {
+      setError(reason);
+    }
+  }
+
+  return <>
+    {hasPassword && <SteamReplacement />}
+    <details>
+      <summary>{title}</summary>
+      <form onSubmit={submit} aria-busy={snapshot.busy}>
+        {hasPassword ? <p>{t('auth-steam-unlink-help', 'Confirm with your password. This Steam account will no longer sign you in.')}</p> : <>
+          <label htmlFor="steam-username">{t('auth-username', 'Username')}</label>
+          <input id="steam-username" name="username" dir="ltr" autoComplete="username" autoCapitalize="none"
+            spellCheck={false} required aria-describedby="steam-name-help" />
+          <p id="steam-name-help">{t('account-name-note', 'Use 3–32 Latin letters, digits, hyphens or underscores. Start with a letter or digit.')}</p>
+        </>}
+        <label htmlFor="steam-password">{t('auth-password', 'Password')}</label>
+        <input id="steam-password" name="password" type="password" maxLength={1024} required
+          autoComplete={hasPassword ? 'current-password' : 'new-password'} aria-describedby={hasPassword ? undefined : 'steam-password-help'} />
+        {!hasPassword && <p id="steam-password-help">{t('account-password-note', 'At least 12 characters.')}</p>}
+        {error != null && <p role="alert">{error instanceof ApiClientError && error.code === 'INVALID_REQUEST'
+          ? t('auth-invalid-input', 'Enter a valid username and password.') : steamErrorMessage(error, t)}</p>}
+        {error instanceof ApiClientError && error.code === 'STEAM_REAUTH_REQUIRED'
+          ? <SteamStartButton mode="LINK" disabled={snapshot.busy} />
+          : <button className="button secondary" type="submit" disabled={snapshot.busy}>{title}</button>}
+      </form>
+    </details>
+  </>;
 }

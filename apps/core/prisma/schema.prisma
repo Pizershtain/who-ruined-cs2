@@ -38,10 +38,29 @@ model Match {
   losingTeamId       String?
   jobs               Job[]
   reports            Report[]
+  importSources      MatchImportSource[]
 
   @@unique([fileSha256, parserVersion, normalizerVersion])
   @@index([createdAt])
   @@index([deletionState])
+}
+
+model UploadReservation {
+  id        String   @id
+  bytes     BigInt
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model MatchImportSource {
+  matchId         String
+  match           Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  provider        String
+  externalMatchId String?
+  startedAt       DateTime?
+
+  @@id([matchId, provider])
 }
 
 model Job {

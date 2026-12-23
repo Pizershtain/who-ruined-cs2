@@ -6,6 +6,7 @@ import { specializationAxis, useRadarLabels } from '../../entities/match/radar.j
 import type { PlayerProfile } from './api.js';
 import { axes, type Row } from './analytics/model.js';
 import { GroupedMetric, Metric, ProfileScope } from './metrics.js';
+import { ProfileStylePanel } from './ProfileStylePanel.js';
 import { ProfileRadar } from './ProfileRadar.js';
 import { ProfileTrends } from './ProfileTrends.js';
 import { ProfileSection } from './ProfileSection.js';
@@ -81,7 +82,7 @@ export function ProfileSummary({
             />
           </dl>
         ) : (
-          <SideStatistics side={side} matches={matches} total={profile.matchCount} />
+          <SideStatistics profile={profile} side={side} matches={matches} total={profile.matchCount} />
         )}
       </ProfileSection>
       <ProfileTrends matches={matches} />
@@ -227,6 +228,7 @@ export function ProfileSummary({
           </div>
         ))}
       </ProfileSection>
+      {profile.style && <ProfileStylePanel style={profile.style} />}
       <ProfileSection
         title={t('profile-playing-style', 'Playing profile')}
         subtitle={t('profile-radar-explanation', 'Contribution per round')}

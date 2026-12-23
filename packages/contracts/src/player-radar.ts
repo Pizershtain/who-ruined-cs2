@@ -98,7 +98,7 @@ const radarEvpAttributionSchema = z.object({
   }).strict()).max(16),
   evidenceQuality: evpEvidenceQualitySchema,
   evidenceEventIds: z.array(idSchema).max(512),
-  evidenceRoundIds: z.array(idSchema).max(128),
+  evidenceRoundIds: z.array(idSchema),
 }).strict();
 
 const radarMvpAttributionSchema = z.object({
@@ -109,7 +109,7 @@ const radarMvpAttributionSchema = z.object({
     familyFinalAttribution: finiteNumberSchema.positive(),
   }).strict()).min(1).max(6),
   evidenceEventIds: z.array(idSchema).max(512),
-  evidenceRoundIds: z.array(idSchema).max(128),
+  evidenceRoundIds: z.array(idSchema),
 }).strict();
 
 export const playerRadarAxisSchema = z.object({
@@ -128,7 +128,7 @@ export const playerRadarAxisSchema = z.object({
   evpAttribution: radarEvpAttributionSchema.nullable(),
   mvpAttribution: radarMvpAttributionSchema.nullable(),
   evidenceEventIds: z.array(idSchema).max(512),
-  evidenceRoundIds: z.array(idSchema).max(128),
+  evidenceRoundIds: z.array(idSchema),
   relatedH2Families: z.array(participationExplanationFamilySchema).max(6),
 }).strict();
 
@@ -267,7 +267,7 @@ const confirmedRadarValueSchema = z.object({
   rawValue: finiteNumberSchema.positive(),
   geometryValue: finiteNumberSchema.positive().max(1),
   evidenceEventIds: z.array(idSchema).min(1).max(512),
-  evidenceRoundIds: z.array(idSchema).min(1).max(128),
+  evidenceRoundIds: z.array(idSchema).min(1),
 }).strict();
 
 const radarConfirmedEvidenceSchema = z.object({

@@ -1,6 +1,10 @@
-import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { randomReportId } from '../features/upload-demo/index.js';
+import { errorMessage } from '../shared/messages.js';
+import { demoBuild } from '../shared/env.js';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { mapThumbnail, mapRadar } from '../shared/map-art.js';
+import { mapRadar } from '../shared/map-art.js';
 import './landing.css';
 
 const exampleRounds = 'AAAABABBBABAAABAAAA';
@@ -9,7 +13,18 @@ export function LandingPage() {
   const { t, i18n } = useTranslation('home');
   const common = useTranslation().t;
   const number = new Intl.NumberFormat(i18n.resolvedLanguage);
-  const backdrop = mapThumbnail('de_cache');
+  const navigate = useNavigate();
+  const example = useQuery({
+    queryKey: ['random-report'],
+    queryFn: ({ signal }) => randomReportId(signal),
+    enabled: false,
+    gcTime: 0,
+    retry: false,
+  });
+  async function openExample() {
+    const result = await example.refetch();
+    if (result.isSuccess && result.data) void navigate('/matches/' + encodeURIComponent(result.data));
+  }
   const radar = mapRadar('de_cache');
   return <div className="public-home">
     <section className="public-hero">
@@ -24,19 +39,16 @@ export function LandingPage() {
             <Link className="button secondary" to="/about">{common('nav-method', 'How it works')}</Link>
           </div>
         </div>
-        <a className="public-example" href="#example-report" onClick={event => {
-          event.preventDefault();
-          const section = document.getElementById('example-report');
-          section?.focus({ preventScroll: true });
-          section?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-        }}>
-          {backdrop && <img alt="" width="54" height="34" src={backdrop}/>}
-          <strong><bdi>Cache</bdi></strong><bdi dir="ltr">{number.format(13)} : {number.format(6)}</bdi>
-          <span>{t('landing-sample', 'Example report')} <span aria-hidden="true">→</span></span>
-        </a>
+        {demoBuild ? <Link className="public-example" to="/preview">{t('landing-sample', 'Example report')} →</Link> : <>
+          <button type="button" className="public-example" disabled={example.isFetching} onClick={() => void openExample()}>
+            <span>{example.isFetching ? common('loading', 'Loading…') : t('landing-sample', 'Example report')} <span aria-hidden="true">→</span></span>
+          </button>
+          {!example.isFetching && example.isError && <p role="alert">{errorMessage(example.error, common)}</p>}
+          {!example.isFetching && example.isSuccess && example.data === null && <p role="status">{t('recent-empty', 'No reports yet')}</p>}
+        </>}
       </div>
     </section>
-    <section className="container public-overview" id="example-report" tabIndex={-1}>
+    <section className="container public-overview">
       <span className="public-label">{t('landing-sample', 'Example report')}</span>
       <h2>{t('landing-overview', 'What the match reveals')}</h2>
       <div className="public-features">

@@ -22,9 +22,7 @@
   max-width: 100%; margin-top: 2.875rem; background: var(--panel-base); border: 1px solid var(--text-2); border-radius: 10px;
   padding: .75rem 1.1875rem; display: flex; align-items: center; gap: 1.125rem; font-size: .8125rem; line-height: 1.4; color: var(--text-2);
 }
-.public-example img { border-radius: 5px; object-fit: cover; }
-.public-example > bdi { color: var(--accent); font-weight: 750; font-size: 1.125rem; white-space: nowrap; }
-.public-example strong { color: var(--text); font-size: 1rem; }
+.public-example:enabled, a.public-example { cursor: pointer; }
 .public-example:hover { color: var(--accent); border-color: currentColor; }
 .public-example span span { display: inline-block; }
 .public-example:dir(rtl) span span { transform: scaleX(-1); }
@@ -68,9 +66,6 @@
   .public-actions { margin-top: 1.5rem; gap: .5rem; }
   .public-actions .button { font-size: .875rem; padding-inline: .875rem; min-height: 2.8125rem; }
   .public-example { margin-top: 2rem; gap: .75rem; padding: .65rem .875rem; font-size: .8125rem; }
-  .public-example img { width: 42px; height: 30px; }
-  .public-example strong { font-size: .875rem; }
-  .public-example > bdi { font-size: 1rem; }
   .public-overview { padding-block: 2.25rem 2.875rem; }
   .public-overview h2 { font-size: 1.8125rem; line-height: 1.1; margin: .5rem 0 1.375rem; }
   .public-features { grid-template-columns: minmax(0,1fr); }

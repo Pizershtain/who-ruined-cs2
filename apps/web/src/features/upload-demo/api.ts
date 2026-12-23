@@ -46,3 +46,23 @@ export function getMatches(signal: AbortSignal, cursor?: string): Promise<MatchL
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
   return request(`/api/v1/matches${query}`, { signal }, matchesSchema);
 }
+
+// Select uniformly across pages without downloading any match artifacts.
+export async function randomReportId(signal: AbortSignal): Promise<string | null> {
+  const seen = new Set<string>();
+  const cursors = new Set<string>();
+  let cursor: string | undefined;
+  let selected: string | null = null;
+  do {
+    const page = await getMatches(signal, cursor);
+    for (const { id, status } of page.items) {
+      if ((status !== 'COMPLETED' && status !== 'PARTIAL') || seen.has(id)) continue;
+      seen.add(id);
+      if (Math.random() < 1 / seen.size) selected = id;
+    }
+    cursor = page.nextCursor;
+    if (cursor && cursors.has(cursor)) throw new ApiClientError('INVALID_RESPONSE');
+    if (cursor) cursors.add(cursor);
+  } while (cursor);
+  return selected;
+}

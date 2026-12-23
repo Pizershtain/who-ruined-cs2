@@ -43,3 +43,9 @@ export function presentAnalytics(match: MatchData, source: AnalyticsDto): MatchA
     moments: null, roundImpact: null, insights: null,
   };
 }
+
+/** Only legacy responses lack the MATCH projection. Never fall back for a null bucket. */
+export function matchKillCounts(player?: PlayerMetrics) {
+  const stats = player?.analytics;
+  return stats?.matchMultiKills?.counts ?? stats?.multiKills;
+}

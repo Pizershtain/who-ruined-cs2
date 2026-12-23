@@ -6,6 +6,8 @@ export const authErrorCodeSchema = z.enum([
   'INVALID_CREDENTIALS', 'UNAUTHENTICATED', 'SESSION_EXPIRED', 'AUTH_ORIGIN_NOT_ALLOWED',
   'RATE_LIMITED', 'AUTH_UNAVAILABLE', 'INVALID_REQUEST', 'NOT_FOUND', 'SIZE_LIMIT',
   'REQUEST_TIMEOUT', 'REQUEST_URI_TOO_LONG', 'USERNAME_TAKEN',
+  'FACEIT_FLOW_INVALID', 'FACEIT_LINK_CONFLICT', 'FACEIT_UNAVAILABLE',
+  'STEAM_SIGNUP_REQUIRED', 'STEAM_REAUTH_REQUIRED', 'LAST_LOGIN_METHOD',
   'STEAM_LINK_REQUIRED', 'STEAM_LINK_CONFLICT', 'STEAM_FLOW_INVALID',
 ]);
 export type AuthErrorCode = z.infer<typeof authErrorCodeSchema>;
@@ -51,6 +53,9 @@ export const authPlayerLinkInputSchema = z.object({
 }).strict();
 export type AuthPlayerLinkInput = z.infer<typeof authPlayerLinkInputSchema>;
 
+export const steamAvatarSchema = z.string().max(256).regex(
+  /^https:\/\/avatars\.(?:(?:cdn|fastly|akamai|cloudflare)\.)?steamstatic\.com\/[a-f0-9]{40}(?:_full|_medium)?\.jpg$/u,
+);
 const playerLinkVersion = z.literal('auth-player-link@1');
 export const authPlayerLinkSchema = z.union([
   z.object({ schemaVersion: playerLinkVersion, state: z.literal('UNLINKED') }).strict(),
@@ -64,6 +69,7 @@ export const authPlayerLinkSchema = z.union([
     schemaVersion: z.literal('auth-player-link@2'),
     state: z.literal('LINKED'),
     source: z.literal('STEAM'),
+    avatarUrl: steamAvatarSchema.optional(),
     verificationStatus: z.literal('VERIFIED'),
   }),
 ]);
@@ -76,7 +82,14 @@ export const authSteamStartSchema = z.discriminatedUnion('mode', [
 ]);
 export type AuthSteamStart = z.infer<typeof authSteamStartSchema>;
 export const authSteamStateSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/u);
-export const authSteamFinishSchema = z.strictObject({ state: authSteamStateSchema, claim: z.boolean() });
+export const authSteamFinishSchema = z.discriminatedUnion('claim', [
+  z.strictObject({ state: authSteamStateSchema, claim: z.literal(false), create: z.literal(true).optional() }),
+  z.strictObject({ state: authSteamStateSchema, claim: z.literal(true), accountId: z.uuid() }),
+]);
+export type AuthSteamFinish = z.infer<typeof authSteamFinishSchema>;
+export const authAddPasswordSchema = authRegistrationSchema.pick({ username: true, password: true });
+export const authSteamUnlinkSchema = z.strictObject({ steamId: profileSteamIdSchema, password: authLoginSchema.shape.password });
+export type AuthLoginChange = z.infer<typeof authAddPasswordSchema> | z.infer<typeof authSteamUnlinkSchema>;
 export const authSteamRedirectSchema = z.strictObject({
   url: z.string().regex(/^https:\/\/steamcommunity\.com\/openid\/login\?/u),
 });

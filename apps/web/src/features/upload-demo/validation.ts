@@ -7,3 +7,4 @@ export function validateDemo(file: Pick<File, 'name' | 'size'>): 'INVALID_DEMO' 
   return null;
 }
 
+export { steamShareLink as steamLink } from '@who-ruined/contracts';

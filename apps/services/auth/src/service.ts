@@ -1,11 +1,12 @@
 import { hash, verify } from '@node-rs/argon2';
-import { authUsernameSchema, type AuthPlayerLink, type AuthPlayerLinkInput, type AuthRegistrationInput, type AuthTokensDto, type AuthUserDto } from '@who-ruined/contracts';
+import { authUsernameSchema, type AuthPlayerLink, type AuthPlayerLinkInput, type AuthRegistrationInput, type AuthSteamFinish, type AuthLoginChange, type AuthTokensDto, type AuthUserDto } from '@who-ruined/contracts';
 import { Prisma, type PrismaClient } from '../generated/client/index.js';
+import { FaceitAccounts } from './faceit-accounts.js';
 import { AuthFault } from './fault.js';
 import type { AuthConfig } from './runtime.js';
 import { newRefreshToken, secretDigest, signAccess, tokenKeyId, verifyAccess } from './tokens.js';
 import type { KeyObject } from 'node:crypto';
-import { readSteamFlowKey, steamCallback, steamFlowLifetime, steamSignIn, verifySteamAssertion } from './steam-openid.js';
+import { readSteamFlowKey, steamCallback, steamFlowLifetime, steamProfile, steamSignIn, verifySteamAssertion } from './steam-openid.js';
 
 const userInclude = { password: { select: { username: true } } } as const;
 type User = Prisma.AuthUserGetPayload<{ include: typeof userInclude }>;
@@ -20,7 +21,7 @@ function publicUser(user: User): AuthUserDto {
 }
 
 const unlinkedPlayer = { schemaVersion: 'auth-player-link@1', state: 'UNLINKED' } as const;
-const playerLinkFields = { steamId: true, nickname: true, source: true, verificationStatus: true } as const;
+const playerLinkFields = { avatarUrl: true, steamId: true, nickname: true, source: true, verificationStatus: true } as const;
 const registrationsPerIpPerMinute = 5;
 const steamProvider = 'steam';
 
@@ -35,7 +36,7 @@ async function lockSteamIdentity(tx: Prisma.TransactionClient, steamId: string) 
 function playerLinkDto(link: Pick<Prisma.AuthPlayerLinkGetPayload<object>, keyof typeof playerLinkFields>): AuthPlayerLink {
   const { steamId, nickname, verificationStatus } = link;
   return verificationStatus === 'VERIFIED'
-    ? { schemaVersion: 'auth-player-link@2', state: 'LINKED', steamId, nickname, source: 'STEAM', verificationStatus }
+    ? { schemaVersion: 'auth-player-link@2', state: 'LINKED', steamId, nickname, source: 'STEAM', verificationStatus, ...(link.avatarUrl && { avatarUrl: link.avatarUrl }) }
     : { schemaVersion: 'auth-player-link@1', state: 'LINKED', steamId, nickname, source: 'MANUAL', verificationStatus };
 }
 
@@ -54,22 +55,24 @@ async function countAttempt(tx: Prisma.TransactionClient, key: string) {
 }
 
 export class AuthService {
+  readonly faceit: FaceitAccounts;
   private readonly issuer: string;
 
   private constructor(
     private readonly db: PrismaClient, private readonly config: AuthConfig, private readonly keys: Keys,
     private readonly kid: string, private readonly dummyHash: string, private readonly now: () => Date,
-    private readonly argon: { inUse: number }, private readonly steamFetch: typeof fetch,
+    private readonly argon: { inUse: number }, private readonly providerFetch: typeof fetch,
   ) {
+    this.faceit = new FaceitAccounts(db, config, (token, tx) => this.activeSession(token, tx), now, providerFetch);
     this.issuer = new URL('/api/v1/auth', config.origin).href;
   }
 
-  static async create(db: PrismaClient, config: AuthConfig, keys: Keys, now = () => new Date(), steamFetch = fetch): Promise<AuthService> {
-    return new AuthService(db, config, keys, await tokenKeyId(keys.publicKey), await hash(newRefreshToken(), config.passwordCost), now, { inUse: 0 }, steamFetch);
+  static async create(db: PrismaClient, config: AuthConfig, keys: Keys, now = () => new Date(), providerFetch = fetch): Promise<AuthService> {
+    return new AuthService(db, config, keys, await tokenKeyId(keys.publicKey), await hash(newRefreshToken(), config.passwordCost), now, { inUse: 0 }, providerFetch);
   }
 
   forLoopback(config: AuthConfig): AuthService {
-    return new AuthService(this.db, config, this.keys, this.kid, this.dummyHash, this.now, this.argon, this.steamFetch);
+    return new AuthService(this.db, config, this.keys, this.kid, this.dummyHash, this.now, this.argon, this.providerFetch);
   }
 
   async authenticateWithPassword(username: string, password: string, ip: string): Promise<Issued> {
@@ -98,17 +101,9 @@ export class AuthService {
   }
 
   async register(input: AuthRegistrationInput, ip: string): Promise<Issued> {
-    const source = await countAttempt(this.db, 'register:ip:' + ip);
-    if (source.attempts > Math.min(registrationsPerIpPerMinute, this.config.perIp)) {
-      throw new AuthFault('RATE_LIMITED', source.retryAfter);
-    }
-    if (this.argon.inUse >= this.config.argonSlots) throw new AuthFault('RATE_LIMITED', 1);
-    this.argon.inUse++;
-    try {
-      const username = authUsernameSchema.parse(input.username);
-      const passwordHash = await hash(input.password, this.config.passwordCost);
+    return this.withNewPassword(input, ip, (username, passwordHash) => {
       const steamId = input.steamId;
-      return await this.db.$transaction(async tx => {
+      return this.db.$transaction(async tx => {
         if (steamId) {
           await lockSteamIdentity(tx, steamId);
           await this.assertSteamIdUnverified(tx, steamId);
@@ -123,6 +118,23 @@ export class AuthService {
         });
         return this.startSession(tx, user);
       });
+    });
+  }
+
+  private async withNewPassword(
+    input: Pick<AuthRegistrationInput, 'username' | 'password'>, ip: string,
+    save: (username: string, passwordHash: string) => Promise<Issued>,
+  ) {
+    const source = await countAttempt(this.db, 'register:ip:' + ip);
+    if (source.attempts > Math.min(registrationsPerIpPerMinute, this.config.perIp)) {
+      throw new AuthFault('RATE_LIMITED', source.retryAfter);
+    }
+    if (this.argon.inUse >= this.config.argonSlots) throw new AuthFault('RATE_LIMITED', 1);
+    this.argon.inUse++;
+    try {
+      const username = authUsernameSchema.parse(input.username);
+      const passwordHash = await hash(input.password, this.config.passwordCost);
+      return await save(username, passwordHash);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
         && Array.isArray(error.meta?.target) && error.meta.target.includes('username')) {
@@ -132,6 +144,59 @@ export class AuthService {
     } finally {
       this.argon.inUse--;
     }
+  }
+
+  async changeLogin(accessToken: string, input: AuthLoginChange, ip: string, refreshToken: string | null): Promise<Issued> {
+    if (!refreshToken) throw new AuthFault('UNAUTHENTICATED');
+    const session = await this.activeSession(accessToken);
+    const lockSession = async (tx: Prisma.TransactionClient) => {
+      const current = await this.activeSession(accessToken, tx);
+      const token = await tx.authRefreshToken.findUnique({ where: { digest: this.refreshDigest(refreshToken) } });
+      if (!token || token.usedAt || token.sessionId !== current.id) throw new AuthFault('UNAUTHENTICATED');
+      return current;
+    };
+    if ('username' in input) {
+      this.requireRecentSteam(session);
+      return this.withNewPassword(input, ip, (username, passwordHash) => this.db.$transaction(async tx => {
+        const current = await lockSession(tx);
+        this.requireRecentSteam(current);
+        const identity = await tx.authExternalIdentity.findFirst({ where: { userId: current.userId, provider: steamProvider } });
+        if (!identity) throw new AuthFault('STEAM_LINK_CONFLICT');
+        await tx.authPassword.create({ data: { userId: current.userId, username, passwordHash } });
+        return this.replaceSessions(tx, { ...current.user, password: { username } });
+      }));
+    }
+
+    if (!session.user.password) throw new AuthFault('LAST_LOGIN_METHOD');
+    const credential = await this.verifyPassword(session.user.password.username, input.password, ip);
+    return this.db.$transaction(async tx => {
+      await lockSteamIdentity(tx, input.steamId);
+      const { user, userId } = await lockSession(tx);
+      const password = await tx.authPassword.findUnique({ where: { userId } });
+      if (!password || credential.userId !== userId || password.passwordHash !== credential.passwordHash) {
+        throw new AuthFault('INVALID_CREDENTIALS');
+      }
+      const removed = await tx.authExternalIdentity.deleteMany({
+        where: { userId, provider: steamProvider, providerUserId: input.steamId },
+      });
+      const link = await tx.authPlayerLink.deleteMany({
+        where: { userId, steamId: input.steamId, verificationStatus: 'VERIFIED', source: 'STEAM' },
+      });
+      if (removed.count !== 1 || link.count !== 1) throw new AuthFault('STEAM_LINK_CONFLICT');
+      return this.replaceSessions(tx, user);
+    });
+  }
+
+  private requireRecentSteam(session: { user: User; steamVerifiedAt: Date | null }) {
+    if (session.user.password) throw new AuthFault('STEAM_LINK_CONFLICT');
+    if (!session.steamVerifiedAt || later(session.steamVerifiedAt, steamFlowLifetime) <= this.now()) {
+      throw new AuthFault('STEAM_REAUTH_REQUIRED');
+    }
+  }
+
+  private async replaceSessions(tx: Prisma.TransactionClient, user: User, steamVerifiedAt: Date | null = null) {
+    await tx.authSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: this.now() } });
+    return this.startSession(tx, user, steamVerifiedAt);
   }
 
   private async assertSteamIdUnverified(tx: Prisma.TransactionClient, steamId: string) {
@@ -181,17 +246,18 @@ export class AuthService {
     const rows = await this.db.authSteamFlow.updateManyAndReturn({ where, data: { claimedAt: now }, select: { expiresAt: true } });
     const flow = rows[0];
     if (!flow) throw new AuthFault('STEAM_FLOW_INVALID');
-    const steamId = await verifySteamAssertion(params, this.config.origin, key.state, now, flow.expiresAt, this.steamFetch);
+    const steamId = await verifySteamAssertion(params, this.config.origin, key.state, now, flow.expiresAt, this.providerFetch);
+    const profile = await steamProfile(steamId, this.config.steamWebApiKey, this.providerFetch);
     const verified = await this.db.authSteamFlow.updateMany({
-      where: { ...this.steamFlowWhere(key), claimedAt: now }, data: { steamId },
+      where: { ...this.steamFlowWhere(key), claimedAt: now }, data: { steamId, ...profile },
     });
     if (verified.count !== 1) throw new AuthFault('STEAM_FLOW_INVALID');
     return { result: 'ready', state: key.state } as const;
   }
 
-  async finishSteam(browserKey: string, state: string, claim: boolean, refreshToken: string | null): Promise<Issued> {
+  async finishSteam(browserKey: string, input: AuthSteamFinish, refreshToken: string | null): Promise<Issued> {
     const key = readSteamFlowKey(browserKey);
-    if (key.state !== state) throw new AuthFault('STEAM_FLOW_INVALID');
+    if (key.state !== input.state) throw new AuthFault('STEAM_FLOW_INVALID');
     const where = this.steamFlowWhere(key);
     return this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT digest FROM "AuthSteamFlow" WHERE digest = ${where.digest} FOR UPDATE`;
@@ -201,9 +267,11 @@ export class AuthService {
       await lockSteamIdentity(tx, steamId);
       if (flow.expiresAt <= this.now()) throw new AuthFault('STEAM_FLOW_INVALID');
       const identity = await tx.authExternalIdentity.findUnique({ where: steamIdentity(steamId) });
+      const create = !input.claim && input.create;
+      if (create && (flow.userId || identity)) throw new AuthFault('STEAM_LINK_CONFLICT');
       let user: User;
-      if (flow.userId || claim) {
-        user = await this.confirmSteamLink(tx, flow, steamId, claim, refreshToken, identity?.userId);
+      if (flow.userId || input.claim) {
+        user = await this.confirmSteamLink(tx, flow, steamId, input.claim ? input.accountId : null, refreshToken, identity?.userId);
       } else if (identity) {
         await tx.$queryRaw`SELECT id FROM "AuthUser" WHERE id = ${identity.userId}::uuid FOR UPDATE`;
         const current = await tx.authExternalIdentity.findUnique({ where: steamIdentity(steamId), select: { userId: true } });
@@ -212,26 +280,39 @@ export class AuthService {
         if (!owner || owner.status !== 'ACTIVE') throw new AuthFault('UNAUTHENTICATED');
         user = owner;
       } else {
-        if (await tx.authPlayerLink.findFirst({ where: { steamId }, select: { userId: true } })) {
-          throw new AuthFault('STEAM_LINK_REQUIRED');
+        if (!create) {
+          // A manual match suggests an existing account but never reserves a Steam identity.
+          const manual = await tx.authPlayerLink.findFirst({
+            where: { steamId, verificationStatus: 'UNVERIFIED' }, select: { userId: true },
+          });
+          throw new AuthFault(manual ? 'STEAM_LINK_REQUIRED' : 'STEAM_SIGNUP_REQUIRED');
         }
-        user = await tx.authUser.create({ data: { displayName: 'Steam ' + steamId }, include: userInclude });
-        await this.saveSteamIdentity(tx, user.id, steamId, user.displayName);
+        user = await tx.authUser.create({ data: { displayName: flow.nickname ?? 'Steam ' + steamId }, include: userInclude });
+        await this.saveSteamIdentity(tx, user.id, steamId, user.displayName, flow.avatarUrl);
       }
+      if (identity && (flow.nickname || flow.avatarUrl)) {
+        await tx.authPlayerLink.updateMany({
+          where: { userId: user.id, steamId, verificationStatus: 'VERIFIED' },
+          data: { ...(flow.nickname && { nickname: flow.nickname }), ...(flow.avatarUrl && { avatarUrl: flow.avatarUrl }) },
+        });
+      }
+      if (flow.expiresAt <= this.now()) throw new AuthFault('STEAM_FLOW_INVALID');
       await tx.authSteamFlow.delete({ where: { digest: flow.digest } });
-      return this.startSession(tx, user);
+      if (!identity && (flow.userId || input.claim)) return this.replaceSessions(tx, user, flow.claimedAt);
+      return this.startSession(tx, user, flow.claimedAt);
     });
   }
 
   private async confirmSteamLink(
-    tx: Prisma.TransactionClient, flow: { userId: string | null; sessionId: string | null; replacesId: string | null },
-    steamId: string, claim: boolean, refreshToken: string | null, confirmedOwner: string | undefined,
+    tx: Prisma.TransactionClient, flow: Prisma.AuthSteamFlowGetPayload<object>,
+    steamId: string, claimAccount: string | null, refreshToken: string | null, confirmedOwner: string | undefined,
   ): Promise<User> {
-    if (!refreshToken || (claim && flow.userId)) throw new AuthFault('UNAUTHENTICATED');
+    if (!refreshToken || (claimAccount && flow.userId)) throw new AuthFault('UNAUTHENTICATED');
     const digest = this.refreshDigest(refreshToken);
     const token = await tx.authRefreshToken.findUnique({ where: { digest }, select: { session: { select: { userId: true } } } });
     if (!token) throw new AuthFault('UNAUTHENTICATED');
     const { userId } = token.session;
+    if (claimAccount && userId !== claimAccount) throw new AuthFault('UNAUTHENTICATED');
     await tx.$queryRaw`SELECT id FROM "AuthUser" WHERE id = ${userId}::uuid FOR UPDATE`;
     const current = await this.lockRefresh(tx, digest);
     if (!current || current.usedAt || !usable(current.session, this.now()) || current.session.user.status !== 'ACTIVE'
@@ -241,30 +322,26 @@ export class AuthService {
     const link = await tx.authPlayerLink.findUnique({ where: { userId } });
     if ((confirmedOwner && confirmedOwner !== userId)
       || (flow.replacesId && (link?.verificationStatus !== 'VERIFIED' || link.steamId !== flow.replacesId || !current.session.user.password))
-      || (!flow.replacesId && link?.verificationStatus === 'VERIFIED' && link.steamId !== steamId)
-      || (claim && link?.steamId !== steamId)) {
+      || (!flow.replacesId && link && link.steamId !== steamId)) {
       throw new AuthFault('STEAM_LINK_CONFLICT');
     }
     const user = current.session.user;
     if (!confirmedOwner) {
-      if (link?.steamId !== steamId && await tx.authPlayerLink.findFirst({ where: { steamId }, select: { userId: true } })) {
-        throw new AuthFault('STEAM_LINK_CONFLICT');
-      }
       if (flow.replacesId) {
         const removed = await tx.authExternalIdentity.deleteMany({
           where: { userId, provider: steamProvider, providerUserId: flow.replacesId },
         });
         if (removed.count !== 1) throw new AuthFault('STEAM_LINK_CONFLICT');
-        await tx.authSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: this.now() } });
       }
-      await this.saveSteamIdentity(tx, userId, steamId, link?.nickname ?? user.displayName);
+      const nickname = flow.nickname ?? (link?.steamId === steamId ? link.nickname : 'Steam ' + steamId);
+      await this.saveSteamIdentity(tx, userId, steamId, nickname, flow.avatarUrl);
     }
     return user;
   }
 
-  private async saveSteamIdentity(tx: Prisma.TransactionClient, userId: string, steamId: string, nickname: string) {
+  private async saveSteamIdentity(tx: Prisma.TransactionClient, userId: string, steamId: string, nickname: string, avatarUrl: string | null) {
     await tx.authExternalIdentity.create({ data: { userId, provider: steamProvider, providerUserId: steamId } });
-    const link = { steamId, nickname, source: 'STEAM', verificationStatus: 'VERIFIED' } as const;
+    const link = { steamId, nickname, avatarUrl, source: 'STEAM', verificationStatus: 'VERIFIED' } as const;
     await tx.authPlayerLink.upsert({ where: { userId }, create: { userId, ...link }, update: link });
   }
 
@@ -283,10 +360,10 @@ export class AuthService {
     });
   }
 
-  private async startSession(tx: Prisma.TransactionClient, user: User): Promise<Issued> {
+  private async startSession(tx: Prisma.TransactionClient, user: User, steamVerifiedAt: Date | null = null): Promise<Issued> {
     const now = this.now();
     const session = await tx.authSession.create({ data: {
-      userId: user.id, expiresAt: later(now, this.config.refreshSeconds), idleExpiresAt: later(now, this.config.idleSeconds),
+      userId: user.id, steamVerifiedAt, expiresAt: later(now, this.config.refreshSeconds), idleExpiresAt: later(now, this.config.idleSeconds),
     } });
     return this.mint(tx, user, session, now);
   }
@@ -372,10 +449,11 @@ export class AuthService {
     return publicUser((await this.activeSession(accessToken)).user);
   }
 
-  async readPlayerLink(accessToken: string): Promise<AuthPlayerLink> {
+  async readPlayerLink(accessToken: string, includeAvatar = false): Promise<AuthPlayerLink> {
     const { userId } = await this.activeSession(accessToken);
     const link = await this.db.authPlayerLink.findUnique({ where: { userId }, select: playerLinkFields });
-    return link ? playerLinkDto(link) : unlinkedPlayer;
+    // Older clients strictly decode @2. Only send the optional field to clients that request it.
+    return link ? playerLinkDto({ ...link, avatarUrl: includeAvatar ? link.avatarUrl : null }) : unlinkedPlayer;
   }
 
   savePlayerLink(accessToken: string, input: AuthPlayerLinkInput): Promise<AuthPlayerLink> {
@@ -414,6 +492,9 @@ export class AuthService {
     ) AND "expiresAt" <= now()`;
     await this.db.$executeRaw`DELETE FROM "AuthSession" WHERE id IN (
       SELECT id FROM "AuthSession" WHERE "expiresAt" <= now() ORDER BY "expiresAt" LIMIT 200
+    )`;
+    await this.db.$executeRaw`DELETE FROM "AuthFaceitFlow" WHERE digest IN (
+      SELECT digest FROM "AuthFaceitFlow" WHERE "expiresAt" <= now() ORDER BY "expiresAt" LIMIT 200
     )`;
     await this.db.$executeRaw`DELETE FROM "AuthSteamFlow" WHERE digest IN (
       SELECT digest FROM "AuthSteamFlow" WHERE "expiresAt" <= now() ORDER BY "expiresAt" LIMIT 200

@@ -2,7 +2,7 @@ import type { ReplayMetadata, ReplayRoundWithVisuals } from '@who-ruined/contrac
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getReplayRound } from './api.js';
-import { replayKeys, replayRoundOptions } from './queries.js';
+import { playableRound, reportRounds, replayKeys, replayRoundOptions } from './queries.js';
 import { replayLookahead, startReplayPrefetch } from './round-cache.js';
 
 vi.mock('./api.js', () => ({ getReplayRound: vi.fn() }));
@@ -129,4 +129,21 @@ describe('shared replay round cache', () => {
     expect(client.getQueryData(replayKeys.round(matchId, 'r2'))).toBe(current);
     client.clear();
   });
+});
+
+it('retains event-only rounds and partitions rounds even when the replay revision is reused', () => {
+  const events = { ...rounds[0]!, sampleCount: 0, eventCount: 2 };
+  expect(playableRound(events)).toBe(true);
+  expect(playableRound({ ...events, eventCount: 0 })).toBe(false);
+  expect(playableRound({ ...events, endTick: events.startTick - 1 })).toBe(false);
+  expect(replayKeys.round(matchId, events.id, 'same', 'old')).not.toEqual(replayKeys.round(matchId, events.id, 'same', 'new'));
+});
+
+it('allows event playback without a radar but rejects mismatched round windows and publications', () => {
+  const match = { matchId, rounds };
+  const events = { ...rounds[0]!, sampleCount: 0, eventCount: 2 };
+  const metadata = { matchId, availability: 'UNSUPPORTED_MAP' as const, schemaVersion: 'm4.7-replay-metadata@2' as const,
+    rounds: [events, { ...rounds[1]!, ordinal: 99 }, { ...rounds[2]!, startTick: 0 }] };
+  expect(reportRounds(match, metadata)).toEqual([events]);
+  expect(reportRounds(match, { ...metadata, replayRevision: 'other' })).toEqual([]);
 });

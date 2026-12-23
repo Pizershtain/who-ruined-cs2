@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FaceitSanction, MatchData, SteamBanStatus, FaceitBanStatus } from '@who-ruined/contracts';
 import { bansForPlayer, useMatchBanStatus } from './queries.js';
@@ -108,15 +108,9 @@ function isUnavailable(source: ProviderStatus) {
 
 function InlineSources({ result, query }: { result: Result; query: BanStatusQuery }) {
   const { t } = useTranslation('match');
-  // The endpoint returns both providers on each retry. A failed refresh of the
-  // other provider must not erase a verified result, or make it look current.
-  const [previous, setPrevious] = useState<Result>();
-  const steam = previous && isUnavailable(result.steam) && !isUnavailable(previous.steam) ? previous.steam : result.steam;
-  const faceit = previous && isUnavailable(result.faceit) && !isUnavailable(previous.faceit) ? previous.faceit : result.faceit;
-  const refresh = () => {
-    setPrevious({ ...result, steam, faceit });
-    void query.refetch({ cancelRefetch: false });
-  };
+  const steam = result.previous?.steam ?? result.steam;
+  const faceit = result.previous?.faceit ?? result.faceit;
+  const refresh = () => void query.refetch({ cancelRefetch: false });
   return <div className="ban-inline-sources" aria-busy={query.isFetching}>
     {([steam, faceit] as const).map(source => {
       const isSteam = source.source === 'STEAM';
@@ -168,8 +162,8 @@ export function PlayerBanStatus({ matchId, player, inline = false }: {
     {unverified ? <p>{t('ban-unverified', 'SteamID64 is unavailable.')}</p> : <>
       {(!inline || !result) && <BanStatusFeedback query={query}/>}
       {result ? inline ? <InlineSources key={JSON.stringify([matchId, player.id, player.steamId])} result={result} query={query}/> : <div className="ban-provider-grid">
-        <SteamDetails steam={result.steam}/>
-        <FaceitDetails faceit={result.faceit}/>
+        <div>{result.previous?.steam && <small>{t('ban-previous', 'Last confirmed result')}</small>}<SteamDetails steam={result.previous?.steam ?? result.steam}/></div>
+        <div>{result.previous?.faceit && <small>{t('ban-previous', 'Last confirmed result')}</small>}<FaceitDetails faceit={result.previous?.faceit ?? result.faceit}/></div>
       </div> : query.data && !query.isError && <p>{t('source-unavailable', 'Unavailable')}</p>}
     </>}
   </section>;

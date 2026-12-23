@@ -28,7 +28,7 @@ export function boundReplayRound(match: MatchData | undefined, replay: ReplayRou
   if (!match || match.matchId !== replay.binding.matchId || match.fileSha256 !== replay.binding.fileSha256 || match.tickRate !== replay.tickRate
     || match.unifiedRecovery?.replayRevision !== replay.binding.revision) return;
   const round = match.rounds.find(item => item.id === replay.round.id);
-  if (!round || round.startTick !== replay.round.startTick || round.endTick !== replay.round.endTick
+  if (!round || round.ordinal !== replay.round.ordinal || round.startTick !== replay.round.startTick || round.endTick !== replay.round.endTick
     || round.freezeEndTick !== replay.round.freezeEndTick) return;
   return round;
 }

@@ -1,22 +1,24 @@
 import type { MatchData, ReplayMetadata, ReplayRoundWithVisuals } from '@who-ruined/contracts';
 import type { ScopedEvidence } from './context.js';
 import { median, opportunities, type Measurements } from './measurements.js';
+import { distance, observeEntryLinks, prepareRoleSpace, projectSpace, spatialObserver, type SpaceRow } from './role-space.js';
 import { styleWeaponClass, weaponClasses } from './registry.js';
 
 type Weapon = typeof weaponClasses[number];
 type Position = readonly [number, number, number];
 type ReplayObservation = {
+  entryLinks: ReadonlyMap<string, boolean>;
   roundId: string; recorded: ReadonlySet<Weapon>; seconds: ReadonlyMap<Weapon, number>; observed: number; expected: number;
-  distance: number; movementSeconds: number; movementIntervals: number; spacing: number[]; spacingFrames: number;
+  distance: number; movementSeconds: number; movementIntervals: number; spacing: number[]; spacingFrames: number; space: SpaceRow;
 };
 export type PlayerStyleReplayWeapon = ReadonlyMap<string, readonly ReplayObservation[]>;
 
-const distance = (a: Position, b: Position) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 export function observeReplayWeapons(
   match: MatchData,
   metadata: Pick<ReplayMetadata, 'matchId' | 'tickRate' | 'sampleRateHz' | 'players' | 'rounds'>,
   input: Pick<ReplayRoundWithVisuals, 'replay' | 'visuals'>,
+  space = prepareRoleSpace(match),
 ): PlayerStyleReplayWeapon {
   const { replay, visuals } = input;
   const round = match.rounds.find(row => row.id === replay.round.id);
@@ -31,7 +33,8 @@ export function observeReplayWeapons(
     || metadata.players.some(row => roster.get(row.id) !== row.teamId)) throw new Error('Replay source binding mismatch');
   if (round.freezeEndTick === null || !round.isValid) return new Map();
   const maxTicks = Math.ceil(replay.tickRate / replay.sampleRateHz);
-  const states = metadata.players.map(() => ({
+  const entries = observeEntryLinks(round, metadata.players, space.openings.get(round.id) ?? [], maxTicks);
+  const states = metadata.players.map(player => ({
     previous: null as { tick: number; weapon: Weapon | null; life: boolean | null; position: Position | null } | null,
     recorded: new Set<Weapon>(),
     seconds: new Map<Weapon, number>(),
@@ -42,6 +45,7 @@ export function observeReplayWeapons(
     movementIntervals: 0,
     spacing: [] as number[],
     spacingFrames: 0,
+    observer: spatialObserver(round, space, player.teamId, replay.tickRate, maxTicks),
   }));
   const loadouts = new Map<number, Map<number, Weapon | null>>();
   for (const [tick, playerIndex, , , active] of visuals?.loadouts ?? []) {
@@ -68,6 +72,7 @@ export function observeReplayWeapons(
         if (alive && x !== null && y !== null && z !== null) positions.set(index, [x, y, z]);
       }
     }
+    entries.sample(frame.tick, positions);
     const weapons = loadouts.get(frame.tick);
     for (const [playerIndex, state] of states.entries()) {
       const life = living.get(playerIndex) ?? null;
@@ -90,29 +95,46 @@ export function observeReplayWeapons(
       }
       if (position) {
         const teamId = metadata.players[playerIndex]!.teamId;
+        const peers: Position[] = [];
         let nearest = Infinity;
         let incomplete = false;
         for (const [teammate, identity] of metadata.players.entries()) {
           if (teammate === playerIndex || identity.teamId !== teamId || living.get(teammate) === false) continue;
           const other = positions.get(teammate);
-          if (other) nearest = Math.min(nearest, distance(position, other));
+          if (other) {
+            peers.push(other);
+            nearest = Math.min(nearest, distance(position, other));
+          }
           else incomplete = true;
         }
+        state.observer.sample(frame.tick, position, incomplete ? null : peers);
         if (incomplete || Number.isFinite(nearest)) state.spacingFrames++;
         if (!incomplete && Number.isFinite(nearest)) state.spacing.push(nearest);
-      }
+      } else if (life !== false) state.observer.sample(frame.tick, null, null);
       state.previous = { tick: frame.tick, life, weapon, position };
     }
   }
+  const entryLinks = entries.finish();
   return new Map(metadata.players.map((player, index) => {
     const { seconds, recorded, observed, expected, distance, movementSeconds, movementIntervals, spacing, spacingFrames } = states[index]!;
-    return [player.id, [{ roundId: round.id, seconds, recorded, observed, expected, distance, movementSeconds, movementIntervals, spacing, spacingFrames }]];
+    const space = states[index]!.observer.data;
+    const entry = space.first;
+    if (entry) {
+      const group = states.filter((_,i) => metadata.players[i]!.teamId === player.teamId);
+      const comparable = group.flatMap(s => s.observer.data.first?.site === entry.site ? [s.observer.data.first.tick] : []);
+      if (comparable.length > 1 && group.every(s => !s.observer.data.gap)) {
+        const earlier = comparable.filter(t => t < entry.tick).length;
+        space.rank = 1 + earlier + (comparable.filter(t => t === entry.tick).length - 1) / 2;
+      }
+    }
+    return [player.id, [{ roundId: round.id, entryLinks, space, seconds, recorded, observed, expected, distance, movementSeconds, movementIntervals, spacing, spacingFrames }]];
   }));
 }
 
 export function projectReplayWeapons(out: Measurements, c: ScopedEvidence, source: PlayerStyleReplayWeapon | undefined): void {
   if (!source) return;
   const rows = source.get(c.playerId)?.filter(row => c.measuredIds.has(row.roundId)) ?? [];
+  projectSpace(out, c, rows.map(row => row.space));
   const observedRounds = c.measured.filter(round => rows.some(row => row.roundId === round.id && row.recorded.size > 0));
   const participating = c.coverage(observedRounds);
   const observed = rows.reduce((total, row) => total + row.observed, 0);

@@ -146,7 +146,7 @@ function AuthForm({ registering }: { registering: boolean }) {
     <section className="account-form">
     <p className="kit-eyebrow">{t('account-heading', 'Who Ruined account')}</p>
     <h1>{claim ? t('auth-steam-link', 'Link Steam') : title}</h1>
-    {claim && <p className="account-claim-note">{t('auth-steam-claim-help', 'This SteamID is already on an account. Sign in to the account you want to keep, then confirm the link.')}</p>}
+    {claim && params.get('manual') === '1' && <p className="account-claim-note">{t('auth-steam-claim-help', 'This SteamID is already on an account. Sign in to the account you want to keep, then confirm the link.')}</p>}
     <form onSubmit={event => void submit(event)} noValidate aria-busy={busy || checking}>
       <label htmlFor="auth-username">{t('auth-username', 'Username')}</label>
       <input id="auth-username" name="username" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} required

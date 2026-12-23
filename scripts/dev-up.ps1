@@ -140,11 +140,11 @@ foreach ($service in $configJson.services.PSObject.Properties) {
       throw "$($service.Name) must not publish a host port"
     }
   }
-}
-
-$providerEnv = $configJson.services.'anti-cheat'.environment
-foreach ($keyName in @('STEAM_WEB_API_KEY', 'FACEIT_API_KEY')) {
-  if ($providerEnv.$keyName) { $providerEnv.$keyName = '<redacted>' }
+  # Provider keys can be used by more than one server. Never persist them in diagnostics.
+  $providerEnv = $service.Value.environment
+  foreach ($keyName in @('STEAM_WEB_API_KEY', 'FACEIT_API_KEY', 'FACEIT_CLIENT_SECRET', 'FACEIT_DOWNLOADS_TOKEN')) {
+    if ($providerEnv.$keyName) { $providerEnv.$keyName = '<redacted>' }
+  }
 }
 $redactedResolved = $configJson | ConvertTo-Json -Depth 50
 foreach ($secret in $secrets) { $redactedResolved = $redactedResolved.Replace($secret, '<redacted>') }

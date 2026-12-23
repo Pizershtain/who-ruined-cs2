@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { publicationObserver } from '../application/stored-match-access.js';
 import { Injectable } from '@nestjs/common';
 import {
   type CanonicalMatchResult,
@@ -30,13 +32,17 @@ export class StoredArtifactReader implements ArtifactReaderPort {
       const result = await this.readCanonicalResult(stored);
       return { match: result.artifact.match, analytics: result.artifact.analytics,
         ...(result.schemaVersion === 'match-result@2' ? {
-          statisticsScope: playerRoundScope(result.internal.recomputeSeed.profiles, result.internal.recomputeSeed.roundStarts),
-        } : {}) };
+          ...(result.statistics ? { statistics: result.statistics } : {}),
+          ...(!result.statistics?.breakdowns || !result.statistics.style.MATCH.multiKillVersion ? { statisticsScope: playerRoundScope(
+            result.internal.recomputeSeed.profiles, result.internal.recomputeSeed.roundStarts,
+          ) } : {}),
+        } : { historicalBucketScope: playerRoundScope(result.internal.recomputeSeed.profiles, []) }) };
     }
     if (!stored.normalizedFilePath) throw new ApplicationError('INCOMPLETE_MATCH', 'Анализ матча ещё не завершён.', 409);
     let decoded: unknown;
     try {
       decoded = await readBoundedGzipJson(stored.normalizedFilePath);
+      publicationObserver.getStore()?.(createHash('sha256').update(JSON.stringify(decoded)).digest('hex'));
     } catch {
       throw new ApplicationError('INCOMPLETE_MATCH', 'Сохранённый артефакт недоступен или повреждён.', 409);
     }
@@ -90,6 +96,7 @@ export class StoredArtifactReader implements ArtifactReaderPort {
 
     try {
       assertCanonicalMatchResultBinding(result, { matchId: stored.id });
+      if (result.artifact.match.fileSha256 !== stored.fileSha256) throw new Error('Demo binding mismatch');
     } catch {
       throw new ApplicationError('REPORT_CORRUPT', 'Канонический отчёт привязан к другому матчу.', 409);
     }

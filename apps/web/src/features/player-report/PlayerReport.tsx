@@ -10,7 +10,7 @@ import { playerProfilePath, steamProfileUrl } from '../../entities/match/player.
 import { demoBuild } from '../../shared/env.js';
 import { ImportantMoments } from '../important-moments/index.js';
 import { useReportRounds } from '../match-replay/index.js';
-import { Charts, ReportFields, ReportNav, ReportView, useReportView, useMatchFormat } from '../match-report/index.js';
+import { Charts, ReportFields, ReportView, useReportView, useMatchFormat } from '../match-report/index.js';
 import { RatingExplanation } from '../rating-explanation/index.js';
 import { Sheet } from '../../shared/ui/Story.js';
 import { PlayerBanStatus } from '../match-bans/index.js';
@@ -51,8 +51,7 @@ export function PlayerReport({ ratingNotice, radarPanel, comparison, match, play
   const format = useMatchFormat();
   const view = useReportView();
   const live = !demoBuild && base.startsWith('/matches/');
-  const replayRounds = useReportRounds(live ? match.matchId : undefined);
-  const replayAvailable = replayRounds.length > 0;
+  const replayRounds = useReportRounds(live ? match : undefined);
   const cover = useReportBackground(match.map);
   const player = match.players.find((item) => item.id === playerId);
   if (!player) return <div className="pr-missing">
@@ -164,23 +163,12 @@ export function PlayerReport({ ratingNotice, radarPanel, comparison, match, play
       </button>}
       <button className="mr-link" type="button" aria-haspopup="dialog" onClick={() => setDialog('fields')}>{tm('metric-guide', 'What do these metrics mean?')}</button>
     </ReportView>
-    {!view.carousel && <ReportNav player ready={!analyticsLoading && !momentsLoading} sections={[
-      ['player-cover', tm('nav-overview', 'Overview'), name],
-      ['player-overview', tm('nav-results', 'Results'), title],
-      !!radarPanel && ['player-radar', tm('nav-radar', 'Radar'), t('radar-title', 'Player radar')],
-      ranked && ['player-rating', tm('rating', 'Rating'), t('active-rating', 'Active participation rating')],
-      ['player-sides', tm('nav-sides', 'Sides'), t('player-sides', 'CT and T performance')],
-      ['player-timeline', tm('rounds', 'Rounds'), t('player-timeline', 'Round by round')],
-      ['player-events', tm('nav-events', 'Events'), t('events', 'Demo event log')],
-      ['player-statistics', tm('statistics', 'Statistics'), tm('mr-stats', 'Player stats')],
-      !!comparison && ['player-comparison', tm('nav-comparison', 'Comparison'), tm('comparison', 'Player comparison')],
-    ]}/>}
     {radarPanel}
     {ranked && <RatingSummary name={name} rating={rating} pending={pending} reason={availabilityLabel()}/>}
-    <PlayerSplitsView replayAvailable={replayAvailable} match={match} player={player} metrics={metrics} pending={analyticsLoading} base={base}/>
+    <PlayerSplitsView replayRounds={replayRounds} match={match} player={player} metrics={metrics} pending={analyticsLoading} base={base}/>
     <section id="player-events">
       <header className="pr-heading"><div><h2>{t('events', 'Demo event log')}</h2><p>{t('facts', 'Recorded facts')}</p></div><ShareButton context={name} title={t('events', 'Demo event log')}/></header>
-      <ImportantMoments replayRounds={!view.carousel || view.slide === 1 ? replayRounds : undefined} compact match={match} base={base} playerId={playerId} loading={momentsLoading} error={momentsError} {...(momentsRetry ? { retry: momentsRetry } : {})} {...(explanation ? { report: explanation } : {})}/>
+      <ImportantMoments replayRounds={view.slide === 1 ? replayRounds : undefined} compact match={match} base={base} playerId={playerId} loading={momentsLoading} error={momentsError} {...(momentsRetry ? { retry: momentsRetry } : {})} {...(explanation ? { report: explanation } : {})}/>
     </section>
     <PlayerMetrics rating={ranked ? version : null} name={name} metrics={metrics} loading={pending}/>
     <details className="pr-archive"><summary>{t('player-history', 'Charts and event log')}</summary>
@@ -194,7 +182,7 @@ export function PlayerReport({ ratingNotice, radarPanel, comparison, match, play
         { id: 'NEUTRAL', label: tm('metrics-neutral', 'Neutral facts') },
       ].map(item => <button type="button" className="button secondary" key={item.id} aria-pressed={factCategory === item.id} onClick={() => { setFactCategory(item.id); setVisible(30); }}>{item.label}</button>)}</div>}
       {!events.length ? <div className="empty-state"><p>{t('no-events', 'No recorded events match this selection.')}</p>{roundId && <button className="button secondary" onClick={() => setRoundId('')}>{t('all-rounds', 'All rounds')}</button>}</div> :
-        <ol className="event-list content-reveal" key={roundId}>{events.slice(0, visible).map((event) => <li key={event.id}><span className="event-tick">{replayRounds.some(round => round.id === event.roundId) ? timeAtTick(event.tick, match.tickRate) ?? '—' : '—'}</span><span><strong>{eventLabel(event, playerId, t)}</strong><EventDetails event={event}/><small>{t('round', 'Round {{round}}', { round: match.rounds.find((round) => round.id === event.roundId)?.ordinal ?? '—' })}{event.kind === 'PLAYER_DEATH_NONLIVE' ? ' · ' + t('non-live', 'Outside live round phase') : ''}</small></span><span className="event-target">{match.players.find((item) => item.id === (event.actorId === playerId ? event.targetId : event.actorId))?.displayName ?? '—'}</span></li>)}</ol>}
+        <ol className="event-list content-reveal" key={roundId}>{events.slice(0, visible).map((event) => <li key={event.id}><span className="event-tick">{timeAtTick(event.tick, match.tickRate) ?? '—'}</span><span><strong>{eventLabel(event, playerId, t)}</strong><EventDetails event={event}/><small>{t('round', 'Round {{round}}', { round: match.rounds.find((round) => round.id === event.roundId)?.ordinal ?? '—' })}{event.kind === 'PLAYER_DEATH_NONLIVE' ? ' · ' + t('non-live', 'Outside live round phase') : ''}</small></span><span className="event-target">{match.players.find((item) => item.id === (event.actorId === playerId ? event.targetId : event.actorId))?.displayName ?? '—'}</span></li>)}</ol>}
       {events.length > visible && <button className="button secondary" onClick={() => setVisible(visible + 30)}>{t('more-events', 'Show more events')}</button>}
     </section>
     </details>

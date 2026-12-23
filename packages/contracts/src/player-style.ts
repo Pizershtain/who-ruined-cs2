@@ -1,11 +1,12 @@
+import { matchMultiKillVersion, playerSplitsSchema, sideMultiKills } from './analytics.js';
 import { z } from 'zod';
+import { playerRoleIdSchema, playerStyleScopeSchema } from './profile-style.js';
 import { idSchema } from './internal.js';
 import { profileAvailabilitySchema, profilePlayerMatchSchema, publicationRevisionSchema } from './player-profiles.js';
 import { playerRadarWithConfirmedEvidenceSchema } from './player-radar.js';
 
 export const playerStyleRegistryVersion = 'player-style-registry@1';
 export const adaptiveRadarMinimumSideRounds = 4;
-export const playerStyleScopeSchema = z.enum(['MATCH', 'T', 'CT']);
 export const playerStyleUnitSchema = z.enum([
   'COUNT', 'PERCENT', 'RATIO', 'PER_ROUND', 'PER_10_ROUNDS', 'HP', 'HP_PER_ROUND',
   'SECONDS', 'SECONDS_PER_ROUND', 'HP_PER_USE', 'SECONDS_PER_USE', 'PER_MINUTE', 'HP_PER_MINUTE',
@@ -56,7 +57,29 @@ const measurement = z.object({
     && (row.evidence.kind !== 'ROUNDS' || row.evidence.roundIds.length > 0);
 });
 
+const assignment = z.object({
+  role: playerRoleIdSchema,
+  strength: z.number().positive().max(1),
+  rounds: z.array(idSchema).min(2),
+  observedRounds: count.positive(),
+  signals: z.array(measurement.pick({ metricId: true, formulaVersion: true, rawValue: true, coverage: true })).min(2),
+}).strict().refine(value => new Set(value.rounds).size === value.rounds.length
+  && new Set(value.signals.map(row => row.metricId)).size === value.signals.length
+  && value.signals.every(row => row.rawValue !== null)
+  && value.strength === value.rounds.length / value.observedRounds);
+export const playerRolesSchema = z.object({
+  version: z.literal('player-roles@1'),
+  zones: z.literal('plant-neighborhoods@1').nullable(),
+  availability: z.enum(['AVAILABLE', 'NO_PATTERN', 'INSUFFICIENT_DATA']),
+  primary: assignment.nullable(),
+  additional: z.array(assignment).max(9),
+}).strict().refine(row => (row.availability === 'AVAILABLE') === (row.primary !== null)
+  && (row.primary ? new Set([row.primary, ...row.additional].map(item => item.role)).size === row.additional.length + 1
+    : !row.additional.length));
+export type PlayerRoles = z.infer<typeof playerRolesSchema>;
+
 export const playerStyleReportSchema = z.object({
+  multiKillVersion: z.literal(matchMultiKillVersion).optional(),
   schemaVersion: z.literal('player-style-measurements@1'),
   registryVersion: z.literal(playerStyleRegistryVersion),
   matchId: idSchema,
@@ -73,6 +96,9 @@ export const playerStyleReportSchema = z.object({
       matchRounds: count, scopeRounds: count, validRounds: count, verifiedRounds: count.nullable(), unknownSideRounds: count,
     }).strict(),
     measurements: z.array(measurement),
+    // Full round membership for classifier inputs. Older artifacts have only diagnostic links.
+    roleRoundIds: z.record(id, z.array(idSchema).refine(ids => new Set(ids).size === ids.length)).optional(),
+    roles: playerRolesSchema.optional(),
   }).strict()).max(64),
 }).strict().refine(report => new Set(report.players.map(p => p.playerId)).size === report.players.length
   && report.players.every(p => new Set(p.measurements.map(m => m.metricId)).size === p.measurements.length
@@ -86,6 +112,9 @@ export type PlayerStyleUnit = z.infer<typeof playerStyleUnitSchema>;
 export const matchStatisticsSchema = z.strictObject({
   schemaVersion: z.literal('match-statistics@1'),
   style: z.record(playerStyleScopeSchema, playerStyleReportSchema),
+  breakdowns: z.array(z.strictObject({
+    playerId: idSchema, teamId: idSchema, splits: playerSplitsSchema, multiKillsBySide: sideMultiKills.optional(),
+  })).max(64).optional(),
   profilePlayers: z.array(profilePlayerMatchSchema).max(64),
   classicRadar: playerRadarWithConfirmedEvidenceSchema.optional(),
 }).refine(statistics => playerStyleScopeSchema.options.every(scope => statistics.style[scope].scope === scope));
@@ -104,6 +133,7 @@ export const adaptivePlayerStyleSchema = z.object({
   scope: playerStyleScopeSchema,
   sourceBinding: playerStyleReportSchema.shape.sourceBinding,
   exposure: playerStyleReportSchema.shape.players.element.shape.exposure,
+  roles: playerRolesSchema.optional(),
   normalization: z.object({
     version: z.literal('player-style-match-midrank@1'),
     source: z.literal('MATCH_PARTICIPANTS'),

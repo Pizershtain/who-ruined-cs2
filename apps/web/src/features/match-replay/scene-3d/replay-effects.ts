@@ -1,3 +1,4 @@
+import { bombHistory } from '../bomb-history.js';
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group, LineBasicMaterial, LineSegments,
   Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type MeshBasicMaterialParameters,
@@ -56,29 +57,32 @@ export function sceneEvidence(round: ReplayRoundArtifact, players: ReplayMetadat
   const markers: Marker[] = effects.flatMap(({ kind, start, endTick }) => endTick > start[0]
     ? [{ at: start[0], until: endTick, kind, position: sourcePosition(start[1], start[2], start[3], transform) }] : []);
   const eventLocations = new Map<string, ScenePoint>();
-  let bomb: Marker | null = null;
+  const history = bombHistory(events, round.events);
+  for (const [index, item] of history.entries()) {
+    const { phase, action } = item;
+    if (phase === 'conflict' || phase === 'carried' || phase === 'planting') continue;
+    const point = item.position ?? (item.ended && item.plant ? history[index - 1]?.position : null);
+    if (!point || point.z === null) continue;
+    const position = sourcePosition(point.x, point.y, point.z, transform);
+    const kind = phase === 'defused' ? 'DEFUSE' : phase === 'exploded' ? 'EXPLOSION' : 'BOMB';
+    const until = item.ended ? action.tick + 1.15 * round.tickRate
+      : history[index + 1]?.action.tick ?? round.round.endTick + 1;
+    eventLocations.set(action.id, position);
+    if (until > action.tick) markers.push({ at: action.tick, until, position, kind });
+  }
   for (const event of events) {
+    if (event.kind.startsWith('BOMB_')) continue;
     const kind = ({
-      PLAYER_DEATH: 'ELIMINATION', PLAYER_DEATH_NONLIVE: 'ELIMINATION', PLAYER_DEATH_CONFIRMED_STATE: 'ELIMINATION', PLAYER_HURT: 'HIT', BOMB_PLANTED: 'BOMB', BOMB_DEFUSED: 'DEFUSE',
-      BOMB_EXPLODED: 'EXPLOSION', FLASH_DETONATE: 'FLASH', HE_DETONATE: 'HE',
+      PLAYER_DEATH: 'ELIMINATION', PLAYER_DEATH_NONLIVE: 'ELIMINATION', PLAYER_DEATH_CONFIRMED_STATE: 'ELIMINATION', PLAYER_HURT: 'HIT',
+      FLASH_DETONATE: 'FLASH', HE_DETONATE: 'HE',
     } as Record<string, Kind | undefined>)[event.kind];
-    const planted: Marker | null = bomb;
-    if (kind === 'DEFUSE' || kind === 'EXPLOSION') {
-      if (planted) planted.until = event.tick;
-      bomb = null;
-    }
     const position = recordedEventPosition(event, round, players);
-    const world: ScenePoint | undefined = position ? sourcePosition(...position, transform)
-      : kind === 'DEFUSE' || kind === 'EXPLOSION' ? planted?.position : undefined;
+    const world = position ? sourcePosition(...position, transform) : undefined;
     if (!world) continue;
     if (kind !== 'HIT') eventLocations.set(event.id, world);
     if (!kind) continue;
     const pulse = (kind === 'HIT' ? .35 : kind === 'FLASH' ? .55 : 1.15) * round.tickRate;
     const marker: Marker = { at: event.tick, until: event.tick + pulse, kind, position: world };
-    if (kind === 'BOMB' && typeof event.attrs.x === 'number' && typeof event.attrs.y === 'number' && typeof event.attrs.z === 'number') {
-      marker.until = round.round.endTick + 1;
-      bomb = marker;
-    }
     markers.push(marker);
   }
 

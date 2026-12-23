@@ -53,6 +53,7 @@ export function preloadEquipmentImages() {
   }
 }
 const aliases = new Map([
+  ['c4explosive', 'c4'],
   ['glock', 'glock18'], ['m4a1', 'm4a4'], ['m4a1silencer', 'm4a1s'], ['uspsilencer', 'usps'],
   ['knife', 'standardknife'], ['knifet', 'standardknife'], ['hegrenade', 'highexplosivegrenade'],
   ['incgrenade', 'incendiarygrenade'], ['decoy', 'decoygrenade'], ['deagle', 'deserteagle'],
@@ -70,6 +71,17 @@ export function resolveEquipment(name: string) {
 
 export function activeReplayEquipmentIcon(active: string | null): EquipmentIcon | undefined {
   return active ? resolveEquipment(active).icon : undefined;
+}
+
+export function inventoryBombCarrier(snapshots: ReadonlyMap<number, Equipment>): number | null {
+  let carrier: number | null = null;
+  for (const [index, equipment] of snapshots) {
+    if (activeReplayEquipmentIcon(equipment.active) !== 'bomb'
+      && !equipment.inventory?.some(item => resolveEquipment(item).icon === 'bomb')) continue;
+    if (carrier !== null) return null;
+    carrier = index;
+  }
+  return carrier;
 }
 
 export function replayEquipmentItems(equipment: Equipment) {

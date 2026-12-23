@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import type { MatchUploadResult } from '@who-ruined/contracts';
+import { ImportFailure } from '../import-source.js';
 import { ApplicationError } from '../application-error.js';
 import {
   ApiSettingsPort,
@@ -11,11 +12,12 @@ import {
   type DuplicateMatch,
   type UploadAdmissionResult,
   type UploadIdentity,
+  type ImportSource,
   IdGeneratorPort,
   MatchCommandPort,
 } from '../ports.js';
 
-export type ReceivedDemo = Pick<Express.Multer.File, 'path' | 'originalname' | 'size'> & { fileSha256: string };
+export type ReceivedDemo = Pick<Express.Multer.File, 'path' | 'originalname' | 'size'> & { fileSha256: string; reservationId?: string; reservationSignal?: AbortSignal };
 
 const MINIMUM_SOURCE2_PREFLIGHT_BYTES = 16;
 
@@ -72,11 +74,15 @@ export class IngestDemo {
     return new ApplicationError('MATCH_ACTIVE', 'Совпадающий матч находится в процессе удаления.', 409);
   }
 
-  async execute(file: ReceivedDemo): Promise<MatchUploadResult> {
+  async execute(file: ReceivedDemo, source?: ImportSource): Promise<MatchUploadResult> {
     const startedAt = this.clock.nowMilliseconds();
     const temporaryPath = this.demoFiles.ownedUploadPath(file.path);
+    const checkReservation = () => {
+      if (file.reservationSignal?.aborted) throw new ApplicationError('STORAGE_UNAVAILABLE', 'Upload reservation expired.', 507);
+    };
     let retainedByMatch = false;
     try {
+      checkReservation();
       if (!file.originalname.toLowerCase().endsWith('.dem')) throw new ApplicationError('INVALID_DEMO', 'Поддерживаются только файлы .dem.', 415);
       if (file.size === 0) throw new ApplicationError('INVALID_DEMO', 'Файл пуст.', 422);
       if (
@@ -95,7 +101,8 @@ export class IngestDemo {
       };
       let existing: DuplicateMatch | null;
       try {
-        existing = await this.matches.findUploadDuplicate(identity);
+        // Enrich imported duplicates inside serialized admission, even when a manual upload wins.
+        existing = source ? null : await this.matches.findUploadDuplicate(identity);
       } catch {
         throw new ApplicationError('INGESTION_PERSISTENCE_FAILED', 'Не удалось проверить предыдущие загрузки.', 503);
       }
@@ -104,6 +111,7 @@ export class IngestDemo {
         this.auditLog.uploadIngested(file.size, this.clock.nowMilliseconds() - startedAt, true);
         return response;
       }
+      checkReservation();
       const headerStatus = await this.demoFiles.source2HeaderStatus(temporaryPath);
       if (headerStatus === 'UNREADABLE') {
         throw new ApplicationError('INVALID_DEMO', 'Не удалось прочитать заголовок демо.', 422);
@@ -111,6 +119,7 @@ export class IngestDemo {
       if (headerStatus === 'INVALID') {
         throw new ApplicationError('INVALID_DEMO', 'Файл не подтверждён как CS2 Source 2 demo.', 422);
       }
+      checkReservation();
       const matchId = this.ids.create();
       const jobId = this.ids.create();
       let admission: UploadAdmissionResult;
@@ -121,6 +130,8 @@ export class IngestDemo {
             jobId,
             originalFileName: path.basename(file.originalname).slice(0, 255),
             ...identity,
+            ...(source && { source }),
+            ...(file.reservationId && { reservationId: file.reservationId }),
             rawFilePath: this.demoFiles.storedRelativePath(temporaryPath),
           },
           this.settings.maxQueuedJobs(),
@@ -129,6 +140,12 @@ export class IngestDemo {
         throw new ApplicationError('INGESTION_PERSISTENCE_FAILED', 'Не удалось сохранить загрузку и поставить её в очередь.', 503);
       }
 
+      if (admission.kind === 'SOURCE_CONFLICT') {
+        throw new ImportFailure('SOURCE_CONFLICT');
+      }
+      if (admission.kind === 'RESERVATION_LOST') {
+        throw new ApplicationError('STORAGE_UNAVAILABLE', 'Upload reservation expired.', 507);
+      }
       if (admission.kind === 'DUPLICATE') {
         const response = await this.duplicateResult(admission.match, identity);
         this.auditLog.uploadIngested(file.size, this.clock.nowMilliseconds() - startedAt, true);
@@ -148,7 +165,7 @@ export class IngestDemo {
       this.auditLog.uploadIngested(file.size, this.clock.nowMilliseconds() - startedAt, false);
       return { matchId, jobId, duplicate: false, reuseStatus: 'ACCEPTED' };
     } finally {
-      if (!retainedByMatch) await this.demoFiles.remove(temporaryPath).catch(() => undefined);
+      if (!retainedByMatch && !file.reservationId) await this.demoFiles.remove(temporaryPath).catch(() => undefined);
     }
   }
 }

@@ -52,14 +52,21 @@ export class ReportsController {
   playerAnalytics(@Param('id') id: string, @Param('playerId') playerId: string, @Req() request: Request) { assertExactQuery(request, []); return this.queries.playerAnalytics(assertOpaqueId(id, 'MATCH_NOT_FOUND'), assertOpaqueId(playerId, 'PLAYER_NOT_FOUND')); }
 
   @Get('matches/:id/players/:playerId/style')
+  @ApiQuery({ name: 'roles', required: false, enum: ['1'], description: 'Include player-roles@1' })
   @ApiQuery({ name: 'scope', required: false, enum: playerStyleScopeSchema.options })
   @ApiOperation({ summary: 'Adaptive radar and measured characteristics from the saved match' })
   @ApiOkResponse({ description: 'player-style@1', schema: adaptivePlayerStyleOpenApiSchema as unknown as SchemaObject })
-  playerStyle(@Param('id') id: string, @Param('playerId') playerId: string, @Req() request: Request) {
-    const { scope } = assertExactQuery(request, ['scope']);
+  async playerStyle(@Param('id') id: string, @Param('playerId') playerId: string, @Req() request: Request) {
+    const { scope, roles } = assertExactQuery(request, ['scope', 'roles']);
+    if (roles !== undefined && roles !== '1') throw new ApiError('INVALID_QUERY', 'Unsupported roles version.', 422);
     const parsed = playerStyleScopeSchema.safeParse(scope ?? 'MATCH');
     if (!parsed.success) throw new ApiError('INVALID_QUERY', 'Unsupported player style scope.', 422);
-    return this.styles.style(assertOpaqueId(id, 'MATCH_NOT_FOUND'), assertOpaqueId(playerId, 'PLAYER_NOT_FOUND'), parsed.data);
+    const style = await this.styles.style(assertOpaqueId(id, 'MATCH_NOT_FOUND'), assertOpaqueId(playerId, 'PLAYER_NOT_FOUND'), parsed.data);
+    // Previous player-style@1 clients use strict object decoding.
+    if (roles === '1') return style;
+    const legacy = { ...style };
+    delete legacy.roles;
+    return legacy;
   }
 
   @Get('matches/:id/experimental-participation-rating')

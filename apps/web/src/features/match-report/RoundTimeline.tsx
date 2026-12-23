@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import type { ReplayMetadata } from '@who-ruined/contracts';
+import { useReportSearch } from '../../entities/match/ScopePicker.js';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MatchData } from '@who-ruined/contracts';
@@ -13,17 +15,17 @@ import './round-timeline.css';
 
 type Props = {
   match: MatchData; player: MatchData['players'][number]; metrics: PlayerMetrics | undefined; pending: boolean;
-  playerReport?: boolean; replayAvailable?: boolean; select?: (id: string) => void;
+  playerReport?: boolean; replayRounds?: ReplayMetadata['rounds'] | undefined; select?: (id: string) => void;
 };
 
 /** Points are per-round kills. All four summary values are cumulative API snapshots. */
-export function RoundTimeline({ match, player, metrics, pending, playerReport, replayAvailable, select }: Props) {
+export function RoundTimeline({ match, player, metrics, pending, playerReport, replayRounds, select }: Props) {
   const { t, i18n } = useTranslation('match');
   const { pathname, search } = useLocation();
-  const [picked, setPicked] = useState(() => {
-    const ids = new URLSearchParams(search).getAll('timelineRound');
-    return ids.length === 1 ? ids[0] : undefined;
-  });
+  const update = useReportSearch();
+  const ids = new URLSearchParams(search).getAll('timelineRound');
+  const picked = ids.length === 1 ? ids[0] : undefined;
+  const setPicked = (id: string | undefined) => update({ timelineRound: id, ...(!playerReport ? { focusPlayer: player.id } : {}) });
   const rail = useRef<HTMLDivElement>(null);
   const drag = useRef<{ start: number; index: number } | null>(null);
   const wheelAt = useRef(-Infinity);
@@ -158,7 +160,7 @@ export function RoundTimeline({ match, player, metrics, pending, playerReport, r
           <span>{label}</span><bdi dir="ltr">{value}</bdi><small>{caption}</small>
         </article>)}
       </div>
-      {replayAvailable && !demoBuild && <Link className="mr-link" data-share-exclude=""
+      {replayRounds?.some(round => round.id === point.round.id) && !demoBuild && <Link className="mr-link" data-share-exclude=""
         to={replayPath(match.matchId, { roundId: point.round.id, tick: point.round.startTick, playerId: player.id })}>
         {t('replay-open-page', 'Open 2D replay')} ↗
       </Link>}

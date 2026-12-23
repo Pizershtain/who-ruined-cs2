@@ -1,3 +1,6 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { configureApiHttp } from '../src/http-hardening.js';
+import { resolveApiRuntimeConfig } from '../src/runtime-config.js';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { NestFactory } from '@nestjs/core';
@@ -10,6 +13,7 @@ import { buildH3MatchResult } from '@who-ruined/scoring/h3';
 import { evpReportBinding } from '@who-ruined/artifacts';
 import { computeMatchAnalytics, playerRoundScope } from '@who-ruined/features';
 import {
+  projectCanonicalStatistics,
   buildActiveParticipationRating,
   buildCanonicalMatchResult,
   buildEvpReport,
@@ -42,6 +46,7 @@ vi.mock('@who-ruined/database', async (importOriginal) => ({
 }));
 vi.mock('node:fs/promises', async (original) => ({ ...(await original<typeof import('node:fs/promises')>()), readFile, access, stat }));
 
+const { StoredMatchAccess, publicationObserver } = await import('../src/application/stored-match-access.js');
 const { createTestApiFacade } = await import('./test-api-facade.js');
 const { AppModule } = await import('../src/app.module.js');
 const { buildParticipationRatingReport } = await import('../src/participation-rating.js');
@@ -158,7 +163,7 @@ function legacyUnknownHostageFixture() {
 }
 
 function mockStored(data: ReturnType<typeof fixture>, sidecarOverride: unknown = data.sidecar, rawFilePath: string | null = 'uploads/synthetic.dem') {
-  findUnique.mockResolvedValue({ id: data.match.matchId, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath });
+  findUnique.mockResolvedValue({ id: data.match.matchId, fileSha256: data.match.fileSha256, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath });
   readFile.mockImplementation(async (value) => gzipSync(Buffer.from(JSON.stringify(String(value).includes('c2s2-participation') ? sidecarOverride : data.artifact))));
   access.mockResolvedValue(undefined);
 }
@@ -168,7 +173,7 @@ function mockCanonical(data: ReturnType<typeof fixture>, absentPlayerIndex: numb
   const result = buildCanonicalMatchResult({ artifact: source.artifact, sidecar: source.sidecar, productionReports: [], sourceDemoRetained: false, createdAt: '2026-10-26T00:00:00.000Z' });
   const compressed = gzipSync(Buffer.from(JSON.stringify(result)));
   const stored = {
-    id: source.match.matchId, deletionState: null, normalizedFilePath: null, rawFilePath: null,
+    id: source.match.matchId, fileSha256: source.match.fileSha256, deletionState: null, normalizedFilePath: null, rawFilePath: null,
     resultFilePath: 'results/synthetic/result.json.gz', resultSha256: createHash('sha256').update(compressed).digest('hex'),
     resultPolicyId: H2_PARTICIPATION_RATING_POLICY.id,
     resultPolicyDigest: H2_PARTICIPATION_RATING_POLICY.digest,
@@ -193,7 +198,7 @@ function mockEvp(data = fixture(), reportOverride?: Record<string, unknown>, use
   const resultBytes = gzipSync(Buffer.from(JSON.stringify(result)));
   const evpBytes = gzipSync(Buffer.from(JSON.stringify(report)));
   const stored = {
-    id: data.match.matchId,
+    id: data.match.matchId, fileSha256: data.match.fileSha256,
     deletionState: null,
     normalizedFilePath: null,
     rawFilePath: null,
@@ -239,6 +244,19 @@ describe('P7.2-F participation rating API', () => {
     if (previousParticipationFlag === undefined) delete process.env.ENABLE_EXPERIMENTAL_PARTICIPATION_RATING; else process.env.ENABLE_EXPERIMENTAL_PARTICIPATION_RATING = previousParticipationFlag;
     if (previousPolicy === undefined) delete process.env.ACTIVE_RATING_POLICY; else process.env.ACTIVE_RATING_POLICY = previousPolicy;
     if (previousResultJsonDepth === undefined) delete process.env.MAX_RESULT_JSON_DEPTH; else process.env.MAX_RESULT_JSON_DEPTH = previousResultJsonDepth;
+  });
+
+  it('uses historical H2 participation for MATCH availability without altering stored rating or adding H3 splits', async () => {
+    const data = fixture();
+    data.match.rounds[0]!.unresolvedEventKinds = ['PLAYER_DEATH'];
+    const { stored, result } = mockCanonical(data);
+    const api = createTestApiFacade();
+    const player = (await api.analytics(stored.id)).players[0]!;
+    expect(player.multiKills).toEqual({ two: 0, three: 0, four: 0, five: 0 });
+    expect(player.matchMultiKills).toEqual({ schemaVersion: 'match-multi-kills@1',
+      counts: { two: null, three: null, four: null, five: null }, partial: true });
+    expect(player.splits).toBeUndefined();
+    expect(await api.participationRating(stored.id)).toEqual(JSON.parse(JSON.stringify(result.activeRating)));
   });
 
   it('maps the legacy envelope from the same active rating result', () => {
@@ -388,7 +406,7 @@ describe('P7.2-F participation rating API', () => {
     const canonicalResult = buildCanonicalMatchResult({ artifact: data.artifact, sidecar: data.sidecar, productionReports: [], sourceDemoRetained: false, createdAt: '2026-10-26T00:00:00.000Z' });
     const compressed = gzipSync(Buffer.from(JSON.stringify(canonicalResult)));
     findUnique.mockResolvedValue({
-      id: data.match.matchId, deletionState: null, normalizedFilePath: null, rawFilePath: null,
+      id: data.match.matchId, fileSha256: data.match.fileSha256, deletionState: null, normalizedFilePath: null, rawFilePath: null,
       resultFilePath: 'results/synthetic/result.json.gz', resultSha256: createHash('sha256').update(compressed).digest('hex'),
       resultPolicyId: H2_PARTICIPATION_RATING_POLICY.id,
       resultPolicyDigest: H2_PARTICIPATION_RATING_POLICY.digest
@@ -399,7 +417,7 @@ describe('P7.2-F participation rating API', () => {
     const historical = withHistoricalH1Identity(canonicalResult);
     const historicalBytes = gzipSync(Buffer.from(JSON.stringify(historical)));
     findUnique.mockResolvedValue({
-      id: data.match.matchId, deletionState: null, normalizedFilePath: null, rawFilePath: null,
+      id: data.match.matchId, fileSha256: data.match.fileSha256, deletionState: null, normalizedFilePath: null, rawFilePath: null,
       resultFilePath: 'results/synthetic/result-h1.json.gz',
       resultSha256: createHash('sha256').update(historicalBytes).digest('hex'),
       resultPolicyId: HISTORICAL_H1_PARTICIPATION_POLICY_IDENTITY.id,
@@ -449,12 +467,18 @@ describe('P7.2-F participation rating API', () => {
     expect(() => buildParticipationExplanation(historical)).toThrow('PARTICIPATION_EXPLANATION_REQUIRES_H2_RESULT');
   });
 
+  it('rejects a valid canonical publication pointed at another demo SHA', async () => {
+    const { stored } = mockCanonical(fixture());
+    findUnique.mockResolvedValue({ ...stored, fileSha256: 'b'.repeat(64) });
+    await expect(createTestApiFacade().analytics(stored.id)).rejects.toMatchObject({ code: 'REPORT_CORRUPT' });
+  });
+
   it('fails closed when the canonical result bytes do not match the database checksum', async () => {
     const data = fixture();
     const canonicalResult = buildCanonicalMatchResult({ artifact: data.artifact, sidecar: data.sidecar, productionReports: [], sourceDemoRetained: false, createdAt: '2026-10-26T00:00:00.000Z' });
     const compressed = gzipSync(Buffer.from(JSON.stringify(canonicalResult)));
     findUnique.mockResolvedValue({
-      id: data.match.matchId, deletionState: null, normalizedFilePath: null, rawFilePath: null,
+      id: data.match.matchId, fileSha256: data.match.fileSha256, deletionState: null, normalizedFilePath: null, rawFilePath: null,
       resultFilePath: 'results/synthetic/result.json.gz', resultSha256: '0'.repeat(64),
       resultPolicyId: H2_PARTICIPATION_RATING_POLICY.id,
       resultPolicyDigest: H2_PARTICIPATION_RATING_POLICY.digest
@@ -478,7 +502,7 @@ describe('P7.2-F participation rating API', () => {
     canonicalResult.artifact.match.players[0]!.teamId = 'unknown-team';
     const compressed = gzipSync(Buffer.from(JSON.stringify(canonicalResult)));
     findUnique.mockResolvedValue({
-      id: data.match.matchId, deletionState: null, normalizedFilePath: null, rawFilePath: null,
+      id: data.match.matchId, fileSha256: data.match.fileSha256, deletionState: null, normalizedFilePath: null, rawFilePath: null,
       resultFilePath: 'results/synthetic/corrupt-relations.json.gz',
       resultSha256: createHash('sha256').update(compressed).digest('hex'),
       resultPolicyId: H2_PARTICIPATION_RATING_POLICY.id,
@@ -529,18 +553,18 @@ describe('P7.2-F participation rating API', () => {
 
   it('distinguishes controlled backfill from an unavailable original demo', async () => {
     const data = fixture();
-    findUnique.mockResolvedValue({ id: data.match.matchId, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath: 'uploads/synthetic.dem' });
+    findUnique.mockResolvedValue({ id: data.match.matchId, fileSha256: data.match.fileSha256, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath: 'uploads/synthetic.dem' });
     readFile.mockImplementationOnce(async () => gzipSync(Buffer.from(JSON.stringify(data.artifact)))).mockRejectedValueOnce(Object.assign(new Error('missing'), { code: 'ENOENT' }));
     access.mockResolvedValue(undefined);
     await expect(createTestApiFacade().participationRating(data.match.matchId)).rejects.toMatchObject({ code: 'PARTICIPATION_SIDECAR_BACKFILL_REQUIRED', status: 409 });
-    findUnique.mockResolvedValue({ id: data.match.matchId, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath: null });
+    findUnique.mockResolvedValue({ id: data.match.matchId, fileSha256: data.match.fileSha256, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath: null });
     readFile.mockImplementationOnce(async () => gzipSync(Buffer.from(JSON.stringify(data.artifact)))).mockRejectedValueOnce(Object.assign(new Error('missing'), { code: 'ENOENT' }));
     await expect(createTestApiFacade().participationRating(data.match.matchId)).rejects.toMatchObject({ code: 'PARTICIPATION_SIDECAR_UNAVAILABLE_REQUIRES_ORIGINAL_DEMO', status: 409 });
   });
 
   it('rejects corrupt gzip without returning a fabricated HTTP 200 result', async () => {
     const data = fixture();
-    findUnique.mockResolvedValue({ id: data.match.matchId, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath: 'uploads/synthetic.dem' });
+    findUnique.mockResolvedValue({ id: data.match.matchId, fileSha256: data.match.fileSha256, normalizedFilePath: `cache/${data.match.matchId}.json.gz`, rawFilePath: 'uploads/synthetic.dem' });
     readFile.mockImplementationOnce(async () => gzipSync(Buffer.from(JSON.stringify(data.artifact)))).mockResolvedValueOnce(Buffer.from('not-gzip'));
     await expect(createTestApiFacade().participationRating(data.match.matchId)).rejects.toMatchObject({ code: 'PARTICIPATION_SIDECAR_INVALID', status: 409 });
   });
@@ -1253,6 +1277,11 @@ describe('P7.2-F participation rating API', () => {
       const report = await server.get(path + data.match.players[0]!.id + '/style').expect(200);
       const style = adaptivePlayerStyleSchema.parse(report.body);
       expect(style.scope).toBe('MATCH');
+      expect(style.roles).toBeUndefined();
+      const enriched = await server.get(path + data.match.players[0]!.id + '/style?scope=MATCH&roles=1').expect(200);
+      expect(adaptivePlayerStyleSchema.parse(enriched.body).roles?.version).toBe('player-roles@1');
+      expect(enriched.body.axes).toEqual(style.axes);
+      await server.get(path + data.match.players[0]!.id + '/style?roles=2').expect(422);
       expect(style.sourceBinding.canonicalVersion).toBe('match-result@1');
       expect(style.axes).toEqual([]);
       expect(style.metrics.length).toBeGreaterThan(0);
@@ -1283,4 +1312,87 @@ describe('P7.2-F participation rating API', () => {
       await app.close();
     }
   });
+});
+
+it('reads published statistics twice without accessing gameplay events or rebuilding HP', async () => {
+  const data = fixture(null, true);
+  const scope = playerRoundScope(data.sidecar.profiles, []);
+  data.artifact.analytics = computeMatchAnalytics(data.match, data.analytics.generatedAt, scope);
+  const { result } = mockEvp(data, undefined, true);
+  const statistics = projectCanonicalStatistics(result, null);
+  expect(statistics.breakdowns?.length).toBeGreaterThan(0);
+  const guard = vi.fn(() => { throw new Error('Second pass over events'); });
+  const match = Object.defineProperty({ ...data.match }, 'events', { get: guard });
+  const load = vi.spyOn(StoredMatchAccess.prototype, 'load').mockResolvedValue({
+    match, analytics: data.artifact.analytics, statistics, statisticsScope: scope,
+  });
+  try {
+    const api = createTestApiFacade();
+    for (const response of await Promise.all([api.analytics(match.matchId), api.analytics(match.matchId)])) {
+      expect(response.players[0]?.splits).toEqual(statistics.breakdowns![0]!.splits);
+      const first = response.players[0]!;
+      const style = statistics.style.MATCH.players.find(p => p.playerId === first.playerId)!;
+      expect(first.matchMultiKills?.counts.two).toBe(style.measurements.find(m => m.metricId === 'multikill.rounds.2.m2')!.rawValue);
+      expect(first.multiKills).toEqual(data.artifact.analytics.players[0]?.multiKills);
+    }
+    expect(guard).not.toHaveBeenCalled();
+  } finally { load.mockRestore(); }
+});
+
+it('binds concurrent requests to the actual pointer each one read, including EVP changes', async () => {
+  const { stored } = mockCanonical(fixture());
+  findUnique.mockResolvedValueOnce(stored).mockResolvedValueOnce({ ...stored, evpSha256: 'a'.repeat(64) });
+  const a = vi.fn(), b = vi.fn();
+  const api = createTestApiFacade();
+  await Promise.all([publicationObserver.run(a, () => api.match(stored.id)), publicationObserver.run(b, () => api.analytics(stored.id))]);
+  expect(a).toHaveBeenCalledTimes(1);
+  expect(b).toHaveBeenCalledTimes(1);
+  expect(a.mock.calls[0]![0]).not.toBe(b.mock.calls[0]![0]);
+});
+
+it('returns the same publication header across real HTTP routes until the pointer changes', async () => {
+  const { stored } = mockCanonical(fixture());
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: false, bodyParser: false });
+  app.setGlobalPrefix('api/v1');
+  configureApiHttp(app, resolveApiRuntimeConfig({}));
+  await app.init();
+  try {
+    const base = '/api/v1/matches/' + stored.id;
+    const get = (path: string) => request(app.getHttpServer()).get(base + path).expect(200);
+    const [match, analytics] = await Promise.all([get(''), get('/analytics')]);
+    const key = 'x-match-publication';
+    expect(match.headers[key]).toMatch(/^[a-f0-9]{64}$/u);
+    expect(analytics.headers[key]).toBe(match.headers[key]);
+    findUnique.mockResolvedValue({ ...stored, evpSha256: 'b'.repeat(64) });
+    expect((await get('')).headers[key]).not.toBe(match.headers[key]);
+  } finally { await app.close(); }
+});
+
+it('adds versioned profile inputs only to opted-in publication reads without mutating saved statistics', async () => {
+  const { MatchPublications } = await import('../src/application/use-cases/match-publications.js');
+  const data = fixture(null, true);
+  data.artifact.analytics = computeMatchAnalytics(data.match, data.analytics.generatedAt, playerRoundScope(data.sidecar.profiles, []));
+  const { stored, result } = mockEvp(data, undefined, true);
+  const statistics = projectCanonicalStatistics(result, null);
+  const canonical = { ...result, statistics };
+  const reader = { readCanonicalResult: async () => canonical, readEvpReport: vi.fn(),
+    readMatchArtifact: vi.fn(), readParticipationSidecar: vi.fn(), readScoringReport: vi.fn() };
+  const feed = new MatchPublications({
+    listPublications: vi.fn(),
+    publicationState: async () => ({ revision: '13', match: { ...stored, status: 'COMPLETED', quality: data.match.quality,
+      map: data.match.map, createdAt: new Date(result.createdAt), deletionRequestedAt: null } }),
+  }, reader, {} as InstanceType<typeof StoredMatchAccess>);
+  const upgraded = await feed.state(stored.id, true);
+  const previous = await feed.state(stored.id);
+  if (upgraded.state !== 'PUBLISHED' || previous.state !== 'PUBLISHED') throw new Error('Missing publication');
+  expect(upgraded.playedAt).toBeNull();
+  canonical.artifact.match.provenance.playedAt = '2025-08-03T08:03:02.321Z';
+  expect(await feed.state(stored.id, true)).toMatchObject({ playedAt: '2025-08-03T08:03:02.321Z' });
+  expect(upgraded.players).toHaveLength(10);
+  expect(upgraded.players[0]?.styleSource?.projectionRevision).toBe(2);
+  expect(upgraded.players.every(p => p.styleSource?.classifier === 'player-roles@1')).toBe(true);
+  expect(upgraded.players[0]?.styleSource?.scopes.MATCH.traits['open.contact.participation']).toBeDefined();
+  expect(previous.players).toEqual(statistics.profilePlayers);
+  expect(previous.players[0]).not.toHaveProperty('styleSource');
+  expect(reader.readEvpReport).not.toHaveBeenCalled();
 });

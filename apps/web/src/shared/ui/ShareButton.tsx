@@ -25,7 +25,12 @@ export function ShareButton({ title, context, image, url, className = '', label 
   const share = t('share', 'Share');
   const link = new URL(url ?? location.pathname, location.origin);
   if (!url && block?.id) link.hash = block.id;
-  const href = link.href;
+  const href = link.origin === location.origin && !link.username && !link.password ? link.href : location.origin;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current && !block) trigger.current?.focus({ preventScroll: true });
+    opened.current = !!block;
+  }, [block]);
   useEffect(() => {
     if (!block) return;
     let active = true;
@@ -70,7 +75,7 @@ export function ShareButton({ title, context, image, url, className = '', label 
         setBlock(button.closest<HTMLElement>('[data-share-block]') ?? button.closest('section') ?? button.parentElement);
       }}><img alt="" src="/who-ruined/image.svg" width="17" height="17"/><span>{label ?? share}</span></button>
     {block && createPortal(<Sheet className="wr-share-dialog" title={<span>{image && <img src={image} alt=""/>}<span>{share}<small>{context}</small></span></span>}
-      onClose={() => { setBlock(null); trigger.current?.focus(); }}>
+      onClose={() => { setBlock(null); setFile(undefined); }}>
       {actions.map(action =>
         <button key={action.id} className="wr-share-option" type="button" disabled={action.id === 'image' && file === undefined} onClick={() => void send(action.id)}>
           <img alt="" src={'/who-ruined/' + action.id + '.svg'}/>

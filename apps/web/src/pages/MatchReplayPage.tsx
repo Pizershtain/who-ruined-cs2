@@ -28,7 +28,7 @@ export function MatchReplayPage() {
       </div>
       <Link className="button secondary" to={reportPath}><Icon name="back" size={18}/>{t('report', 'Match report')}</Link>
     </header>
-    <MatchReplay matchId={matchId} initialRoundId={search.get('round')} focusTick={parseReplayTick(search.get('tick'))}
-      highlightedPlayerId={search.get('player')} tacticalMatch={match.data}/>
+    {!match.isPending && <MatchReplay matchId={matchId} initialRoundId={search.get('round')} focusTick={parseReplayTick(search.get('tick'))}
+      highlightedPlayerId={search.get('player')} tacticalMatch={match.data}/>}
   </div>;
 }

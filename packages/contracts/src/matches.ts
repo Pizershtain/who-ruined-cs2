@@ -316,11 +316,13 @@ export const matchDataSchema = z.object({
   capture: z.strictObject({
     version: z.literal('demo-capture@1'),
     listedEventNames: z.array(z.string().min(1).max(64)).max(256),
-    serverCompletedRounds: z.number().int().positive().max(128).nullable(),
+    serverCompletedRounds: z.number().int().positive().nullable(),
     matchEnd: z.strictObject({ roundId: id, tick: z.number().int().nonnegative(),
       source: z.literal('WIN_PANEL') }).nullable().optional(),
   }).optional(),
   provenance: z.object({ parser: z.string(), parserVersion: z.string(), normalizedAt: z.string().datetime(),
+    // Only an authoritative absolute match time belongs here. Historical captures usually omit it.
+    playedAt: z.string().datetime().optional(),
     unreadEventNames: z.array(z.string().max(64)).max(32).optional() })
 });
 export type MatchData = z.infer<typeof matchDataSchema>;
