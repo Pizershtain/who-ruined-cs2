@@ -7,6 +7,13 @@ let abortedUploads = 0;
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://upstream');
   const body = { service, target: request.url, method: request.method };
+  if (url.searchParams.has('echoBody')) {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    body.payload = Buffer.concat(chunks).toString('utf8');
+    body.contentType = request.headers['content-type'];
+    body.authorization = request.headers.authorization ?? null;
+  }
   if (request.method === 'POST' && url.pathname === '/api/v1/matches') {
     let receivedBytes = 0;
     let firstChunk = true;
@@ -49,4 +56,4 @@ createServer(async (request, response) => {
   if (service === 'auth') response.setHeader('Set-Cookie', 'fixture_auth=synthetic; HttpOnly; SameSite=Strict; Path=/');
   response.setHeader('Content-Type', 'application/json');
   response.end(JSON.stringify(body));
-}).listen(Number(port), '0.0.0.0');
+}).listen(Number(port), '0.0.0.0', () => console.log(`${service} listening on ${port}`));

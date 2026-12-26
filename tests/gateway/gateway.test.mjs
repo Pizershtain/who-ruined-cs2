@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { request } from 'node:http';
+import { createServer, request } from 'node:http';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -35,14 +35,40 @@ function openRequest(origin, path, options) {
   return { outgoing, response };
 }
 
+// Only bootstrap probes may retry transport errors. Keep contract requests single-shot.
+async function waitForService(send, path, service, timeoutMs = 15_000) {
+  const deadline = performance.now() + timeoutMs;
+  const label = `${service} via GET ${path}`;
+  let last;
+  let attempts = 0;
+  while (performance.now() < deadline) {
+    const remaining = Math.max(1, Math.ceil(deadline - performance.now()));
+    attempts++;
+    try {
+      // Reuse the contract client's connection pool. A fresh socket can hit a different
+      // Nginx worker while the original one still caches the old upstream address.
+      const response = await send(path, { signal: AbortSignal.timeout(Math.min(remaining, 4000)) });
+      if (response.status === 200) {
+        const body = response.json();
+        if (service === 'nginx') assert.deepEqual(body, { status: 'ok' }, label);
+        else assert.equal(body.service, service, label);
+        return response;
+      }
+      assert.ok([502, 503, 504].includes(response.status), `${label} returned HTTP ${response.status}`);
+      last = `HTTP ${response.status}`;
+    } catch (error) {
+      if (!['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ABORT_ERR'].includes(error.code)) throw error;
+      last = `${error.code} ${error.message}`;
+    }
+    await delay(Math.min(250, Math.max(0, deadline - performance.now())));
+  }
+  assert.fail(`${label} not ready after ${timeoutMs} ms (${attempts} attempts), last result: ${last}`);
+}
+
 async function until(check, expected) {
   for (let attempt = 0; attempt < 60; attempt++) {
-    try {
-      const response = await check();
-      if (expected(response)) return response;
-    } catch (error) {
-      if (error.code !== 'ECONNREFUSED') throw error;
-    }
+    const response = await check();
+    if (expected(response)) return response;
     await delay(250);
   }
   assert.fail('Gateway condition was not observed within 15 seconds');
@@ -56,27 +82,66 @@ function assertError(response, status, code) {
   assert.equal(response.headers['x-request-id'], body.requestId);
 }
 
-test('Nginx Gateway preserves public HTTP and isolates independent upstreams', async (t) => {
-  t.after(() => compose('down'));
-  compose('up', '--build', '-d', 'gateway', 'web', 'api');
-  const origin = `http://${compose('port', 'gateway', '8080')}`;
-  const send = (path, options) => {
+function client(origin) {
+  return (path, options, body) => {
     const { outgoing, response } = openRequest(origin, path, options);
-    outgoing.end();
+    outgoing.end(body);
     return response;
   };
+}
+
+test('readiness survives a socket reset and a temporary upstream outage', async (t) => {
+  let attempts = 0;
+  const server = createServer((req, res) => {
+    attempts++;
+    if (attempts === 1) return req.socket.destroy();
+    if (attempts === 2) return res.writeHead(503).end();
+    res.end(JSON.stringify({ service: 'core' }));
+  });
+  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  await waitForService(client(`http://127.0.0.1:${server.address().port}`), '/api/v1/health', 'core');
+  assert.equal(attempts, 3);
+});
+
+test('readiness rejects misrouting and reports a persistent failure with the path', async () => {
+  const wrong = async () => ({ status: 200, json: () => ({ service: 'web' }) });
+  await assert.rejects(waitForService(wrong, '/api/v1/health', 'core'), /core via GET/);
+  await assert.rejects(waitForService(async () => ({ status: 404 }), '/', 'web'), /HTTP 404/);
+  const reset = async () => { throw Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }); };
+  await assert.rejects(waitForService(reset, '/healthz', 'nginx', 50), /nginx via GET \/healthz.*ECONNRESET/);
+});
+
+test('Nginx Gateway preserves public HTTP and isolates independent upstreams', async (t) => {
+  // Node 22 may still report a passing parent in after() when only a child failed.
+  let subtestFailed = false;
+  t.afterEach((child) => { if (!child.passed) subtestFailed = true; });
+  t.after(() => {
+    if (!t.passed || subtestFailed) {
+      for (const args of [['ps', '--all'], ['logs', '--no-color', '--timestamps', '--tail', '200']]) {
+        try {
+          console.error(`[${project}] compose ${args[0]}\n${compose(...args)}`);
+        } catch (error) {
+          console.error(`[${project}] ${args[0]} failed`, error.stderr || error.message);
+        }
+      }
+    }
+    compose('down');
+  });
+  compose('up', '--build', '-d', 'gateway', 'web', 'api');
+  const origin = `http://${compose('port', 'gateway', '8080')}`;
+  const send = client(origin);
   const profile = '/api/v1/players/76561198000000000/profile';
-  const ready = (path) => until(() => send(path), ({ status }) => status === 200);
-  await ready('/healthz');
-  await ready('/api/v1/health');
-  await ready('/');
+  await waitForService(send, '/healthz', 'nginx');
+  await waitForService(send, '/api/v1/health', 'core');
+  await waitForService(send, '/', 'web');
 
   await t.test('Anti-Cheat stays optional and has a single public GET route', async () => {
     const path = '/api/v1/matches/demo%3Afixture/ban-status';
     assertError(await send(path), 503, 'UPSTREAM_UNAVAILABLE');
     assert.equal((await send('/api/v1/matches/demo')).json().service, 'core');
     compose('up', '-d', 'anti-cheat');
-    await ready(path);
+    await waitForService(send, path, 'anti-cheat');
     for (const host of ['localhost:5173', '192.0.2.10:5173']) {
       const result = await send(path, { headers: { Host: host, Origin: 'http://' + host } });
       assert.equal(result.status, 200);
@@ -93,7 +158,7 @@ test('Nginx Gateway preserves public HTTP and isolates independent upstreams', a
   await t.test('Core/Web work without Profiles, with a typed outage and subsequent recovery', async () => {
     assertError(await send(profile), 503, 'UPSTREAM_UNAVAILABLE');
     compose('up', '-d', 'profiles');
-    let body = (await ready(profile)).json();
+    let body = (await waitForService(send, profile, 'profiles')).json();
     assert.equal(body.service, 'profiles');
     body = (await send(`${profile}/matches?limit=2&cursor=a%3Db`)).json();
     assert.equal(body.target, `${profile}/matches?limit=2&cursor=a%3Db`);
@@ -105,7 +170,7 @@ test('Nginx Gateway preserves public HTTP and isolates independent upstreams', a
     assert.equal((await send('/api/v1/health')).status, 200);
     assert.equal((await send(profile)).status, 200);
     compose('up', '-d', 'auth');
-    await ready('/api/v1/auth/me');
+    await waitForService(send, '/api/v1/auth/me', 'auth');
     const headers = { Origin: origin, Cookie: 'fixture_auth=synthetic', 'X-Real-IP': '192.0.2.42' };
     for (const route of ['login', 'register', 'refresh', 'logout']) {
       const result = await send(`/api/v1/auth/${route}?echoHeaders`, { method: 'POST', headers });
@@ -139,6 +204,61 @@ test('Nginx Gateway preserves public HTTP and isolates independent upstreams', a
     }
     assertError(await send('/api/v1/auth/steam/callback', { method: 'POST' }), 404, 'NOT_FOUND');
     assertError(await send('/api/v1/auth/steam/start'), 404, 'NOT_FOUND');
+  });
+
+  await t.test('password change and recovery reach Auth with the correct body limits', async () => {
+    const headers = {
+      Origin: origin, Cookie: 'fixture_auth=synthetic', Authorization: 'Bearer synthetic',
+      'Content-Type': 'application/json',
+    };
+    for (const [suffix, limit] of [['change', 20480], ['recovery/start', 4096], ['reset', 20480]]) {
+      const path = '/api/v1/auth/password/' + suffix;
+      const target = path + '?echoHeaders&echoBody';
+      const payload = '{}'.padEnd(limit);
+      const result = await send(target, { method: 'POST', headers }, payload);
+      assert.equal(result.status, 200, path);
+      const body = result.json();
+      assert.equal(body.service, 'auth');
+      assert.equal(body.method, 'POST');
+      assert.equal(body.target, target);
+      assert.equal(body.payload, payload);
+      assert.equal(body.contentType, headers['Content-Type']);
+      assert.equal(body.authorization, headers.Authorization);
+      assert.equal(body.headers.origin, origin);
+      assert.equal(body.headers.cookie, headers.Cookie);
+      assert.deepEqual(result.headers['set-cookie'], ['fixture_auth=synthetic; HttpOnly; SameSite=Strict; Path=/']);
+      assertError(await send(path, { method: 'POST', headers: { 'Content-Length': limit + 1 } }), 413, 'SIZE_LIMIT');
+      for (const method of ['GET', 'PUT', 'DELETE', 'OPTIONS']) {
+        assertError(await send(path, { method }), 404, 'NOT_FOUND');
+      }
+    }
+    assertError(await send('/api/v1/auth/password/recovery', { method: 'POST' }), 404, 'NOT_FOUND');
+  });
+
+  await t.test('demo import creation and progress are limited to public Core routes', async () => {
+    const path = '/api/v1/demo-imports';
+    const progress = path + '/b6bea7e7-4321-4f13-8c77-a7924e38b0a1';
+    const payload = JSON.stringify({ links: ['https://example.invalid/demo?x=1&y=2'] });
+    const headers = { 'Content-Type': 'application/json', Cookie: 'fixture_auth=synthetic' };
+    const target = path + '?echoHeaders&echoBody';
+    const created = await send(target, { method: 'POST', headers }, payload);
+    assert.equal(created.status, 200);
+    const body = created.json();
+    assert.equal(body.service, 'core');
+    assert.equal(body.method, 'POST');
+    assert.equal(body.target, target);
+    assert.equal(body.headers.cookie, null);
+    assert.equal(body.contentType, headers['Content-Type']);
+    assert.equal(body.payload, payload);
+    for (const [method, target] of [['GET', progress], ['OPTIONS', path], ['OPTIONS', progress]]) {
+      const result = await send(target, { method });
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.json(), { service: 'core', target, method });
+    }
+    for (const [method, target] of [
+      ['GET', path], ['POST', progress], ['DELETE', progress], ['PUT', path],
+      ['GET', path + '/invalid'], ['GET', progress + '/private'],
+    ]) assertError(await send(target, { method }), 404, 'NOT_FOUND');
   });
 
   await t.test('allowed routes preserve method, query, encoded IDs, typed errors and bytes', async () => {
@@ -231,7 +351,7 @@ test('Nginx Gateway preserves public HTTP and isolates independent upstreams', a
     assert.equal((await send(profile)).status, 200);
     assert.equal((await send('/healthz')).status, 200);
     compose('up', '-d', 'api');
-    await ready('/api/v1/health');
+    await waitForService(send, '/api/v1/health', 'core');
   });
 
   await t.test('Gateway returns a typed 504 when the upstream is silent past the read timeout', async () => {
