@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { MapCover, ProfileAvatar, ProfileSection } from '../ProfileSection.js';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { MapCover, ProfileAvatar, ProfileSection, ProfilePublicLink } from '../ProfileSection.js';
 import { ProfileScope } from '../metrics.js';
-import { SideTabs, type ProfileSide } from '../ProfileTabs.js';
+import { SideTabs, useSharedSide, type ProfileSide } from '../ProfileTabs.js';
 import { SideStatistics } from '../SideStatistics.js';
 import { PerformanceRadar, PerformanceTrends } from './Charts.js';
 import {
@@ -22,6 +22,7 @@ import {
   type Row,
 } from './model.js';
 import { useAnalyticsText } from './locale.js';
+import material from '../../../shared/ui/share-material.js';
 import './analytics.css';
 
 function Coverage({ stat, id }: { stat: ReturnType<typeof metric>; id: MetricId }) {
@@ -49,7 +50,7 @@ function Coverage({ stat, id }: { stat: ReturnType<typeof metric>; id: MetricId 
 function Selection({ rows, nickname }: { rows: readonly Row[]; nickname: string }) {
   const { label, number, value } = useAnalyticsText();
   const { t } = useTranslation('player');
-  const [side, setSide] = useState<ProfileSide>('all');
+  const [side, setSide] = useState<ProfileSide>(useSharedSide());
   const rounds = verifiedRounds(rows);
   const outcomes = (['WIN', 'LOSS', 'DRAW', 'UNKNOWN'] as const)
     .map((outcome) => ({
@@ -58,7 +59,7 @@ function Selection({ rows, nickname }: { rows: readonly Row[]; nickname: string 
     }))
     .filter((item) => item.count > 0);
   return (
-    <ProfileSection
+    <ProfileSection id="analysis-selection" shareParams={{ side }}
       title={label('overview')}
       nickname={nickname}
       subtitle={
@@ -120,10 +121,11 @@ function MapResults({
 }) {
   const { label, number, value } = useAnalyticsText();
   const { t } = useTranslation('player');
-  const [sort, setSort] = useState<'count' | 'winRate'>('count');
+  const [params] = useSearchParams();
+  const [sort, setSort] = useState<'count' | 'winRate'>(params.get('sort') === 'winRate' ? 'winRate' : 'count');
   const maps = byMap(rows, sort);
   return (
-    <ProfileSection
+    <ProfileSection id="analysis-maps" shareParams={{ sort }}
       title={label('maps')}
       nickname={nickname}
       subtitle={t('profile-map-scope', 'Data for each map in the selected history.')}
@@ -216,7 +218,7 @@ function PeriodComparison({
       : amount;
   };
   return (
-    <ProfileSection
+    <ProfileSection id="analysis-comparison"
       title={label('compare')}
       nickname={nickname}
       subtitle={
@@ -311,7 +313,7 @@ function Insights({ changes, nickname }: { changes: Change[]; nickname: string }
         })
       : value(id, stat.value);
   return (
-    <ProfileSection
+    <ProfileSection id="analysis-changes"
       title={label('insights')}
       nickname={nickname}
       subtitle={t('profile-change-scope', 'Comparison of the selected periods')}
@@ -352,8 +354,17 @@ export function Dashboard({ history, publicName, incomplete = false }: {
 }) {
   const { label, number } = useAnalyticsText();
   const { t } = useTranslation('player');
-  const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [mode, setMode] = useState<Period>('half');
+  const publicLink = useContext(ProfilePublicLink);
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  const shared = material.target(pathname, params.get('share') ?? '', Object.fromEntries(params), 'en')?.values;
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...initialFilters, limit: Number(shared?.limit ?? 0), map: shared?.map ?? '',
+    from: shared?.from ?? '', to: shared?.to ?? '', outcome: (shared?.outcome ?? '') as Filters['outcome'],
+  }));
+  const [mode, setMode] = useState<Period>((shared?.period ?? 'half') as Period);
+  const query = new URLSearchParams({ ...filters, limit: String(filters.limit), period: mode });
+  const profileLink = shared && publicLink ? publicLink : '/profile';
   const select = <K extends keyof Filters>(key: K, value: Filters[K]) =>
     setFilters((old) => ({ ...old, [key]: value }));
   const rows = sample(history, filters),
@@ -366,13 +377,13 @@ export function Dashboard({ history, publicName, incomplete = false }: {
     <article className="ac-page pa-page">
       <header className="ac-hero pa-hero">
         <div>
-          <Link to="/profile" className="ac-eyebrow">
+          <Link to={profileLink} className="ac-eyebrow">
             {label('profile')} / {label('title')}
           </Link>
           <h1>{label('title')}</h1>
           <p>{t('profile-analytics-help', 'Metric trends and period comparisons.')}</p>
         </div>
-        <Link to="/profile" className="ac-identity">
+        <Link to={profileLink} className="ac-identity">
           <ProfileAvatar nickname={name} />
           <div>
             <small>{t('profile-player', 'Player')}</small>
@@ -470,7 +481,7 @@ export function Dashboard({ history, publicName, incomplete = false }: {
           </div>
         )
       ) : (
-        <>
+        <ProfilePublicLink.Provider value={publicLink && publicLink + '?' + query}>
           <Selection rows={rows} nickname={name} />
           <PerformanceTrends rows={rows} initialMetric="adr" />
           <PeriodComparison
@@ -493,7 +504,7 @@ export function Dashboard({ history, publicName, incomplete = false }: {
             }}
           />
           {mode !== 'none' && <Insights changes={changes} nickname={name} />}
-        </>
+        </ProfilePublicLink.Provider>
       )}
     </article>
   );

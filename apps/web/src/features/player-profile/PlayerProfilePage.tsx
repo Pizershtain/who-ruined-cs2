@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { lazy, type ReactNode } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { profileSteamIdSchema } from '@who-ruined/contracts';
 import { playerProfilePath, steamProfileUrl } from '../../entities/match/player.js';
+import material from '../../shared/ui/share-material.js';
 import { mapCover } from '../../shared/map-art.js';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { errorMessage } from '../../shared/messages.js';
@@ -14,12 +15,19 @@ import { ProfileAvatar, ProfilePublicLink, ProfileSkeleton } from './ProfileSect
 import { useProfileSection } from './ProfileTabs.js';
 import { Metric } from './metrics.js';
 
+const PublicHistory = lazy(() => import('./analytics/PlayerAnalyticsPage.js').then(module => ({ default: module.History })));
+
 export function PlayerProfilePage() {
   const { steamId } = useParams();
   const { t } = useTranslation('player');
   const validated = profileSteamIdSchema.safeParse(steamId);
+  const [search] = useSearchParams();
+  const block = search.get('share');
+  if (validated.success && block?.startsWith('analysis-') && Object.hasOwn(material.keys, block)) {
+    return <PublicHistory key={validated.data + search.toString()} steamId={validated.data}/>;
+  }
   return validated.success ? (
-    <PlayerProfileView key={validated.data} steamId={validated.data} personal={false} />
+    <PlayerProfileView key={validated.data + search.toString()} steamId={validated.data} personal={false} />
   ) : (
     <div className="ac-page">
       <ErrorState message={t('profile-invalid-steam-id', 'This link has an invalid SteamID64.')} />

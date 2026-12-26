@@ -8,7 +8,7 @@ import { FaceitSettings } from './FaceitSettings.js';
 import { ProfileSection } from './ProfileSection.js';
 import { errorMessage } from '../../shared/messages.js';
 import { ApiClientError } from '../../shared/api/transport.js';
-import { SteamReplacement, SteamStartButton, steamErrorMessage, useAuth } from '../auth/index.js';
+import { NewPasswordHint, PasswordSettings, SteamReplacement, SteamStartButton, steamErrorMessage, useAuth } from '../auth/index.js';
 
 export function ProfileAbout({
   link,
@@ -107,6 +107,7 @@ export function ProfileAbout({
               {t('steam', 'Steam profile')} ↗
             </a>
           )}
+          {username && <PasswordSettings verified={verified}/>}
           {verified && <SteamLoginSettings key={username ?? ''} steamId={link.steamId} hasPassword={!!username} />}
           {!verified && (
             <>
@@ -258,7 +259,7 @@ function SteamLoginSettings({ steamId, hasPassword }: { steamId: string; hasPass
         <label htmlFor="steam-password">{t('auth-password', 'Password')}</label>
         <input id="steam-password" name="password" type="password" maxLength={1024} required
           autoComplete={hasPassword ? 'current-password' : 'new-password'} aria-describedby={hasPassword ? undefined : 'steam-password-help'} />
-        {!hasPassword && <p id="steam-password-help">{t('account-password-note', 'At least 12 characters.')}</p>}
+        {!hasPassword && <p id="steam-password-help"><NewPasswordHint/></p>}
         {error != null && <p role="alert">{error instanceof ApiClientError && error.code === 'INVALID_REQUEST'
           ? t('auth-invalid-input', 'Enter a valid username and password.') : steamErrorMessage(error, t)}</p>}
         {error instanceof ApiClientError && error.code === 'STEAM_REAUTH_REQUIRED'

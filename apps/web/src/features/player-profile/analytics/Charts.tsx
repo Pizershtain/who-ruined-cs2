@@ -267,7 +267,7 @@ export function PerformanceRadar({
   const sets = [recent, ...(previous.length ? [previous] : [])].map((rows) => axes.map((id) => axis(rows, id)));
   const labels = previous.length ? ['A · ' + label('recent'), 'B · ' + label('previous')] : [label('current')];
   return (
-    <ProfileSection
+    <ProfileSection id="analysis-radar"
       title={t('profile-radar-periods', 'Playing profile by period')}
       nickname={nickname}
       subtitle={label('scale')}

@@ -105,7 +105,6 @@ export function MatchPlayerComparison({ match, analytics, rating, pair, initialP
   const more = whole ? extras.filter(row => row.a.value !== null || row.b.value !== null) : [];
   const title = t('comparison', 'Player comparison');
   const { context, name: map } = reportTitle(match, i18n.resolvedLanguage, t('unknown-map', 'Unknown map'));
-  const owner = roster.find(player => player.id === initialPlayerId);
   const search = activePair && writeMatchComparisonSearch(new URLSearchParams(), activePair);
   search?.set('compareScope', scope);
   const teamIndex = (id: string) => match.teams.findIndex(team => team.playerIds.includes(id));
@@ -116,7 +115,7 @@ export function MatchPlayerComparison({ match, analytics, rating, pair, initialP
         {a && b && <p><bdi>{a.name}</bdi> · <bdi>{b.name}</bdi> · {teamIndex(a.id) === teamIndex(b.id) && <><bdi>{a.team}</bdi> · </>}{map}
         </p>}
       </div>
-      {displayed && search && <ShareButton context={playerReport && owner ? owner.name : context} title={title} label={t('mr-share-comparison', 'Share comparison')}
+      {displayed && search && <ShareButton context={a && b ? [a.name, b.name, map].join(' · ') : context} title={title} label={t('mr-share-comparison', 'Share comparison')}
         url={pathname + '?' + search.toString() + (playerReport ? '#player-comparison' : '#statistics')} image={mapCover(match.map)}/>}
     </div>
     {a && b ? <>

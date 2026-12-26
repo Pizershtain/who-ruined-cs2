@@ -118,7 +118,7 @@ export function PlayerReport({ ratingNotice, radarPanel, comparison, match, play
         </div>}
         <div className="pr-actions">
           <Link className="button primary" to={base}>{t('back', 'Back to match report')}</Link>
-          <ShareButton context={name} title={title} image={mapCover(match.map)}/>
+          <ShareButton context={[name, mapName, score].join(' · ')} title={t('eyebrow', 'Player · this match only')} image={mapCover(match.map)}/>
         </div>
       </div>
       {cover && <figure><img src={cover} onError={handleBackgroundError} alt="" fetchPriority="high"/><figcaption>{icon && <img src={icon} width="24" height="24" alt=""/>}{match.map}</figcaption></figure>}

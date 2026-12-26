@@ -1,4 +1,4 @@
-import type { AuthSteamFinish, AuthLoginChange, AuthRegistrationInput, AuthTokensDto, AuthUserDto } from '@who-ruined/contracts';
+import type { AuthPasswordChange, AuthPasswordReset, AuthSteamFinish, AuthLoginChange, AuthRegistrationInput, AuthTokensDto, AuthUserDto } from '@who-ruined/contracts';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { authApi } from './api.js';
 import { browserCoordination, type SessionEvent } from './coordination.js';
@@ -31,7 +31,7 @@ export class AuthSession {
 
   constructor(
     private readonly enabled: boolean,
-    private readonly api: Omit<typeof authApi, 'steamStart'> = authApi,
+    private readonly api: Omit<typeof authApi, 'steamStart' | 'recoveryStart'> = authApi,
     private readonly coordination = browserCoordination,
   ) {
     this.snapshot = { state: enabled ? 'CHECKING' : 'GUEST', user: null, error: null, busy: false, logoutUnconfirmed: false };
@@ -212,6 +212,24 @@ export class AuthSession {
       this.clear();
       this.update({ state: rejectedBeforeRotation(error) ? 'GUEST' : 'UNAVAILABLE', user: null, error });
       return false;
+    } finally {
+      this.update({ busy: false });
+    }
+  }
+
+  async savePassword(input: AuthPasswordChange | AuthPasswordReset) {
+    const generation = this.generation;
+    const token = 'state' in input ? undefined : await this.withAccess(async access => access);
+    if (!this.enabled || generation !== this.generation || this.snapshot.busy) throw new ApiClientError('UNAUTHENTICATED');
+    this.update({ busy: true });
+    try {
+      await this.coordination.exclusive(async () => {
+        if (generation !== this.generation) throw new ApiClientError('UNAUTHENTICATED');
+        await this.api.savePassword(input, token);
+        this.coordination.setGuard('guest');
+        this.coordination.notify('logout');
+        this.externalChange('logout');
+      });
     } finally {
       this.update({ busy: false });
     }

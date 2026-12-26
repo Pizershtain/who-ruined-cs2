@@ -14,7 +14,7 @@ Auth at `apps/services/auth` owns Who Ruined accounts, token lifecycles, local c
 | `AuthSession`, `AuthRefreshToken` | Session family with absolute/idle expiry, revocation and token-digest history for reuse detection |
 | `AuthLoginLimit` | PostgreSQL counters for independent source-address and canonical-login limits |
 
-Usernames accept 3–32 ASCII letters, digits, underscores and hyphens, starting with a letter or digit. ASCII case is folded before uniqueness checks. Display names support Unicode. Passwords are not normalized and are limited to 1,024 UTF-8 bytes. The operator CLI requires at least 12 characters and allows long passphrases. Argon2id uses a random salt per password. The default cost is 19 MiB, two iterations and parallelism one. Environment settings can raise the bounded cost. Login performs a dummy Argon2id verification for unknown accounts and uses the same credential error for invalid passwords and disabled accounts. [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+Usernames accept 3–32 ASCII letters, digits, underscores and hyphens, starting with a letter or digit. ASCII case is folded before uniqueness checks. Display names support Unicode. Passwords are not normalized and are limited to 1,024 UTF-8 bytes. Registration, the first local password for a Steam account and the operator CLI use the shared minimum of 8 Unicode code points. Signing in with an existing password does not reapply the new-password minimum. Argon2id uses a random salt per password. The default cost is 19 MiB, two iterations and parallelism one. Environment settings can raise the bounded cost. Login performs a dummy Argon2id verification for unknown accounts and uses the same credential error for invalid passwords and disabled accounts. [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 
 The dedicated PostgreSQL container prevents Core's existing PostgreSQL admin role from reading Auth. Auth connects as `wrc_auth`, a non-superuser limited to its database, and applies only its own migrations. The provisioner uses a separate admin secret. The runtime sees the Auth database network and the private Gateway link. Core, Profiles and Web have no connection to the database network. Profiles owns the published match statistics and aggregates.
 
@@ -43,6 +43,9 @@ The dedicated PostgreSQL container prevents Core's existing PostgreSQL admin rol
 | `GET /api/v1/auth/steam/callback` | 303, fixed application return page | OpenID response and matching OpenID cookie |
 | `POST /api/v1/auth/steam/finish` | 200, tokens DTO and refresh cookie | Same-origin JSON with `state` and `claim`, OpenID cookie, and an active refresh cookie to link or claim. See the choices below |
 | `POST /api/v1/auth/password` | 200, new session | Bearer JWT, same-session refresh cookie and JSON `username`, `password` |
+| `POST /api/v1/auth/password/change` | 204, clear refresh cookie | Active access JWT, JSON `currentPassword`, `newPassword`, `confirmation` |
+| `POST /api/v1/auth/password/recovery/start` | 200, Steam URL and HttpOnly challenge cookie | Same-origin JSON `{}`, no account lookup |
+| `POST /api/v1/auth/password/reset` | 204, clear challenge and refresh cookies | Matching recovery cookie and JSON `state`, `newPassword`, `confirmation` |
 | `POST /api/v1/auth/steam/unlink` | 200, new session | Bearer JWT, same-session refresh cookie and JSON `steamId`, current `password` |
 
 The Auth schemas live at [packages/contracts/src/auth.ts](../packages/contracts/src/auth.ts). Private `/api/v1/auth/health` and `/api/v1/auth/ready` are available on the service network. Readiness queries the owned schema. Operator commands and diagnostic routes are private. If Auth is stopped, Gateway returns `503 AUTH_UNAVAILABLE` for its routes. Public reads and jobs continue on their existing upstreams.
@@ -71,6 +74,22 @@ The browser opens [Steam OpenID](https://partner.steamgames.com/doc/features/aut
 5. Check expiry, a repeated callback, a conflicting verified ID and Steam unavailability. Try narrow screens, keyboard navigation and a right-to-left locale.
 
 The migration `20261201120000_auth_steam_openid` adds verified link states, a SteamID lookup index and the temporary flow table. Existing links remain unverified. Compose gives Auth a dedicated egress network for Steam HTTPS. Auth exposes no host port, and its database remains on its private network.
+
+## Changing or recovering a password
+
+Both forms validate the same new-password policy and confirmation in Contracts and Auth. Only the two multi-password bodies have a 20 KiB transport limit to accommodate JSON escapes. Individual password limits remain unchanged. Change requires an active session and the current password, subject to the same IP, username and Argon2id concurrency limits as login. Auth checks the session and password generation again under the account lock.
+
+Recovery starts a fresh, rate-limited Steam OpenID challenge with a server-side recovery flag. The fixed callback, origin and browser proof checks are shared with normal Steam sign-in. Only a verified response can bind a grant to an account. The return URL carries a public state identifier. The separate random proof stays in the HttpOnly cookie. Starting another Steam flow in the same browser replaces that cookie. A grant expires ten minutes from the original start, even if the callback arrived late.
+
+- The verified Steam identity and a matching verified Steam player link must belong to the same active account. A manually entered ID alone never qualifies. Unknown or ineligible identities receive no grant. No account is created.
+- An account without a password is directed to sign in through Steam and use the existing first-password form.
+- A recovery challenge cannot finish a normal sign-in, signup or link. A normal challenge cannot reset a password. Unlinking or replacing Steam invalidates outstanding grants.
+- After hashing, Auth locks the account, rechecks the verified Steam binding and conditionally consumes the unexpired grant. Credential replacement, cancellation of other grants and revocation of all sessions commit together. There is no automatic login. The UI clears local access and signals other tabs to sign out.
+- Auth checks the session on access and refresh. A standalone JWT signature check alone cannot see revocation. A future offline consumer requiring immediate revocation must also check session status.
+
+Deploy migration `20261225000000_auth_password_recovery` and replace Auth before enabling the new Gateway routes and Web forms. Existing flows default to normal OpenID. Drain old Auth instances before serving recovery requests. The Auth container runs Prisma migrate deploy at startup. No additional Steam callback, secret or environment setting is required.
+
+See [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) and [OWASP password recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).
 
 ## Operator workflow
 

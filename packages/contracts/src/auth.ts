@@ -22,8 +22,9 @@ export const authLoginSchema = z.object({
   password: z.string().min(1).max(1024),
 }).strict();
 
+export const authNewPasswordMinLength = 8;
 export const authNewPasswordSchema = z.string().max(1024).refine(value =>
-  !/[\r\n\0]/u.test(value) && Array.from(value).length >= 12 && new TextEncoder().encode(value).length <= 1024);
+  !/[\r\n\0]/u.test(value) && Array.from(value).length >= authNewPasswordMinLength && new TextEncoder().encode(value).length <= 1024);
 
 export const authRegistrationSchema = z.strictObject({
   username: usernameFormat,
@@ -88,6 +89,23 @@ export const authSteamFinishSchema = z.discriminatedUnion('claim', [
 ]);
 export type AuthSteamFinish = z.infer<typeof authSteamFinishSchema>;
 export const authAddPasswordSchema = authRegistrationSchema.pick({ username: true, password: true });
+const newPasswordFields = {
+  newPassword: authNewPasswordSchema,
+  confirmation: authNewPasswordSchema,
+};
+const passwordsMatch = (input: { newPassword: string; confirmation: string }) =>
+  input.newPassword === input.confirmation;
+export const authPasswordChangeSchema = z.strictObject({
+  currentPassword: authLoginSchema.shape.password.refine(value => new TextEncoder().encode(value).length <= 1024),
+  ...newPasswordFields,
+}).refine(passwordsMatch, { path: ['confirmation'] });
+export const authPasswordResetSchema = z.strictObject({
+  state: authSteamStateSchema,
+  ...newPasswordFields,
+}).refine(passwordsMatch, { path: ['confirmation'] });
+export type AuthPasswordChange = z.infer<typeof authPasswordChangeSchema>;
+export type AuthPasswordReset = z.infer<typeof authPasswordResetSchema>;
+
 export const authSteamUnlinkSchema = z.strictObject({ steamId: profileSteamIdSchema, password: authLoginSchema.shape.password });
 export type AuthLoginChange = z.infer<typeof authAddPasswordSchema> | z.infer<typeof authSteamUnlinkSchema>;
 export const authSteamRedirectSchema = z.strictObject({

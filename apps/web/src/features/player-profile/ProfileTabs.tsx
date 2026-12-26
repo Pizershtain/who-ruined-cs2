@@ -5,15 +5,18 @@ import { useTranslation } from 'react-i18next';
 // Existing Steam callbacks and bookmarks still target ?tab=about or ?tab=matches.
 export function useProfileSection(ready: boolean) {
   const [search] = useSearchParams();
-  const target = search.get('tab');
+  const shared = search.get('share');
+  const tab = search.get('tab');
+  const target = shared && /^(profile|analysis)-[a-z]+$/.test(shared) ? shared
+    : tab && ['about', 'matches', 'stats'].includes(tab) ? 'ac-' + tab : null;
   const current = useRef<string | null>(null);
   useEffect(() => {
-    if (!ready || !target || !['about', 'matches', 'stats'].includes(target)) {
+    if (!ready || !target) {
       current.current = null;
       return;
     }
     if (current.current === target) return;
-    const element = document.getElementById('ac-' + target);
+    const element = document.getElementById(target);
     if (!element) return;
     current.current = target;
     element.focus({ preventScroll: true });
@@ -22,6 +25,12 @@ export function useProfileSection(ready: boolean) {
 }
 
 export type ProfileSide = 'all' | 'CT' | 'T';
+
+export function useSharedSide() {
+  const [search] = useSearchParams();
+  const side = search.get('side');
+  return side === 'CT' || side === 'T' ? side : 'all';
+}
 
 export function SideTabs({ side, onChange }: { side: ProfileSide; onChange: (side: ProfileSide) => void }) {
   const { t } = useTranslation('player');

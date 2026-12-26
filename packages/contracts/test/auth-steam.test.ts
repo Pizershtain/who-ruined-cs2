@@ -1,11 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import {
-  authAddPasswordSchema, authPlayerLinkSchema, authSteamFinishSchema, authSteamUnlinkSchema,
+  authAddPasswordSchema, authLoginSchema, authPlayerLinkSchema, authRegistrationSchema, authSteamFinishSchema, authSteamUnlinkSchema,
 } from '../src/auth.js';
 
 const steamId = '76561197960265801';
 const state = 's'.repeat(43);
 const accountId = 'cc627b6f-2037-49b2-80a3-296b39354b89';
+
+describe('Local passwords', () => {
+  it.each([
+    ['a', 7, false], ['a', 8, true], ['a', 11, true], ['a', 12, true],
+    ['a', 1024, true], ['a', 1025, false],
+    ['😃', 7, false], ['😃', 8, true], ['😃', 256, true], ['😃', 257, false],
+  ] as const)('checks Unicode length and UTF-8 bytes for %s repeated %i times', (symbol, count, valid) => {
+    const input = { username: 'test-user', password: symbol.repeat(count) };
+    for (const schema of [authRegistrationSchema, authAddPasswordSchema]) {
+      expect(schema.safeParse(input).success).toBe(valid);
+    }
+  });
+
+  it('still rejects forbidden characters and keeps existing login independent of signup rules', () => {
+    const username = 'test-user';
+    for (const character of ['\r', '\n', '\0']) {
+      const input = { username, password: '12345678' + character };
+      expect(authRegistrationSchema.safeParse(input).success).toBe(false);
+      expect(authAddPasswordSchema.safeParse(input).success).toBe(false);
+    }
+    expect(authLoginSchema.safeParse({ username, password: 'fixture' }).success).toBe(true);
+  });
+});
 
 describe('Steam account boundaries', () => {
   it('distinguishes login, explicit signup and account-bound consent', () => {
