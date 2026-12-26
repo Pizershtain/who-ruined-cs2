@@ -59,6 +59,12 @@ visible entries. Seeking rebuilds the feed history at the current tick.
 Optional timestamps use the visible start as zero. Only the selected round's
 coordinate artifact is fetched.
 
+Full and compact 2D replay draw all player markers with in-bounds XY coordinates
+over the active floor, including players whose height is unknown. Switching
+floors changes the background and floor-specific effects. The previous floor
+stays visible until its replacement loads. Overlapping portraits share one
+layout pass, with lines to their original projected positions.
+
 The viewer reads tactical events from the cached normalized match report.
 It checks match ID, file SHA, tick rate, and round boundaries against the replay
 before accepting recorded HE, flash, smoke, fire start/end and bomb explosion

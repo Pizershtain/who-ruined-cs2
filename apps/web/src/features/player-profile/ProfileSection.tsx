@@ -13,14 +13,19 @@ export function ProfileSection({
   nickname,
   children,
   id,
+  shareParams,
 }: {
   title: string;
   subtitle?: ReactNode;
   nickname?: string | undefined;
   children: ReactNode;
   id?: string;
+  shareParams?: Record<string, string>;
 }) {
   const publicLink = useContext(ProfilePublicLink);
+  const [path, search] = publicLink?.split('?') ?? [];
+  const params = new URLSearchParams(search);
+  for (const [key, value] of Object.entries(shareParams ?? {})) params.set(key, value);
   return (
     <section className="ac-section" id={id} tabIndex={id ? -1 : undefined}>
       <header className="ac-heading">
@@ -28,7 +33,7 @@ export function ProfileSection({
           <h2>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        {nickname && publicLink && <ShareButton title={title} context={nickname} url={publicLink} />}
+        {nickname && path && id && <ShareButton title={title} context={nickname} url={path + '?' + params + '#' + id} />}
       </header>
       {children}
     </section>

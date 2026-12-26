@@ -45,6 +45,8 @@ Core's API and worker share a database and artifact root. Profiles owns its data
 | POST | `/api/v1/matches/:id/rescore` | Core RESCORE |
 | GET | `/api/v1/players/:steamId/profile`, `/api/v1/players/:steamId/profile/matches` | Profiles read model |
 | POST | `/api/v1/auth/{login,register,refresh,logout}` | Account creation and Auth token lifecycle |
+| POST | `/api/v1/auth/password`, `/api/v1/auth/password/{change,recovery/start,reset}` | First password, [password change and Steam recovery](auth-service.md#changing-or-recovering-a-password) |
+| GET | `/api/v1/auth/steam/callback` | Steam OpenID verification, including recovery |
 | GET | `/api/v1/auth/me` | Auth account |
 | GET | `/api/v1/auth/faceit`, `/api/v1/auth/faceit/callback` | Private FACEIT settings and OAuth return |
 | POST | `/api/v1/auth/faceit/{start,finish,refresh,unlink}` | [FACEIT account management](auth-service.md#faceit-in-personal-settings) |

@@ -16,6 +16,7 @@
   background: rgb(var(--glass) / .05); color: var(--accent); border-color: var(--accent);
 }
 .wr-timeline-track button:focus-visible { outline-offset: -2px; }
+.wr-timeline-disconnect { width: 17px; height: 17px; align-self: center; margin-block-end: auto; color: var(--accent); }
 .wr-timeline-track span { display: grid; align-content: end; justify-items: center; gap: 3px; padding-bottom: 4px; }
 .wr-timeline-track i { width: 9px; height: 8px; border-radius: 50%; background-color: var(--accent); }
 .wr-timeline-track b { padding-top: 4px; border-block-start: 1px solid var(--line-strong); font: 600 13px/18px var(--font-ui); }

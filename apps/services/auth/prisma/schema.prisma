@@ -101,6 +101,7 @@ model AuthLoginLimit {
 }
 
 model AuthSteamFlow {
+  recovery    Boolean   @default(false)
   digest      String    @id @db.Char(64)
   proofDigest String    @db.Char(64)
   origin      String
@@ -114,6 +115,7 @@ model AuthSteamFlow {
   avatarUrl   String?   @db.VarChar(256)
 
   @@index([expiresAt])
+  @@index([userId, recovery])
 }
 
 /// Verified analytics connection. Never a login credential.

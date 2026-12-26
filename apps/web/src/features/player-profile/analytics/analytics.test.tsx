@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ProfileStylePanel } from '../ProfileStylePanel.js';
 import { ProfileTrends } from '../ProfileTrends.js';
 import { SideStatistics } from '../SideStatistics.js';
+import { GroupedMetric, Metric } from '../metrics.js';
 import { it, expect, vi } from 'vitest';
 import { playerProfileHistorySchema, type PlayerMeasurement } from '@who-ruined/contracts';
 import { Dashboard } from './Dashboard.js';
@@ -46,7 +47,7 @@ await i18n.init({
     ru: {
       translation: {},
       player: JSON.parse(readFileSync(new URL('../../../shared/i18n/locales/ru/player.json', import.meta.url), 'utf8')) as Record<string, string>,
-      match: {},
+      match: JSON.parse(readFileSync(new URL('../../../shared/i18n/locales/ru/match.json', import.meta.url), 'utf8')) as Record<string, string>,
     },
     en: { translation: {}, player: {}, match: {} },
   },
@@ -57,6 +58,24 @@ const render = (child: React.ReactNode) =>
       <MemoryRouter>{child}</MemoryRouter>
     </I18nextProvider>,
   );
+
+it('shows only observed round counts in partial metrics and preserves the actual ratio', () => {
+  const datum: PlayerMeasurement = { ...data(700, 886), expectedRounds: 887, observedRounds: 886, status: 'PARTIAL' };
+  const html = render(<dl>
+    <Metric label="KAST" value={79} datum={datum}/>
+    <GroupedMetric label="K/D/A" data={[datum, datum, datum]}/>
+  </dl>);
+  expect(html.match(/886 раундов/gu)).toHaveLength(2);
+  expect(html).not.toContain('887');
+  expect(html).toContain('700 / 886');
+  const withHint = render(<Metric label="ADR" value={79} datum={datum} hint="700 HP / 886 раундов"/>);
+  expect(withHint.match(/886 раундов/gu)).toHaveLength(1);
+  expect(withHint).toContain('Частичные данные');
+  const mixed = render(<GroupedMetric label="K/D/A" data={[
+    { ...datum, observedRounds: 1 }, { ...datum, observedRounds: 2 }, { ...datum, observedRounds: null },
+  ]}/>);
+  expect(mixed).toContain('1 раунд · 2 раунда · —');
+});
 
 it('weights rates by observed denominators, preserves zero, missing and partial scope', () => {
   expect(metric(rows, 'adr').value).toBeCloseTo(2100 / 22);

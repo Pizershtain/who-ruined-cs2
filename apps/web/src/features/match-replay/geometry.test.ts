@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ReplayMapCalibration, ReplayRoundArtifact } from '@who-ruined/contracts';
 import { isOnRadarLayer, replayStatesAtTick, worldToRadar } from './geometry.js';
+import { projectPlayerPortraits } from './replay-avatars.js';
 
 const calibration: ReplayMapCalibration = {
   id: 'synthetic-copy-of-verified-metadata', map: 'de_dust2', imageWidth: 1024, imageHeight: 1024,
@@ -15,6 +16,54 @@ function round(states: ReplayRoundArtifact['frames']): ReplayRoundArtifact {
     tickRate: 64, sampleRateHz: 4, coverage: 'COMPLETE', frames: states, events: [], warnings: []
   };
 }
+
+describe('shared 2D portrait layer', () => {
+  const players = ['Alpha', 'Bravo', 'Charlie'].map((displayName, index) => ({
+    id: 'player-' + index, displayName, teamId: 'team-' + index % 2,
+  }));
+  const avatars = players.map(player => ({ mark: player.displayName[0]!, side: null }));
+
+  it.each([
+    ['de_nuke', -495, -3453, 2887, 7],
+    ['de_vertigo', 11700, -3168, 1762, 4],
+  ] as const)('keeps both floors visible at every step through the %s boundary, including reverse seeks', (map, boundary, posX, posY, scale) => {
+    const radar = { ...calibration, map, posX, posY, scale };
+    const x = posX + 512 * scale, y = posY - 512 * scale;
+    const replay = round([100, 116].map(tick => ({
+      tick, states: [
+        [0, x, y, boundary + (tick - 108) * 4, 90, 0, true],
+        [1, x, y, boundary + 100, 180, 0, true],
+        [2, x + 500, y, boundary - 100, 0, 0, false],
+      ],
+    })));
+    for (const size of [320, 720]) {
+      const positions = [100, 107.75, 108, 108.25, 116, 100].map(tick => {
+        const states = replayStatesAtTick(replay, tick, true);
+        const points = projectPlayerPortraits(states, players, avatars, radar, 'player-0', size);
+        expect(points.map(pin => pin.player.id)).toEqual(players.map(player => player.id));
+        const [a, b, c] = points;
+        expect(a).toMatchObject({ selected: true, point: { x: .5, y: .5 }, state: { yaw: 90, z: boundary + (tick - 108) * 4 } });
+        expect(b!.point).toEqual(a!.point);
+        expect(Math.hypot(a!.center.x - b!.center.x, a!.center.y - b!.center.y)).toBeGreaterThan(a!.radius + b!.radius);
+        expect(c!.state.alive).toBe(false);
+        return points.map(pin => pin.center);
+      });
+      for (const centers of positions) expect(centers).toEqual(positions[0]);
+    }
+  });
+
+  it('keeps valid XY without inventing a height or drawing missing and off-map positions on Dust2', () => {
+    const states = replayStatesAtTick(round([{ tick: 100, states: [
+      [0, 351.39, 2352.94, null, null, null, true],
+      [1, null, 2352.94, 0, 0, 0, true],
+      [2, 50000, 2352.94, 0, 0, 0, true],
+    ] }]), 100, true);
+    const pins = projectPlayerPortraits(states, players, avatars, calibration, null, 720);
+    expect(pins).toHaveLength(1);
+    const expected = worldToRadar(calibration, 351.39, 2352.94);
+    expect(pins[0]).toMatchObject({ point: expected, state: { z: null }, center: { x: expected.x * 720, y: expected.y * 720 } });
+  });
+});
 
 describe('synthetic replay presentation math', () => {
   it('keeps floors disjoint and does not guess the floor for missing altitude', () => {

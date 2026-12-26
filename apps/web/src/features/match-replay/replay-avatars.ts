@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { MatchRound, ReplayMetadata } from '@who-ruined/contracts';
+import { worldToRadar, type PresentedReplayState } from './geometry.js';
 
 // The replay contract exposes no portrait URL. Resolve the same grapheme once
 // per roster so Unicode names stay intact during playback and after side changes.
@@ -17,6 +18,25 @@ export function useReplayAvatars(players: ReplayMetadata['players'], binding: Ma
 }
 
 type Position = { x: number; y: number };
+
+// All floors share one XY projection and one portrait collision pass, including hit testing.
+export function projectPlayerPortraits(
+  states: readonly PresentedReplayState[], players: ReplayMetadata['players'], avatars: ReturnType<typeof useReplayAvatars>,
+  calibration: Parameters<typeof worldToRadar>[0], selectedPlayerId: string | null, size: number,
+) {
+  const avatarRadius = size < 480 ? 8.5 : 11.5;
+  return positionPortraits(states.flatMap(state => {
+    if (state.x === null || state.y === null) return [];
+    const player = players[state.playerIndex];
+    const avatar = avatars[state.playerIndex];
+    if (!player || !avatar) return [];
+    const point = worldToRadar(calibration, state.x, state.y);
+    if (point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) return [];
+    const selected = player.id === selectedPlayerId;
+    const radius = state.alive ? avatarRadius + (selected ? 2 : 0) : size < 480 ? 6.5 : 8.5;
+    return [{ state, player, avatar, point, selected, radius }];
+  }), size);
+}
 
 // Resolve collisions in screen space only. The original points remain immutable
 // for connector dots and picking. Index order also resolves exact coincidences.

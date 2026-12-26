@@ -5,7 +5,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import type { Request, Response } from 'express';
-import { authAddPasswordSchema, authSteamUnlinkSchema, authLoginSchema, authPlayerLinkInputSchema, authRegistrationSchema, authSteamFinishSchema, authSteamStartSchema, type AuthLoginChange } from '@who-ruined/contracts';
+import { authPasswordChangeSchema, authPasswordResetSchema, authAddPasswordSchema, authSteamUnlinkSchema, authLoginSchema, authPlayerLinkInputSchema, authRegistrationSchema, authSteamFinishSchema, authSteamStartSchema, type AuthLoginChange } from '@who-ruined/contracts';
 import { PrismaClient } from '../generated/client/index.js';
 import { AuthFault } from './fault.js';
 import { AuthService, type Issued } from './service.js';
@@ -254,6 +254,38 @@ export class AuthController {
     await auth.faceit.unlink(bearer(request), input.data.revision);
   }
 
+  @Post('password/change')
+  @HttpCode(204)
+  async changePassword(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
+    const { auth, config } = this.endpoint(request, true);
+    const input = authPasswordChangeSchema.safeParse(payload);
+    if (!request.is('application/json') || !input.success) throw new AuthFault('INVALID_REQUEST');
+    await auth.changePassword(bearer(request), input.data, clientAddress(request, config.trustGateway));
+    response.clearCookie(cookieName(config), cookieOptions(config));
+  }
+
+  @Post('password/recovery/start')
+  @HttpCode(200)
+  async startRecovery(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const { auth, config } = this.endpoint(request, true);
+    if (!request.is('application/json') || Object.keys(request.body ?? {}).length) throw new AuthFault('INVALID_REQUEST');
+    const flow = await auth.startPasswordRecovery(clientAddress(request, config.trustGateway));
+    return this.writeSteamFlow(response, flow, config);
+  }
+
+  @Post('password/reset')
+  @HttpCode(204)
+  async resetPassword(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
+    const { auth, config } = this.endpoint(request, true);
+    const input = authPasswordResetSchema.safeParse(payload);
+    if (!request.is('application/json') || !input.success) throw new AuthFault('INVALID_REQUEST');
+    const key = readCookie(request.headers.cookie, steamCookieName(config));
+    if (!key) throw new AuthFault('STEAM_FLOW_INVALID');
+    await auth.resetPassword(key, input.data, clientAddress(request, config.trustGateway));
+    response.clearCookie(steamCookieName(config), providerCookieOptions(config));
+    response.clearCookie(cookieName(config), cookieOptions(config));
+  }
+
   @Post('steam/start')
   @HttpCode(200)
   async steamStart(@Req() request: Request, @Body() payload: unknown, @Res({ passthrough: true }) response: Response) {
@@ -263,6 +295,10 @@ export class AuthController {
       || (input.data.mode === 'REPLACE' && Buffer.byteLength(input.data.password) > 1024)) throw new AuthFault('INVALID_REQUEST');
     const flow = await auth.startSteam(clientAddress(request, config.trustGateway),
       input.data.mode === 'LOGIN' ? undefined : bearer(request), input.data.mode === 'REPLACE' ? input.data.password : undefined);
+    return this.writeSteamFlow(response, flow, config);
+  }
+
+  private writeSteamFlow(response: Response, flow: { key: string; url: string }, config: AuthConfig) {
     response.cookie(steamCookieName(config), flow.key, { ...providerCookieOptions(config), maxAge: steamFlowLifetime * 1000 });
     response.setHeader('Referrer-Policy', 'no-referrer');
     return { url: flow.url };
@@ -279,7 +315,7 @@ export class AuthController {
       try {
         const outcome = await auth.acceptSteamCallback(request.originalUrl.slice(queryStart + 1), key);
         redirect.set('steam', outcome.result);
-        if (outcome.result === 'ready') redirect.set('state', outcome.state);
+        if (outcome.result === 'ready' || outcome.result === 'recovery') redirect.set('state', outcome.state);
         else response.clearCookie(steamCookieName(config), providerCookieOptions(config));
       } catch (error) {
         if (!(error instanceof AuthFault)) throw error;

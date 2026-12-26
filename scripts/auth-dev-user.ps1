@@ -14,7 +14,7 @@ $container = "$ProjectName-auth-1"
 $command = @('exec', '-i', $container, 'node', 'apps/services/auth/dist/dev-user.js', $Operation, $Username)
 if ($Operation -eq 'create') { $command += $DisplayName }
 if ($Operation -in @('create', 'rotate-password')) {
-  $secret = Read-Host -AsSecureString 'Auth password (at least 12 characters)'
+  $secret = Read-Host -AsSecureString 'Auth password (at least 8 characters)'
   $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
   $previousEncoding = $OutputEncoding
   try {

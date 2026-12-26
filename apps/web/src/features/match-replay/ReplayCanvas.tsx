@@ -3,29 +3,31 @@ import { useTranslation } from 'react-i18next';
 import { Skeleton } from '../../shared/ui/Skeleton.js';
 import type { MatchRound, ReplayMetadata, ReplayRadarCalibration, ReplayRadarLayer, ReplayRoundArtifact, ReplayRoundVisuals } from '@who-ruined/contracts';
 import { type PresentedReplayState, isOnRadarLayer, worldToRadar } from './geometry.js';
-import type { TacticalMark } from './tactical-events.js';
+import { tacticalMarks, type TacticalEvent } from './tactical-events.js';
 import { projectGrenadeVisuals, type projectPlayerEvidence } from './visual-evidence.js';
 import { drawEquipmentChip, drawGrenadeVisuals, drawPlayerAvatar, type ChipBounds } from './draw-replay-visuals.js';
 import { bombCarrier, type bombAt } from './bomb-history.js';
 import { inventoryBombCarrier, preloadEquipmentImages } from './equipment-icons.js';
-import { positionPortraits, useReplayAvatars } from './replay-avatars.js';
+import { projectPlayerPortraits, useReplayAvatars } from './replay-avatars.js';
+import type { useRadarFloor } from './useRadarFloor.js';
 
 function pointerOnCanvas(canvas: HTMLCanvasElement, clientX: number, clientY: number) {
   const bounds = canvas.getBoundingClientRect();
   return { x: (clientX - bounds.left) / bounds.width, y: (clientY - bounds.top) / bounds.height };
 }
 
-export function ReplayCanvas({ metadata, calibration, layer, round, tick, selectedPlayerId, onSelect, states, label, marks, evidence, snapshots, binding, bomb, visuals, showTactical }: {
+export function ReplayCanvas({ metadata, calibration, layer: requested, background, round, tick, selectedPlayerId, onSelect, states, label, tactics, evidence, snapshots, binding, bomb, visuals, showTactical }: {
   metadata: ReplayMetadata;
   calibration: ReplayRadarCalibration;
   layer: ReplayRadarLayer;
+  background: ReturnType<typeof useRadarFloor>;
   round: ReplayRoundArtifact;
   tick: number;
   selectedPlayerId: string | null;
   onSelect: (playerId: string) => void;
   states: PresentedReplayState[];
   label: string;
-  marks?: readonly TacticalMark[];
+  tactics: readonly TacticalEvent[];
   evidence: ReturnType<typeof projectPlayerEvidence>;
   snapshots: ReadonlyMap<number, ReturnType<ReturnType<typeof projectPlayerEvidence>['playerAt']>>;
   binding: MatchRound | undefined;
@@ -35,41 +37,17 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
 }) {
   const { t } = useTranslation('match');
   const avatars = useReplayAvatars(metadata.players, binding);
-  const [attempt, setAttempt] = useState(0);
-  const [asset, setAsset] = useState<{ url: string; image: HTMLImageElement | null; failed: boolean } | null>(null);
-  const image = asset?.url === layer.imageUrl ? asset.image : null;
-  const failed = asset?.url === layer.imageUrl && asset.failed;
-  useEffect(() => {
-    let cancelled = false;
-    preloadEquipmentImages();
-    const bitmap = new Image();
-    setAsset(null);
-    bitmap.onload = () => {
-      if (cancelled) return;
-      const valid = bitmap.naturalWidth === bitmap.naturalHeight && [1024, 2048].includes(bitmap.naturalWidth);
-      setAsset({ url: layer.imageUrl, image: valid ? bitmap : null, failed: !valid });
-    };
-    bitmap.onerror = () => { if (!cancelled) setAsset({ url: layer.imageUrl, image: null, failed: true }); };
-    bitmap.src = layer.imageUrl;
-    return () => { cancelled = true; bitmap.onload = null; bitmap.onerror = null; };
-  }, [attempt, layer.imageUrl]);
+  const { displayed, failed, loading, retry } = background;
+  const layer = displayed?.layer ?? requested;
+  const image = displayed?.image;
+  useEffect(preloadEquipmentImages, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [canvasSize, setCanvasSize] = useState(0);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const projection = useMemo(() => projectGrenadeVisuals(visuals?.flights ?? [], evidence.effects, calibration, layer), [visuals, evidence, calibration, layer]);
   const size = canvasSize || 280;
-  const avatarRadius = size < 480 ? 8.5 : 11.5;
-  const points = useMemo(() => positionPortraits(states.flatMap(state => {
-    if (state.x === null || state.y === null || !isOnRadarLayer(state.z, layer, calibration.layers.length > 1)) return [];
-    const player = metadata.players[state.playerIndex];
-    const avatar = avatars[state.playerIndex];
-    if (!player || !avatar) return [];
-    const point = worldToRadar(calibration, state.x, state.y);
-    if (point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) return [];
-    const selected = player.id === selectedPlayerId;
-    const radius = state.alive ? avatarRadius + (selected ? 2 : 0) : size < 480 ? 6.5 : 8.5;
-    return [{ state, player, avatar, point, selected, radius }];
-  }), size), [avatarRadius, avatars, calibration, layer, metadata.players, selectedPlayerId, size, states]);
+  const points = useMemo(() => projectPlayerPortraits(states, metadata.players, avatars, calibration, selectedPlayerId, size),
+    [avatars, calibration, metadata.players, selectedPlayerId, size, states]);
   function nearestPlayer(at: { x: number; y: number }) {
     let nearest: (typeof points)[number] | null = null;
     let radius = 16;
@@ -82,7 +60,7 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
     return nearest;
   }
   const hovered = pointer && image ? nearestPlayer(pointer) : null;
-  useEffect(() => { setPointer(null); }, [round, layer.id]);
+  useEffect(() => { setPointer(null); }, [round]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -108,7 +86,7 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
       context.fillRect(0, 0, cssSize, cssSize);
       context.drawImage(image, 0, 0, cssSize, cssSize);
       const theme = getComputedStyle(canvas);
-      const overlays = showTactical ? drawGrenadeVisuals(context, projection, marks ?? [], tick, round.tickRate, cssSize,
+      const overlays = showTactical ? drawGrenadeVisuals(context, projection, tacticalMarks(tactics, calibration, layer), tick, round.tickRate, cssSize,
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) : [];
       const colors = ['--team-a', '--team-b'].map(key => theme.getPropertyValue(key).trim());
       const displayed = points.map(candidate => ({ ...candidate,
@@ -135,7 +113,7 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
           context.strokeStyle = '#16161b'; context.lineWidth = 1.25; context.stroke(); context.restore();
         }
         drawPlayerAvatar(context, center, color, radius, avatar.mark, state.alive, selected, equipment.hp,
-          showTactical ? equipment.blindRatio : 0, overlays);
+          showTactical ? equipment.blindRatio : 0, isOnRadarLayer(state.z, layer, calibration.layers.length > 1) ? overlays : []);
       }
       for (const { center, point, color } of displayed) {
         const x = point.x * cssSize, y = point.y * cssSize;
@@ -162,7 +140,8 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
       const carrierId = bombCarrier(bomb ?? null);
       const inventoryCarrier = bomb ? null : inventoryBombCarrier(snapshots);
       const carrier = displayed.find(item => item.state.alive
-        && (item.player.id === carrierId || item.state.playerIndex === inventoryCarrier));
+        && (item.player.id === carrierId || item.state.playerIndex === inventoryCarrier)
+        && isOnRadarLayer(item.state.z, layer, calibration.layers.length > 1));
       const site = bomb?.position;
       const point = site && isOnRadarLayer(site.z, layer, calibration.layers.length > 1)
         ? worldToRadar(calibration, site.x, site.y) : null;
@@ -185,8 +164,8 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
       }
     };
     draw();
-  }, [bomb, calibration, layer, metadata.teams, canvasSize, snapshots, image, marks, points, projection, round.tickRate, selectedPlayerId, showTactical, tick]);
-  return <div className="replay-map-surface" aria-busy={!image && !failed}>
+  }, [bomb, calibration, layer, metadata.teams, canvasSize, snapshots, image, tactics, points, projection, round.tickRate, selectedPlayerId, showTactical, tick]);
+  return <div className="replay-map-surface" aria-busy={loading}>
     <canvas ref={canvasRef} className={hovered ? 'replay-canvas has-hovered-player' : 'replay-canvas'} role="img" aria-label={label}
       style={{ visibility: image ? 'visible' : 'hidden' }}
       onPointerMove={event => setPointer(pointerOnCanvas(event.currentTarget, event.clientX, event.clientY))}
@@ -198,10 +177,10 @@ export function ReplayCanvas({ metadata, calibration, layer, round, tick, select
       }}/>
     {hovered && hovered.player.id !== selectedPlayerId && <div className="replay-player-tooltip" role="tooltip" style={{
       left: `${Math.max(25, Math.min(75, hovered.center.x / size * 100))}%`,
-      ...(hovered.center.y / size < .5 ? { top: `calc(${hovered.center.y / size * 100}% + ${avatarRadius + 6}px)` }
-        : { bottom: `calc(${(1 - hovered.center.y / size) * 100}% + ${avatarRadius + 6}px)` }),
+      ...(hovered.center.y / size < .5 ? { top: `calc(${hovered.center.y / size * 100}% + ${hovered.radius + 6}px)` }
+        : { bottom: `calc(${(1 - hovered.center.y / size) * 100}% + ${hovered.radius + 6}px)` }),
     }}><bdi>{hovered.player.displayName}</bdi>{hovered.avatar.side && <> · <bdi>{hovered.avatar.side}</bdi></>}</div>}
-    {image && points.length === 0 && <p className="wr-no-points">{t('replay-no-positions', 'No coordinates for this frame on this level.')}</p>}
-    {!image && <div className="replay-map-placeholder" role="status">{failed ? <><p>{t('replay-map-load-error', 'Could not load the map image.')}</p><button type="button" className="button secondary" onClick={() => setAttempt(value => value + 1)}>{t('retry', 'Try again')}</button></> : <><Skeleton className="replay-skeleton"/><span>{t('replay-loading', 'Loading 2D reconstruction…')}</span></>}</div>}
+    {image && points.length === 0 && <p className="wr-no-points">{t('replay-no-positions', 'No player coordinates for this frame.')}</p>}
+    {!image && <div className="replay-map-placeholder" role="status">{failed ? <><p>{t('replay-map-load-error', 'Could not load the map image.')}</p><button type="button" className="button secondary" onClick={retry}>{t('retry', 'Try again')}</button></> : <><Skeleton className="replay-skeleton"/><span>{t('replay-loading', 'Loading 2D reconstruction…')}</span></>}</div>}
   </div>;
 }

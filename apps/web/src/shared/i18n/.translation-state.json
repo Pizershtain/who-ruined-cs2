@@ -1472,6 +1472,11 @@
         "targetHash": "0db875647f94f7654ef56ebbb6bd784fd8a8d87c0ce61929d1bd3f372bc12fb9",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "c69e8f1753da49e5a7d49b9fc586a7286fb93406968750829024aa3842737eb5",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "bfac1381bedddeb078a30890d02f574e5881d9b460002994789e58f150305766",
@@ -1998,8 +2003,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "bdbfd2dfd761dd9862dc9bc32345d6c82cf9b3e6c3a1c21d77bf2b12d240a9a9",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "00a986e3906dfe555458ca09d2d288a05042e8472710ad94c1125f912f398ff2",
         "stale": false
       },
       "replay-map-load-error": {
@@ -2033,8 +2038,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "48f86373134a3f427afff375d48ac12b6d9c96cb78a60281a499e0c40936b8b4",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "8ca82ff21aa06d9fd95c70f38da32816ba92d3cc2985097b8c4a5612585dc0ef",
         "stale": false
       },
       "replay-open-3d": {
@@ -4104,8 +4109,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "0870f8295af8630b69ab01f10fc25e8d31c810537559134b09ce5942b670e0bc",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "4d16f4d66a8272bc6e3badafb80f1a447264d28e83070ee66a471f1262486917",
         "stale": false
       },
       "analytics-unavailable": {
@@ -4626,6 +4631,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "c609cdbc20da7d30acfadc72164158d7aa301612f0e921ee2bb3f7016e7e961a",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "94bad4beac05b7cbea6ab47fe971a0b8de3fcfb14853cde53e2765796a2598fa",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "fb22627cf996c16b119fb23e339de3ce58de97a3caf04c6f3a7436c7c3efbfd7",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "d83e5a22c025548076dcb2be9b1cd66dac1cd22bec6b445340df237a0b0447be",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "58e6addf6e4575e1a3cd9d1fb61dd981712deab950c12a344e76c48bd2e99d12",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "8916589555038ec77f37b20c3470d1705c419fcd664d0c1a39a0b7d630f62b01",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "146c038d4dae5c5422d758337d0e02cd7e3c97c2c5301047bb86a04938d0202e",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "e71d1f2616ba2131efd274c494e31fff4eeb3f8c60e0d62057f326a836702545",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "43b79210b5553594f3cebd6b90beed0218db44c2d3ac7a035fab60454cfcea37",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "6c0385c91e9db67f575a84d73a058f5192a2177396025d9a7f50c1fdc8442636",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "f104cf99dcdb5ddf9fa773b945af43ae4ffce913de98824e708364f8ac93f6f7",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "0cdcc68ed67a63c491e0d54f5bdf2a7c9e774d76881a15db62fa418f28374b4e",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "5fca12d50a938a04f84e26ebd8686944f81bf3f3c57db6650bc7bd5e9d7f3afd",
         "stale": false
       },
       "recorded-assist": {
@@ -6298,6 +6363,11 @@
         "targetHash": "e6455a9982be277883a1b7fb04ec71a71daa8c5b9624ee1bd9fc6afbd605e2d3",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "4cc5d325eb808678030b5d494af56fdacf58ab66ddf7688b1897c968aae2f35e",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "88c20e261c0f92b0ce924434bb33fcfa68286a2acc09677207199e4afb4a0893",
@@ -6824,8 +6894,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "c8fed698609c4920cb258450f325a9efdc80daff8028f9795a291ea271452857",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "27f67501b4d9ddd746547439893a34066dd91380a8fdcea11956ee8d017cb547",
         "stale": false
       },
       "replay-map-load-error": {
@@ -6859,8 +6929,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "718e5eeff232e78c90278736ed92398016cfb1cfb116924b4fe776cefc74f1a1",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "0eda99193e2d38e16d31a60bdf4c506f974407daf45da7604b2eef9d7831c0fc",
         "stale": false
       },
       "replay-open-3d": {
@@ -8930,8 +9000,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "0185b26d04b09beca33d653366d529f5bb936300e640fb67cb2f2688f7a64a41",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "0d479910a43ba512865e62b2c3ba4ea67b3b5070be8478f97401693e18f33d71",
         "stale": false
       },
       "analytics-unavailable": {
@@ -9452,6 +9522,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "6e7a3b32c05e1a3c8ab0680a7b901f23c3b1f4fe770d36ecda28c6718bd3fdac",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "77bb9620cde6fe394e5b228d4e4d671f6edd2fa6119a04037947f056cbdc1282",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "de91ad3e07dec3aceefc73013e560b07a2dcbe183a02a7aec99ae80182ee5520",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "6be5012ac48dd4cf1f7f1a1432fb812cb6c40abd5a66799ae8adb9a6814d14c6",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "0000e86fbe3db08357e48fdf2d915e3db66be8171e860593de0968a8fa46f0ba",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "68fe420722dc29916aea8aa45610d00e6c81a22a1276c6c0e36068e83c30caa3",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "4d70b5c33082007a813c5dec88b6eebdd0c973af6f5dda3f26599157c746a090",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "6ee0ec0b6b946db58882bdc81ae9df7c748a0d15d18204280bd9b8dc23cdef7e",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "32e57597a97b9f5daf0d9bfd0cc44450eac6e07b6c624256bbe5fdde5dd0f7d3",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "0a7ac070077a4f5a49a687f817656c61e062da82cd5b2730a5c55a8c449e9a61",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "18df3da9b470b28f9bad5e459aa0efd4f723e0f1ac8d896430df9af4891acded",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "1a6d5a815a3cfdce0d2a85a80ea25b9f6ff5d6cec823eb3d80b92bc9dd9ce4fc",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "3616e3ea5b158e5b6b3eccb757b3a08cfa02605a17f4f132c5a92bd948fa5e09",
         "stale": false
       },
       "recorded-assist": {
@@ -11119,6 +11249,11 @@
         "targetHash": "e73179fcda5ce61d664c9bce73a7d5947c3215ae1e8ac403caf165b930a8e06b",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "0c08d3798685fa455e723d57479ec77956f039bc6b7fc29749b5739860eec3ea",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "fa18c7783567d254cd60b98f7d7046a14f5f9d0d91ac5228a8763ae410f7641f",
@@ -11640,8 +11775,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "83da853d2b3f3006100f75382dba099fd776a59bd76cb0a1704847230ec217c3",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "514e89f06f09b37196ce744c83e083043e0dde59a45d6fc00a34d22fc96e3697",
         "stale": false
       },
       "replay-map-load-error": {
@@ -11675,8 +11810,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "ffa2b521a568c4a8642d6ca81271cb4130108cf53d7fe37200897d6035c7cde7",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "0a47e81d4d0fdd0760382ea2bc5897c7845f8cb223e88cdc7bc00ca7918826ba",
         "stale": false
       },
       "replay-open-3d": {
@@ -13741,8 +13876,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "00da4546d6595d2358a3c269a57b13dcffc0bc355cf09f92d9cd95fede1593a2",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "7bd88c895f33dba18eb2cf43b6934bd48aceaf4b5ae0a1e62ffd56f6acb6b6c5",
         "stale": false
       },
       "analytics-unavailable": {
@@ -14263,6 +14398,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "e1b875fa2b97552fc3ec19cdb9c38a1d996039ea2a9de38cece3f32341c2ba18",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "a0fee94971d6977b262bb6e664f73dde8f199d59852fb642a4e675131725a985",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "ee66a5a8a0b86bc134ca19c1017345ab29b0dae86eb2bda7c2f15ea2ae4b1288",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "55f685a23ed5787e1435caed5eb3d4ef0942cb01cf72fa1db56a31036ced125c",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "f6f20b4bd2dd6c9a38c27cf0ab5f7b46ca89429ba7db99ef4424f8c589ca481c",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "fec229b8b8478fafba339e2a6752f53acbfa06b404ca282b56c3bcecd13b5aac",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "475e96b1d831138e97987e2e7a755528edd8a97141cab570421700cf70700b16",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "f1f13899472b123f853ef00a2fc4b9545be3a2ca40ac88b3f6cb854d7511d763",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "2be1cbca4ca0b14c31497fb806bd6445262eacd74bd6c9110ad05c6e66e4b9ae",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "ad4faa3b4cd83225c33546a857ed15dc3030cdf12007b31f25c3a95df1864f36",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "a3d65ca5697afe445b551e6cccd18a37be2d34d253a0418ab940f43f03476d84",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "d8166c90ae8d451806df5581c4c3e605310d1c3b77218fd1f054b145bf7b5ef2",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "34daf78cff6d1bccad076313625188fe15deb753d698762c85b60c65433ed160",
         "stale": false
       },
       "recorded-assist": {
@@ -15925,6 +16120,11 @@
         "targetHash": "f7dda30ad9175f8145d075f42dcaa86fc0587c3f05e4c5df21f6a1874bd200e5",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "6388ccd400553415fbd36c5713dfdcd0a072abef8021e10bce46d3de91444b70",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "7b319b81e52bd4a1f2d113bb053181a50afad544df87d6bbc2ce09a135839b87",
@@ -16441,8 +16641,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "977a0ef4811ab63267e6ec96b49e966c65155b1f7dc03e697aa4df03e2a36691",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "78c79880797cd54582289505d9421e4d9057c22318b1d0edf41570d4f839e5bd",
         "stale": false
       },
       "replay-map-load-error": {
@@ -16476,8 +16676,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "23def53db2c286a2ed62c31323d2f6790128224779ad6e580a6ab7b87decf40e",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "a8c093a38a65cf6e576a996041bf1dd7b80cf84ced967d26e029a87a4e4dd942",
         "stale": false
       },
       "replay-open-3d": {
@@ -18537,8 +18737,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "b90d3517d32962cb99894973f911509bb3b357fd1c142283bb1f89d2b450a2fe",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "e8d752c150a058b2b5b5d82a89befb739329ecd8e225ee0b0637f968cd65fbb6",
         "stale": false
       },
       "analytics-unavailable": {
@@ -19059,6 +19259,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "cacfd3ba0e0d89277f2a4f68304869aa1683f20ec78d9b46647bb32ae6f5f705",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "4da6cfe64f1edc35995aebf77fc0d36226a45be8ef007fb159754f2daadadccd",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "21cc1cd45a2afe1e4b7b22c66febdec452ad742c2e9d0efc8282859d812e34dd",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "7bdf6e89701c96379abd8f7d04db640ed05aa9d0a950a7387628091cf46eca78",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "d0e83cad352e93277d9acac390d3019fe36fea9376a2568d2207f3db511d2eba",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "78ef93e2ec179872f882f545863993744d0a4536bee163d4b203b7ba268d5a3a",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "24182847ccb00c66041e010e000f344beeb1a7efecbdecbac699b36636a48f08",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "309e0cbcbc552a0650a93d82f232e456123ed36557811af6704ea68c94a5acc1",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "a59eca60370e84e7ac4e8662ce62436778b0c70e715e542df0e71f4e426d8019",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "0b96cfcc88e18039e315831654bed5673542cbc32b72c3f736ca08abc5841ad1",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "88bba54d70a525b39f79788df44a907b713c05d3e3423736248eaecdb9b8564d",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "38037d4208c1828a6f6cd102a4e578c0192fa7ca0f6155b052279e8645cfd3a2",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "844ce26cbe9bbe35787fa1d220d38eeea1710bb273b59ced1deeffbf374c1ff6",
         "stale": false
       },
       "recorded-assist": {
@@ -20726,6 +20986,11 @@
         "targetHash": "5b1adcac74003d832b0ff89881c54bf6654869e76d51e05123504b210552f0f6",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "f2f526fd0ea5da259c31db06473d0525e2fe81842d0135a88144bc4f7cb222b2",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "3ab1049b1ee3ed07fb383404c59b72797fd65c52cfde558e853ef002888e5e6e",
@@ -21247,8 +21512,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "85ae6c21bc3d96ce5af8d945a0f4d1b355dd6dd902c5227466581ad5d8b72fe9",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "cd150b9cb549ba225a3a71fea267b15c83d79de030dadbf16762e3b02fa5831e",
         "stale": false
       },
       "replay-map-load-error": {
@@ -21282,8 +21547,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "53e5d65491537bced84461fa9dbc2c7673b28de643aa1f955caff8069991a023",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "260fb04e6335d956b3382233c2347bf8368ef9f3729a4e797cced5a9d8127d53",
         "stale": false
       },
       "replay-open-3d": {
@@ -23348,8 +23613,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "19e3422b826f7dd8b1cb5bac4064285e2f8de59aab68a621a5f6bd5a797f2750",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "6dc9b38fd380ac7c20fb34a502888fc9e262a728dd8750a027d0095304e29500",
         "stale": false
       },
       "analytics-unavailable": {
@@ -23870,6 +24135,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "84d3c0226fce67cef9537646fb069c04ba71c0229a021b8a0c16adf7567a307c",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "050ccf0b0fff70482776e37add460ac202701430910413d6877665029eef6b24",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "7dee1507e26fb2a89084970f782dbc49d78136a1fb417c3547cde7d3853cea85",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "14a433147337bb11c36e113f92c9c4aea0ed4048145fe41b4da35665c8b571ed",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "ea174f82940669f116c147bfbbf0e91d9f895379f526938bb635af3ef9338c07",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "8eb9cbdec36eae401420f6a94bd6792398c4286b447dd0f5b3a1692801a22754",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "fde7cf5fa952a57eb261016998dd6c58835a73c8c39df5fd8194a9d8fc3af7ba",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "32b67fdd1eacd37a35eae3c271520789edba0cc3cc318f45320cc91b53df1085",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "c9a1090b1db3d7dfa12c8366ddbb8dfe2fd13935c40c3156b53c9b92b457fd43",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "933fabc2fe0a77a5185503c0f0cb3654a9bcd56d2381e0c76c4f1c1200d19c51",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "902e689d3d52a0d78e91bdf4885c188f3c3e641173ef26b2cf14fc212fe5c63f",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "7080401f9b5e4afb4183912b6560760edbdaf39689b5ee195c875051aaa18d5a",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "ca7ef7bf321ca0299e843764ab674ea530718f257cb2fafa2b2380b771c44cf0",
         "stale": false
       },
       "recorded-assist": {
@@ -25537,6 +25862,11 @@
         "targetHash": "e33766f1daf8f2482460539f77aeb62df9e8010b51d4120ce88bc8c24510e2ab",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "ffdbc81d3b83cf9e8a4a4c072a91695c48f1e8724628e8ca5f83997984ac7d38",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "3ab1049b1ee3ed07fb383404c59b72797fd65c52cfde558e853ef002888e5e6e",
@@ -26058,8 +26388,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "afe7ab709ad0b5ef91fba5baa0d72ce9068770c40b81b352fa52d9cd3b9d2785",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "526ba8004694d8379704c1a0c9c2aa1fe05d1e42a80e17b1b08e787e8259a6b9",
         "stale": false
       },
       "replay-map-load-error": {
@@ -26093,8 +26423,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "f92015d009a960a5909d92f799923e324d1541d1aa331b87c65c082f61cb8d44",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "48fbd8855ca952491e976337228ff914e517d22818fc27d702a4a3a49c4bd7df",
         "stale": false
       },
       "replay-open-3d": {
@@ -28159,8 +28489,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "c9771fca78c1a8312476c7318b2bd19cd426511acf9e5a5fe9a2ec342d3658ea",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "23b430f7de90a976325cea676537cf613d4e207789806411e562ef8590b4c52c",
         "stale": false
       },
       "analytics-unavailable": {
@@ -28681,6 +29011,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "2752dfba10a919ae526dadec819b2174404ab71c01a2fa1bee89f92073c38c5b",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "32f9c37cfc7d683155d917064a6a24c54b2158c27d2b7839d35154c21094a490",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "1cdd7cf0b74c7d1435801cd96fc29b7815961533ab9bb2aee3c9e63859d8bd58",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "070b4b3394f4075c1602d65a79baef777b52b1f9bd1db9b8e795271535ae0010",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "f16bf0c1b0e44bd2681f1d9982a5cf4ecdd97cc4cecfa8e0ab3186117aaa67bf",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "395249ca3b837e7f4fbf74645a461f84e9fa4b1bf41d453775bed7cb9c90bc70",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "4a035e488264aa001fdc98a1579128769897f3b0626563576dafa5ed99ab1463",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "2029fddb108f7e9de6b91f332201254c433578be39c502c1a2402523e6513675",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "29dede01c096e669e034153cae60b56d70bb0ebe66c024ee1a41d904bf1566a2",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "757d812fbfa8b0eeef63533ec544137e23d11da94759dbf17e787ea44649f0c9",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "ebc707b046979a18bc44293059634f36f4912bc4e23d2e525fb813ff9e72cdaa",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "424cc786bbaeaa93d7c190853a7b0d9891014c7269867488f61d80037ee7f81e",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "dd2a234fa1fdea58f0de67914e4f14103e6c4c0659b6d1232ff0cfdc0eff1fed",
         "stale": false
       },
       "recorded-assist": {
@@ -30343,6 +30733,11 @@
         "targetHash": "102e0a42e7bbcfac2bd9418338759979dd74e8596e00b84caca0ca35f862ebc5",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "646a57104248f693a4f0e8a2fa1da1b6d09ccfd1e45de7a62f24ec8e25869c2d",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "55e04b50abd1338ace81f71c926f5a9cd53c07392f1b3a1da757383ef486177f",
@@ -30859,8 +31254,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "3736e7ae96135c6c466fa4de59d7a06efdd146065e2301e248fd07e679926ee7",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "5ac0ab1de408639879decd05b62454cc34227138fa43f9e8bde6df08220615f4",
         "stale": false
       },
       "replay-map-load-error": {
@@ -30894,8 +31289,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "16979b5581f9695886b7a68a4b5e1f4f60b9efb9621bdbde878b87c2044c03bd",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "12e637f55b1572b764cd5387c2d5c5925dd966ae3cabc7151360529ae732a522",
         "stale": false
       },
       "replay-open-3d": {
@@ -32955,8 +33350,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "426621cbab3f3a019c718ce0f3c172f6675bd5da6d7d0ddd388308f22bb98620",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "939cb65d3d331baf363aaea73bc7d24b98e40a2286c44c196a7bcf362fc77d45",
         "stale": false
       },
       "analytics-unavailable": {
@@ -33477,6 +33872,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "9e09dc496112c99b60b5998840fbb98d18f23b9559b4c621255f6e8697e6b3c1",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "5ee55adf1fd0405b01909941e859a52aadcf980cbf36a79063e4c4a516b6f79c",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "f34db12b57633d9989ed28638b986e424d0a31fb57edf8639c43cf95a3c93aad",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "32b3b79aaf12147bf0baadfbedf4e56f134e1e95d13e9e95c614d1485a211dbc",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "5ff1f798de44a9077292ec18923349a41b785db44d19add261c46f39348e8c1d",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "7e19ff38a021ef08cf00a772851f13a3a117792cac5f345cf051f68bbf0d8565",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "de37bd8486225493eec2453109f8e3163a09ff232dbf5dc7302cf8ff20c37c4f",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "574db69a9088cfeba208bdc8c915e4149f5f85183e26a5a64d1198ea3c8af638",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "c89787496a12a846b357ef82118933bc7cf237d12ad5d5e93dae65005a3d36c2",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "a91c656797ae36784bfaec3d4c44f4f21316ee456e75764726e77ae6ec6507e7",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "7f51a9b76aae9e2b47efc51f14e20a0b93b132770957386b4656538fb9fd76ac",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "21cac0e30157044ed163ddd032f781ee50a081a362a04d5d297c75ef8ebecadf",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "b918f6a46c364569ae1788d52e6a9e00088b83e3024e65e8e1740cc428ed9bad",
         "stale": false
       },
       "recorded-assist": {
@@ -35139,6 +35594,11 @@
         "targetHash": "ab882273986f79b01feae8e265420756c6fa5dd8e86f74808c31b3fd25cb61fe",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "38395eb74cf309e11c6348f5e03d270b0d14b7ead7ef87941a96a0b008cddd07",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "362abdeb941c2970a6e772135f7e1209e9761d90fffe5995c084bbedb4df5486",
@@ -35655,8 +36115,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "e41119286d10b847b00c69aaac4124597b7b97047daf323fbef53482ed803168",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "da51f12e0a38d822d6491710f689b43e02668358c27356a70a823a5373298d06",
         "stale": false
       },
       "replay-map-load-error": {
@@ -35690,8 +36150,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "81e615ce42494882ba81cc0a08738dbe3f58585aacc870a4edd49a4fcce7425a",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "103b7709f76661b89749274e53cdf5cd9c2e81515268000e039953e08ff0ac10",
         "stale": false
       },
       "replay-open-3d": {
@@ -37751,8 +38211,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "2a8f8f1c5192d6e98b439fc9ee16b85cc6dcd62cbf12f4983d18f072d2584076",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "2a2f14435d2ab368ee8ab7416ea99ff3a6650ef9d24401dc9281931052c1e030",
         "stale": false
       },
       "analytics-unavailable": {
@@ -38273,6 +38733,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "e368e723760a86fd74148578654ac74b29f538767109847bed8111d4d7f382bc",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "ad69cad2dec67e45c6a20d0256180694e5e8367cd4583eaef53ab06af00fb5c7",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "479c13d851e9677014ce5ca203615ee4373d053cd27c30b5bdcd49a64aa33611",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "eb1c3ad5dbad032e178bb37cc07e42a2a8fe13c3ba0d91aa9745994833152aaa",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "73df797460f48c0ba4dce6370cc32ba91c6d669bd0864c1c716648ad89dc81cc",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "1089d95c728d068097672680dd3e134093498e79d60e5524633f2c93e8fe11d6",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "825c262113645249c41456334dc144390bfab0c45a05e157c892d7b5ca78a012",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "09e47755290db1f49a8ee4aa3fba66ea472fb484ee42b9be5e3c4def1c394bb3",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "4e36e783a8d93d52892602ced05fe79ced6463d52dbabf4ae65ecbcd7955714d",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "a6d324fac75e5cf430e7d8a7b92f6aa9131c56b773a6802ea6c9f48d79d3dc47",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "bdec18609c24b5aaeb9711772ee1fcca8e256a9ef0ebdd2b79582092e1d9b9dc",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "281a7862f96ec47a19fe8af5cbdb67072aae3cfd49500f5ccb167ea2c7421b3e",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "7842ea47c1589e4b3af0f5437d9f775df512f0ced5c8c492aae1ea61d88ec0e8",
         "stale": false
       },
       "recorded-assist": {
@@ -39935,6 +40455,11 @@
         "targetHash": "c4764d029a8c3c292e5e3ba79330bb20a3da47dd8eac5c80780b9dc5fc69c43a",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "1424210ba4aff434ae47ef481aa0a6ee6b06fbc40498377a409158556a257719",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "846c69ca0fce5264db9a55cef5fdaa018fa5477c6d4cd04c0cbe23377f696df9",
@@ -40451,8 +40976,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "d21c17fb3967793b2cd6297354d7b5f431ac621fd3adc70d2493748cb119752d",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "87f7f55e7861720a29f7b2f44904f8789f61790ea3030b6b0d82a11567725e8f",
         "stale": false
       },
       "replay-map-load-error": {
@@ -40486,8 +41011,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "f56a09158ff5b8cdae2b17f544739cb0e117fe25b8bb594b6bdd9e02b3796400",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "afd3daed7c03298528e9ad457d7352b3ef1ab4f7353aebc8560307e721f07339",
         "stale": false
       },
       "replay-open-3d": {
@@ -42547,8 +43072,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "587ab6f06fe5867bd92d731a3f8dacb7791d89c443f152e5d74c2a93a9334339",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "5b9222c6db0513434f851fd030ed86f6deda1b92e4ba1ea743abd6d7acf08ca5",
         "stale": false
       },
       "analytics-unavailable": {
@@ -43069,6 +43594,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "ae835f0fcaf01b885aab402bac92b221b6398c604fb34f745848e42706431c6f",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "62482e83ebaea4bce63ff07ad6a5734c5c987a5fa1098b6fd950493df37448ec",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "91b1f79862ce1bc32f487613bab87a1b57be7f23b5e16a59d03f1edc0c48f4bf",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "e2762678548df6ef32044928d563dca62b3652bb83755a28cfe9d17a2e0f6014",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "3af05ebf400619b25022cb19ea7ceea314e5df80d6a6220b75f86a8155bbfe09",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "00153312f7091880aefb4b4aabfe713fc45db930595ef6e5e72267257354cfed",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "2f268f8daa041b863fb665e7d8df035fa79d9e985acc8f90be9ac945b9e4245e",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "c6427a2403aa9435901537e096111ac404c52e2c9ee0ce1c914baac3f1996784",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "13d265e7d4da0ac7a1274f6c0628c4b1b1f4918588fb4f0f622cfbc84f3d29a8",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "9537c93db6c74cdd07e12111f912a704bac5ce96f196a88128b2635920cc3fb2",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "d52c4ce2ed2d66c4ad4aaf169b33f378a0ba8772f9e7e8ff6fb721c41fcce6d7",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "5ccd969d86499591eff9f507d6512ab27e2e8d46ac42fb4eb96788f6e5b1560d",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "df8256b3b8c408788021124d29ab06e130bb45addd52769faa90873e6fce72aa",
         "stale": false
       },
       "recorded-assist": {
@@ -44731,6 +45316,11 @@
         "targetHash": "8e412f34db2314c007d94262a3f1502fd2502b87d199aa56b25bce3102979cfb",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "f4572ef8e0751992fafe11e85a53c0e181021e123841ccf7a59d2b91e5adf2bc",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "5359bf79f518b615caf25e9a0c9da400fe7efae8449e4edb1e27574ade5008c9",
@@ -45247,8 +45837,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "ce3323f21115f11101347b5bc7299d8cf18a47e1cde85109bf955587cd06eade",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "41f48ffb122febeb04f288d7c627ed3b8fa2fac7c8d28930de2adef6c883fa01",
         "stale": false
       },
       "replay-map-load-error": {
@@ -45282,8 +45872,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "816b2057211f7c708b5a2b46eac5bdcd988d83746b127ca8ce7e8b44d05928de",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "b92ccb5583c41669bbedd4e95a2720a1cf93b100f72f20e5927121fc3e269dd7",
         "stale": false
       },
       "replay-open-3d": {
@@ -47343,8 +47933,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "b6cf46b657edf83fe4ea6e2a3e4e491eadf067035059b7b5534fa512d6e53220",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "91f4271afbedd78dd47202440d8a1352e48dd2643fd94e8b87f6fbf381509fb6",
         "stale": false
       },
       "analytics-unavailable": {
@@ -47865,6 +48455,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "e3dcc99cfedc259bed1c7f4b2d706bdb9a543d095ff4edaffe0841bae2fd0cca",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "0851fa3a6e3d8811c6c3967fe7baaf16164705383316b05c408050c6c309f385",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "39a4c2643f9bbceb21100f4416c978aecb22184a9ec83aceb46c11acc1fd450b",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "646b53c0c4517f685bcb802ed0889d45318b95275db84a39d476b641ca96a1aa",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "7a20d44b4a367d4b0f3a031e19b6edfa65e4438ad7b31354f0fa0eff3ae5051e",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "dddb2bcbcd3ee0d48a7a4a569d83a6843a35e44f6bc4347b11aacfdcdd818d4e",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "70d2042f0c37b96b45916f8fc885d1731c6dee367b029a9174a27d12ff05c2b3",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "2fb9d2f6030fb185c285649fd8e43185f9099d302708f7959cfb7caf719d2b5b",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "40c0192793a2125fc70f951440c4e5b92665820ef687eb46f569a9191e2a6327",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "c0ec6b6a3e2be45f87a0476face6e5e626458e6eeecdfc94073013be0239528e",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "8b69f1fb1b0b9692b593fcea3acab9e15e672a155eff699f7a964cfb2c830f91",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "db9b83157d558ea158d1a0b2b992b106be11a14b2c797101a97cdec8b1a9d520",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "bb84aa3c690362b0f5b0ac6d8c4f547be1ba4692fd84d3030d2ff1798776478f",
         "stale": false
       },
       "recorded-assist": {
@@ -49522,6 +50172,11 @@
         "targetHash": "cb2b1c29753972a21f86437c64779bb7bfa209ee1c0d71deaf53f4b2fbbc03ee",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "ea7d4febf4df806855f2439a9d4236737dddf4b2546bf22c98b0a945d9520c6a",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "10a5f21b35679a75a454e3de5f64803aefeb53e30d56039ac039a9786630a600",
@@ -50033,8 +50688,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "4eefecfdda485b6edec0c2ccbeb7784fd6ebf2752aa86f636a5caae868eee835",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "f7795947fed644f5d74bb39f065fa3fabcfe2b42f3f61965ead1274bbc172f2e",
         "stale": false
       },
       "replay-map-load-error": {
@@ -50068,8 +50723,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "5d1a2e8b2adabcf611a145df1b9b25f6a93acbefdba58dc13d86e687b6246882",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "5aad9906835d5e72db3793f23f0ed23cc27e6591a61940fa77fbe199c12f70e9",
         "stale": false
       },
       "replay-open-3d": {
@@ -52124,8 +52779,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "b40916edb7e34e24a6a3ab8666717b1f86caa6fa340f7b28f48b099cfab280e3",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "29bc64b151184fbb700d76fc66931fea2828f145232a73464f736fdc2a161676",
         "stale": false
       },
       "analytics-unavailable": {
@@ -52646,6 +53301,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "6b25fe1c2bc8b4de45ec8e866dd4ee9e4cc6b5868ebf82f0269a398c88f822c5",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "946e28f6f22082f6350df6455da467bda0f081a8ea60c8fe4de6c22cbeb941ae",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "b3c58fe4d450cf7a379949501ac1aa1c0d79265936d7a808a30e092384492233",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "a114cfb687e67c69a53da10376d57c27163267c7fd9ef508e3b2612ff56e351b",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "16dbd9e364146b60b36280c4287c68b5f3a393389350911358c864758c1c08fb",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "1d02d7f1c5c477357ec70bcab31302f1037d6c7b30184fe680de1f83e02c2b57",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "8a85a2b35204c966d7cecab5e0722fd5f1efc8b3b4aab7302cc93e953b60b83e",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "7a0f9885219b6bb8034639f9055efe1ab8da329c16527834d65fb376204e6808",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "8a58a5cf3db3f0aad974906ba9cad0c3f1db8bd846cccbc53c67ba678eeaddde",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "9daceebc80d04e8c808bcd24bcb753b20c5e7a49f41dc8280c92f0671af2e2c6",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "515e9c7cf7b29c98495b13e5dc94b84d3d2f57a6310bad0cf618ed0ed6488b3b",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "caf133eac4b37b1a1dd1b8d7636535c39a39d8c7c3cc92db286d7a97da7b5871",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "9cbb80d7bb4d0bbc125ff449813bcf402f44d742b82011dde317499277d2ac99",
         "stale": false
       },
       "recorded-assist": {
@@ -54303,6 +55018,11 @@
         "targetHash": "6a5612dc6d527a40fc0ba5976732a716701419e0d750f85dab3926e0fb121d03",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "5676a0a683fd513b22e4e6fa0163581f845c368a5fe7b33ce8ff73a5092207c8",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "38381bb95b6bc1e5056dc8ad318d5af39f476b52e2c7fb03d265cb4ef6e3bebc",
@@ -54814,8 +55534,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "2d1f0f984cfa3e7c19e64402e2998042b7f8873f74cbd2f4fd6a90cc2fd47685",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "96394bd52e3ed34cb4115a50f922ec2b4409c0212ff64562a18282b3dadc566c",
         "stale": false
       },
       "replay-map-load-error": {
@@ -54849,8 +55569,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "b27f26cfbe958b3d86c19715f1d935f8e300b00d63785826a9e59efeb33258a6",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "e2670a19b12e801230e96e3b07457224504c61870729593f76f86d6616468e6d",
         "stale": false
       },
       "replay-open-3d": {
@@ -56905,8 +57625,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "6443b0e2b9e281af47a5ab7aab69569131560dcbf2f3be199c3ea2e994f76fc6",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "daef9fefd965542c78a8471ef47a5ba783d6e498c6d16b86b01a6a34cd525194",
         "stale": false
       },
       "analytics-unavailable": {
@@ -57427,6 +58147,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "c54f2a99f03e12f06db1cc38a023555609a9a72592224863f7f17ea800f5c784",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "6dc5032c604860fabac06a0c7f82265d18e5fc44764e810fe9d2e1a2a6aa70b4",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "4a4c26fdd9f975cf275171a365c7e33ad02db0d29b8383f3beeb46422bc18ab3",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "125c4b0e11a9c296930bbf382a14d4d37ede5f7a8e65c8d683e41a39234c79a6",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "d4408ef9544af23cd6e87ae6b067ffbcc86e985618916d35d135e654768fc127",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "07ad23980c8068613a0ceec4ca16d92e74e885293af2ef33c797e506c472be08",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "d2681622737d46e3672244bc5399c96c3bd43fbd1e3dd46cd0f07e546f8b85c4",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "7ce3fd597c6e4bd2d9fe3f8c34e655edbb17d61f98db2eff96874eeacf4a068f",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "f86a5d8933a5e44605dbaa45a7c00cdf05ddba96085eaa8227724651f3aa8d05",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "04f3d25852f02935754f75e35e79d8f9b1e086ca6590f5223145d05d4cca484e",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "befa26cb0f8f3b282d6623385b88f7cfa5b4c128c384735cc6decb0afa1f3893",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "3b643f59aed856a8553ab1b3e9dd2edafbfcc51022eafd5e23a42c99193580fa",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "04a06a46a122ae6322ddca05dabd33393f83507277638850ba94c79ee057f32a",
         "stale": false
       },
       "recorded-assist": {
@@ -59089,6 +59869,11 @@
         "targetHash": "a4edfe3e054ae444008927161ef2d5553b047e68ea33c988246b4d7a35b0e10f",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "831cc450c3ab28a2f280fc14d6a6161f3e18fbaf6eb461e53054147dbcdd3034",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "cc1023006b9d2107c19cb9ed24c505e89cc4b44180a16b7e25564457504d367a",
@@ -59605,8 +60390,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "1be010d108e8e2601d641de63df360ffd3348f7e7b0dfdd761d376f7c2c75704",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "fc646a21b0370189eed1813b7a77acf2022e5492ac9801fe102c338ce26f211a",
         "stale": false
       },
       "replay-map-load-error": {
@@ -59640,8 +60425,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "d767f8941fb8716e787421cd989314634c43a0faad65d16ebaf763c20bf884a7",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "81811f7f3fee5f92cf7c63ff322ded35f80a1d17d3f0b16ed7d52997b7e8b79f",
         "stale": false
       },
       "replay-open-3d": {
@@ -61701,8 +62486,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "121bf95e44cd76bba261fa5bdb33682770107637414eda0a7ad0126b2a762e7b",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "3ce8298e34ea8dc70e8517f18e72f8ce85b10da49404036de2b9896a2bb857e9",
         "stale": false
       },
       "analytics-unavailable": {
@@ -62223,6 +63008,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "f5db4961b7c721d914be4579c2054c5c95f8041b3a18474dfb96888979241958",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "ad88f2ca91622378f9c113fcb62cc2fc1b4b5237f99fa80741ba103d03699127",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "44bafb0aa36f27b85a0933ed0314da7cbac89ab0dd191453aa822cc6e6885fcc",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "5e2a2e55369fade0b2f8d832adc10c9676df29af2ed37973f2c50db3ebca61ba",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "f86aba2b29fba39c278e0829d45098ccb52aa857368d684c3f9e5164dbcd3969",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "ba91a8b729f9bb2dc0c273c07fc487248d42d2160f83537b355c87cfd790fac9",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "e794ca4845aa849225ecee1ecb748f93260a698b1706c3edd55330c450c52af6",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "5f44865455873b8c17797634a69317f9e7a7032e938e7ccbb78a9c7a3236faa3",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "7bc07d27e601893f6ab11daaa70998bca1fc0b3251c248df7ad532ac874764ac",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "f7b69010321bb973c17183db375b9d635e980543859cc539d9e7ebe725a50c77",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "55da6e35248777a93350bd088daa3f3053ded8e4bb27e611b1aef0a07df76927",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "72f31510e1a72471def50c61dec21de6122a43048819f1c11df20e29c0911a92",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "b6ef2b5ccdc72b7025d666387464cb352af3551d83af66ad7f2dda83aaf69895",
         "stale": false
       },
       "recorded-assist": {
@@ -63885,6 +64730,11 @@
         "targetHash": "68bc0518139c60de64b329b6d2f2fec4eb88f016e3f29d57b2ee0480e9129808",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "051f14009626b24ae77d6aa2393f23560bded7e6a4beb5ceb907adf235cbd875",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "9ee0496603abcb831ceeb96c6acd70e69006164d64b3a61598099a1d7eebf010",
@@ -64401,8 +65251,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "961cc91e28b2ddd5b3c3e0cae3b392c11d6f103825edd573f47ee784d30c00e8",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "1fb7f2b1ee3013a790d98c54845dd30582cbe79dd02330b51c5e6628a7568130",
         "stale": false
       },
       "replay-map-load-error": {
@@ -64436,8 +65286,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "13583eaab6840119f575193d2ff07d2466962d86ce7b26765653922f8b41f066",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "ff70ee3d7c913450715076d39c171cfc98379df7fc1e57f862b23478475d3116",
         "stale": false
       },
       "replay-open-3d": {
@@ -66497,8 +67347,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "828af2e6ea87d82487b61ab7b0084a60958895803b29fa7dc21c3510d16f5673",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "e35ee24eee994a9d3f87b79b7220c83d722811217b2a477964b30b5e88d6f47d",
         "stale": false
       },
       "analytics-unavailable": {
@@ -67019,6 +67869,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "17c59d189320ebedf2deba4f0377195a69f2340d6ac1c879f33c72214afbd6e5",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "366107b79f8c9cb3f30e462755e038a264c71b1db8b6ea20b8ebb63fa14761df",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "c0210c0a225e38c56ef1088195578d30d407c2b3d9b6b4411832aadf38a4d82b",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "a8cbeaef426bedf22d97d00c801c75992044d10ee8638277b2817d1e38c0a3ab",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "cf5dfc7824cb8839e6adf6850bc9fd9b465f5325b791b691329018d1ff83eaa2",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "e0e60db1e4d66b1adcbd19ad5ce36ed30cf706ddc30252f03bcbb337b16e262a",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "c266d5fc52767f82efb60c0e26934e428943a0e83ce9fa990310dd73166ee41d",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "24ad971bde9d47940b12c686fd2cd77c06c627c99f376d04f5418dbd168282dc",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "c7da3f661329d36148aa2a54beac5339c787a26bccfdd757c0d5a0733e9f9d8e",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "a99bcf89d31653a024e488b49e442134bf59d95716590e70358011d8e15aa37b",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "fb765bc71d2d24f47a378d631b85dd291c1241a6309b362c372ed1421358d1ac",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "8f0917121579ade18eeaa7d49552474ce38f53a248760cbeaefccb707b7fb8ad",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "e4a8c144bbf2e5c4cc82226ed695ffd10535873697749f8aef6b631111f51174",
         "stale": false
       },
       "recorded-assist": {
@@ -68686,6 +69596,11 @@
         "targetHash": "70d1483035f4120083c2adf8b322869eb07ae68ea217772d849d1ed02af8fc23",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "90d51c9dc9b4ab785cecc1ba11bf2766ac33be4d84a8150f19596d1e19f1f319",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "bd205e5a349284dc4a311b51d67e37f937ea8880e1637d33a6d3e989839eeb41",
@@ -69207,8 +70122,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "0abb555c185260318e2c9d799fb0154fd496f34c0ec7f4d34c74a02dfba7f2d6",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "3ac37b8ce0491b9f75d436b17a95a8becd1a3874c823607659eb8d3a610b1b01",
         "stale": false
       },
       "replay-map-load-error": {
@@ -69242,8 +70157,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "64fecedfa8195e5ba2febcf49dfcf9d96a9f3a2c42d799bea0f60fe147e0d3e8",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "e5eb12d996582f941397ee5f0464f224d9c1b00860c56bb16a7bb8ffc5170a48",
         "stale": false
       },
       "replay-open-3d": {
@@ -71308,8 +72223,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "c621253a4ec7d3e09be4257d913e550e99f725cef2a8f735f1a938870de875f1",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "cbd537ba38fd8e92b224ff6cc7607d1958682c744c9a70607ea400743ea5d33c",
         "stale": false
       },
       "analytics-unavailable": {
@@ -71830,6 +72745,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "dad377875e0971b9d9618f95b57d6e157215a4f134744f822e9eae10b0077a96",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "3ec0f092d9083962168d05db95f3d89e58bfe124d13493249d26aece748b4d73",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "bcfea411464c79de1c888b0ad9c26db7a82a00f6092cfaef900de97bd45e5750",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "bf74c907a664598c34451c4f2f3e43015a3b00152d52102a4c841552473c75fa",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "67ae3d0b228109958a950fdca8f5d70f0dc5296dc73f2d1f32105b1bf7cd743c",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "536ed7ff9131c40c4a892c58f75f857f3f328c96cbe35f6a626f13db15a324f1",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "846a18a83beea305135de0b449885775ca3b1e981ba73574f0bcdbc1f81a05e2",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "17b0acd2821ae22c0cebad9b94571faba8cb738ab27fad136207f25d4654bbfd",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "fe784242f81b099f74cbf6c8bb863d4728a1f60f353cc1bc1daa987986f400ef",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "bb210d24609355a1ea651dbe9393c0de86b818bf827b12cc1195ba8156c656d6",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "0c16a8469ec40459246eff114423352126f1dcdd21ab51935ffb52c40f325aab",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "43b6c2b5b0d77051b7538b66035aae4df2b504bd328b468022678607accf6268",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "515fc9a3a795831977d0247e8a377cf896135f4550ceac8e9640fe81dc732146",
         "stale": false
       },
       "recorded-assist": {
@@ -73492,6 +74467,11 @@
         "targetHash": "95ed468cd6d2f7d9bb4ff9e3285ace67596f75e7a5578758db22b310d05da0e4",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "516ba39d6e7fc5563cbe7c8ab187086caa083a56897b4063c2ca897777836089",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "91e2b455853158331fc96b1d957817196669bc18b64506bf8775c43bca50b739",
@@ -74008,8 +74988,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "340fa7420f2f4b0b318088b03dc4ea3676b215b4d6d318a6e6635e407ec1cc6d",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "0cf389059273344707bcf51ea0fb030cf32a065d955d43434b7599a20ee42be5",
         "stale": false
       },
       "replay-map-load-error": {
@@ -74043,8 +75023,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "472a2f9f6afc231f85b4fdb194e33898e1a03e73d21d21b39fd73a37e344854d",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "4dfc36dba462086f4571ec902bb2e5e6c66d8516fa4a052549b0b0b8cda6953e",
         "stale": false
       },
       "replay-open-3d": {
@@ -76104,8 +77084,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "26205154f0bbc4389ea96bdc13b7668729b08f8f6c0dea1bda39c8c55e99cf7a",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "c102dae81d54d6f4bd11450eb209891dd9f00a53d0607c99ec9f6dfe39073c72",
         "stale": false
       },
       "analytics-unavailable": {
@@ -76626,6 +77606,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "5d1a9c9f0623289f1583e66a84634b048cde42d260881050d2cea592868e033c",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "e6ca4b8c50c88e50ac16a8403a1cf23f8e50601fb2ca53869000e7c690283163",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "60fbc225f5b1dd6493c69568fb296d2a276ae20bb1ffe511aa9b12cf215432b3",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "c90224ffb53adbd357d3bd5b70734a820f2a2a8495846b4521d8cb30d3cd3140",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "bf93e1ad07656049abfd0c37460752d1cf948187a1ddfd7959b7ae2077a301db",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "872b36e48293b732b9a0ec2abbfa71d6aa3783fa7d2e502b7b8d7de2587ae601",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "f4a2150dea787725ea0972bdba527ce97b24ee6c6053febc0df8195cf157cd38",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "bc50881c1d8cf6a50aec0845cd0eaedb530831e3c496d042fdc40776be200fc0",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "28a2afc0b910a7c33d39fc93320faabfa87853ed65ecdd95f405da17f06427c6",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "0c495b093cda9e068568c2b97a7d5879bc00febf39a16bb865836b76c04d8ea9",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "159183c368fc1f1c76006a4fcdb2520a9c76844126c4172aeaa2e57fc51bb9b6",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "99914a5fca11a4f56fe62f0c004563590bc3b355f533cd5b6323b74a36cd938f",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "508f80620a785ec11e2835a787cb061c2c705bb7852ad909586330334d025de5",
         "stale": false
       },
       "recorded-assist": {
@@ -78298,6 +79338,11 @@
         "targetHash": "ef66bb79a0d0fc90c949da92aaa46326b469d1b15f8cd888c097ff4f93a1336c",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "2f1fd8981800330df5800c234b45bdcb0b827e49e360e2f07e64d0ff20df1bdb",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "8c635afe428d0797ddecbc67a47be85724514f0ba9865ccf07a782d13f98b63c",
@@ -78824,8 +79869,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "0d6579aa3926308e4eb61c75de37438f8d621c6c23cae50e32ab290b3168a8cf",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "8b7748cfc017d1f65ebc9856a21925d975062429af661362cda06053c2e342f6",
         "stale": false
       },
       "replay-map-load-error": {
@@ -78859,8 +79904,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "0eddff7b916b617e0f7ea1846b799264e09ba1310124a93028a4e3c06dc0ebb6",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "df7ece9f485ac7de46a28e5380f53fb118b934a3aa3f2c9a5771640cfbf08ebe",
         "stale": false
       },
       "replay-open-3d": {
@@ -80930,8 +81975,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "b050ffdd5de3b9d4e0b3242bc618565ac416100e7ee809cffb33c7f345f51989",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "b2750f612652adfbe99af39119084f33423f2003535cea3a9acd1e55abff2715",
         "stale": false
       },
       "analytics-unavailable": {
@@ -81452,6 +82497,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "fc6eb28cc3ebb507be70aa752f1d82f63fad01d7a26a8656cc0007e20615fe3f",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "280a2e9a2b01a18b5130a58e45c8050cddea492685d810cee88691700b18d1ba",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "6344f54123870c4a7426cf84797a8506c3975098640a209dccaac6911ba7199e",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "4074ae611f7c7aeff193314744960c89c0251a3cf15ed640f1002690514b3175",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "4ecf2a4a6f930a8f689af47a9b26dc34314dec14e24433e8a444c72898cb66e0",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "879e02d9e15c7493d69bb17b489eff0d433b87360e48fd1a2d7a6f5cfa47ad06",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "221f706efb5d019b043a7245ebdf00f6e38e6375d494647011f6ccf8fa26af7f",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "571893c9cb5d51bdad3dd9e8a529281d4c67118597f6d9cffc8ed931279fcf56",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "04d18ae05e94b3e3923c005ee6f1cd7800bc82c231bcd8a6489144f300c5a8a7",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "21d2c666a6293c0da649e000fa799b11074132f4f7f9978d277f8f1069a402dd",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "35993e917c48ba553cc69a4913ca522ada9af89f8e04dd702e87f5d8f949a157",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "ce83c1f1d6a8d3ebdd387b7637fb6f7f104474924d8f4eb184f2d5df3a78286b",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "0042ef0e191e608d89481c74f6926900c48ad001c4d6820dae4f30337aa093c4",
         "stale": false
       },
       "recorded-assist": {
@@ -83124,6 +84229,11 @@
         "targetHash": "276f204e7105dda6fe16c2863ebfb363e40fdbb7f585ade31377f43d4fb44233",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "ea67e5afc970e6c0d83c11b2527a6903042a36707f916ca2d9d696d3cca66685",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "a3c2ce6bdf2795643aa81bae9a3a562453c7a69ffee83bb20343ffc1f633f315",
@@ -83650,8 +84760,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "21790a168ce71e50444b81ef73300958c33741c40718bccdba000b010acb013b",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "e752f7df76d43fe05352446f61da9a50cd073652fedb23cfaeb606f081d35f77",
         "stale": false
       },
       "replay-map-load-error": {
@@ -83685,8 +84795,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "0501d861126f97b6516a48f9f2c0f0ff61740f58ad9b68d1c1d3af3f7234f7d8",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "5fb1cdc94c6f22bd9b4cdd3468a04e0db62aac3b0d3b025f3514fd9f0d84a574",
         "stale": false
       },
       "replay-open-3d": {
@@ -85756,8 +86866,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "e89bc9dde404746fc0e0a762b7e9f1f8a4d0fa8e5f2b63028bf812e23ebf7aa6",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "fc523be86e03c96a26207cbe855f6571b5feb2261b71dd98b6d03d69537f44b2",
         "stale": false
       },
       "analytics-unavailable": {
@@ -86278,6 +87388,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "0417c795db5854e560339863f287de84b10aa5d79d41a0f4e56425fe381be051",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "d2234f1f79eabc75384253bff482dfd8fbc312f14a793b259a2cc1a2cd360f36",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "b3a68a46ac7b5252604ebc95c28b42c19dd8aeb2ce3a8c37ebc0488e2ea5aaec",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "315287392bc113879d676ed21df115d05e5078c8493a9f2cc72ee185cbd0fcf7",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a4fac33cc331b4a8a01fa20e8e777224bc57383903f9e265da67188c6abd649c",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "a7c03bdeb7e471a54f7dc70fcd8d463b2bd6b2e6be5fb5e76b79ad297d075bce",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "1fd2fbbee19b5e8dd26df24347545e3c065772dc5105535a2729ec320ae5d52c",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "9922f015cccc2bc255ed2c795685efe16c9ee4b58a9e52583f325596d5d2ba15",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "dd28a8ce8247288233329942901cd8331b67326a8631586bca9a3ac517e3314a",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "30a83d1932a34dafe1f24dd335253f905c8ac27ad0170e9c1fd6c902bffb32f6",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "cb5251fbadf39b25a908cbc53e2f416ad51bebc5ed0dc0e22f56197b7991d1a8",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "e2035837d97dfdf3e18dfe56c701835182c91de8697e1016a8a81dad8dc23446",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "1ffc2babbb448d755d51d3f26358248e56484f5967fac7c74489e3a759fe16fc",
         "stale": false
       },
       "recorded-assist": {
@@ -87950,6 +89120,11 @@
         "targetHash": "68636b2c54e22009cabf91e5a0661b163393cc7cc39b3427002a491e0075c0ba",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "f08686db7fb96c1b143c190fb296b325c8fca17b985bc39b53bc5d1ae667d724",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "9313f7659bc02067ce80a456c4402ff7a8b080485839b1a313ac1398d0c827b4",
@@ -88476,8 +89651,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "9a3cd433b07c53c2f7f6eab0be583d514cf89dcdddc39deea468e92145984671",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "58b7ace5b1871c01ebfda1ffd3f14f88a7a05048708f8792144a24f18fc05522",
         "stale": false
       },
       "replay-map-load-error": {
@@ -88511,8 +89686,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "7541ecea3a1cf5fe467a0ab6e98ee5109ddb3cfe2e8174d15f53a79c0abd28df",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "dd0ede9342d6c81e6d2e87d5ca91a8c8fc0c867f865440412b0bfe941d1c47b8",
         "stale": false
       },
       "replay-open-3d": {
@@ -90582,8 +91757,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "e2be63a6b4a9de89caa0e3cb3bb0b8cdc346b317f74d19251ada2ae33d9cf355",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "9fd64702b36bf9df9c544e970b83bdc08495c75dea11ea7a2c1b66848679e4fd",
         "stale": false
       },
       "analytics-unavailable": {
@@ -91104,6 +92279,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "cadbc5a9b62c2e8f76bd13206b7d99a0dc92817f629751fb9f97f98b85d8fe6a",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "40291010cf9beecbebb039667485a8cc2bd70bb1a2b14decc0d1962af8b6fc60",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "4edb2bf7f0c670271c69cf1a3d24b67e437c129d8c71b1f556659d945f52c309",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "ba07f1377ad6b0a7d42e5c4a59042d9a95ddb754a002458e7efc7c01ca3fe068",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a60a558b6d33c3b5dd45511514090b579a20d4cdc833d29324f796cec8589b84",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "99de3c3fd66779b1b4eff051239b5f3511299a77cf76d448a37254c08ad6c619",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "bf253b37d6e743320ae12ccea4914347efe1e7b42147d37ba42ac8d9ba1c8eab",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "71e32ff676267ba0a19a6ec2300f406f79a015ae21955acf96bafe8650993236",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "9d85641c7f9932b028353a9d7348ae3171d4093ccc741dc7952e3ff76e5f2dcf",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "8cd0fbbd4c870a450c9df184d4e182c13ca9e330908b639dd344e150624cdda3",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "61fa6c7c846a62550e05b217c2a688ad7b8203f1c9eedd2f55bc942a07bea3f8",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "0dcbcd0bb7c37e5e6d4ab3051c5afcf933fe6b618d91171e6bb27b607b5a9b68",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "f83a249b8217280f4ae2b92ad5a21e1491aaf9ca9381323fdca852ae1d71fb2d",
         "stale": false
       },
       "recorded-assist": {
@@ -92766,6 +94001,11 @@
         "targetHash": "dddd8a85b274b6c1112c8233c0e4e488151506b5e3bc602517aa82f73db584b8",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "f010c233bbcc19e6179902d17ce93b9c2a39085b81780bd5e541c37b1be4378d",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "fd47e2e0810fa07be811c1ddc21351e25c402a9946d36574eff6a93c54bd7838",
@@ -93282,8 +94522,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "181d6ee97ac1467f6cec10f0bf23a88108a253a54b936e2ba0b770bb3069c491",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "3fba63de8745034dd81573813c4b1e9b1be2b3124b18413edcaec8ddd6be1f80",
         "stale": false
       },
       "replay-map-load-error": {
@@ -93317,8 +94557,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "c86e15f8e69b545d5f8d69a7121777953e0a036184754c5b9bf6d167e8d51997",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "43cb51efbf8fdb17e44493cf187e52b13a2e22bc726dfc23d8b0fbd7852543b5",
         "stale": false
       },
       "replay-open-3d": {
@@ -95378,8 +96618,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "8090330c1115d090aba15ce19165e5b9f8f47cecfddc5d2e5db7f8681894845b",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "a0aa94f6b958d234d383737379d1c6bb280fb4f1cafd2f9e1f62b94591bae036",
         "stale": false
       },
       "analytics-unavailable": {
@@ -95900,6 +97140,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "30764d652f2d029619bb05a63812e1f39aa2029df9c96907bc0e20acc38f50ac",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "b8326ea28b8260f5a727741140750ff2165d83d11b0d1386389f57d50233868e",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "85ef90a577c2ddf77efd2d5590fc12a95069597cca01a1f315099dc7661b9924",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "ae4ab2842537a80110c4e744e552b7c668e7412dda9d3180202dc8383d67516a",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a13cfbef8e1d0aac33badce466455ff2f48cc015e4d829709b5e8f4bd98d03aa",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "58a971cd533cb6781e1bca3029a4fc49935daec49091317e8e07477a7b9a31c0",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "a4adb8ca5cd5f8c9031f11a486bac613a93c4f9cd13c95268788c3797309fa99",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "bfd03e5b736352c0bd34f6ee511eacccba23c80c02b96cb8c925533240e5633b",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "325f22fc5264155ef22f2b53a7dabbf6d1d94527385e08b67048475595a84125",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "d80e42b6822752a33c5bef9a55183f42465b8866f56da2b49cfd1b4d9faee6cc",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "f93e1dc267daf67e2cd3f8120fec988a58fadc0e3bb221778103f64622d97562",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "d6eb436aa1b771709d4e223ce43a5aea6af05d55f4e1a86ed6f6df286d300d47",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "f87319c03b09b966059a99e05f7dedfdd75dc66f2990ebe626ec06327bbdff46",
         "stale": false
       },
       "recorded-assist": {
@@ -97562,6 +98862,11 @@
         "targetHash": "9897679c82be983655081b0459fe5263949e80d2dcb33f805e6798fa7c100f3a",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "364de3f997128eb303ef6a918d05f9f33dceff2c029f30fe768fcab112f7cf8d",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "80ab08bc93d30283c94626af3f14d2ddf654a0e2de3efdcd8fd63ca04c49b781",
@@ -98078,8 +99383,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "4df16c9a9b0895904cbacf2b89cbf7eea641fde34cebb2f1b41219008f359edf",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "56be824b2884ab775023e0e28431b87ec48da930b703aeffc5423b2ef40234d0",
         "stale": false
       },
       "replay-map-load-error": {
@@ -98113,8 +99418,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "fbc16a113ebadb570500315f29832ac4db475542ea8a5f0db8a7e070a82147c6",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "6ee3a79531aa5c10acf6ed6465ebde10e068cc3b5cc5a343f4e6ec16fb82a95b",
         "stale": false
       },
       "replay-open-3d": {
@@ -100174,8 +101479,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "877a58aaaf2a3c581a5dd3c0a64f100ce5ff1b46e006bb760ae3ce9866f6598f",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "b4d1924666660eb9f29bce1ee0aef6539132df77d73362a0ac55088152449c36",
         "stale": false
       },
       "analytics-unavailable": {
@@ -100696,6 +102001,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "e7dfb6a9716e81ab35a8fa7481cebb8ea6b35f5405390aa84314a1a4fd8025d5",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "43943e1522472efa6167ce921d485d07ea656fcd3d3c66d380ea9969c1eac54a",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "46f8539e1b17a1dc370d653e38d9593ffb61a9c3e09a655416c108be2afed131",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "7de5a3ddef41dfffa520f3c2743f8e976c166da7ae8b1957b329c9f45e7702e5",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "736332bbd9330000a9fd7269e9a34635cca615fb1cb1aab50d3261b455cc3474",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "68300e67c74c72599be6ab69925c739047502448c4468b28c0560b4c0810efff",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "82b0b43a126328b4956382ec289300900da7d6358a06e0ecfb2156699eb4e695",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "c3b425f7999f0b5c790538f35517e5a1b2d8ea7fcddcba31239207a37c00c0bf",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "1f0ecca5a3c0f90459e92581f987b7782e161ad45a329789b51686516129dfe3",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "b1997a0c2a53bd7d677c0021a0b859234056f64b4fc8fbbebb06aee33cc38f95",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "466f83d919a6191204ca5541966cc72b340139f1fb438f0d88d634357155c40b",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "6bccdca848bf59addc87b97a3dd61764691eda3a48918064376688648779302c",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "0e2ae0d26cc93797c235f7ef0938e7925eba76dd80957c77484d29431a2bb769",
         "stale": false
       },
       "recorded-assist": {
@@ -102368,6 +103733,11 @@
         "targetHash": "4ec58f64198141e1747531a97fa037fdc8db04030c7d1f73bd3ad75a99e659c8",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "8c4eb18e1652e4b17e128e40b7cd03dde2dd6eb53a0fc20116493099c426cd7e",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "cc10fc2b8f38fc79ee65b8cea979472edd11455f4f4abdae9ab61b7ae5356c2c",
@@ -102894,8 +104264,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "82d478a56cd78c3904916e752794f918ba94b1b826ef864458bf6ddbd63de7fa",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "86929c2f3f35ec8d2bbd3e2fb38695936e873496011e8989f5696715ebad60ae",
         "stale": false
       },
       "replay-map-load-error": {
@@ -102929,8 +104299,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "2de2fe261929c9d42542c90a953db6151f593a3f41d1ef121b13784f7882b488",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "ea838258b4f9777a8d242b53f8345ae28c2caa564dd81dbb908a21302d9be29f",
         "stale": false
       },
       "replay-open-3d": {
@@ -105000,8 +106370,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "2e2c21e9dae4ff1cb91d8a9b9348ab3591d200415589eff1d29ac99a8602aa48",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "017b8df34f7a1e4d8289357d022aada47c839af926fdefe6b2d442025d769232",
         "stale": false
       },
       "analytics-unavailable": {
@@ -105522,6 +106892,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "ae6a84731be332ac71e5eb1557d287f2cb5cb82f4d18c40054f1ed9294ccd9e8",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "16222810e24cb00c8dd888d6fe677982070aea1ba924f00853004df75b8a3456",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "b3a68a46ac7b5252604ebc95c28b42c19dd8aeb2ce3a8c37ebc0488e2ea5aaec",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "66ad7337f7215c10f36faabc14828b15a95dd959675911a9ddea8c25912ca971",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "7ee9254a8b91b7dfd7fc5b273dcacd1f2470e920908399cd01450a4d4309159a",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "34946deb47b22d8c892ae78ff1edcbafe06a88de167ef2ca876d86819515fba3",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "5735d1a7bd283a04ac77d46f8d4f32473e1ab3bd4e77be28385d2492ddeb7c0c",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "edd9a8295edb7245f7b0755bb5c87697787d163c6f68e04759a79605f68df80b",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "35abf4d0875e7f570c43f229bbe7fc67c513d3b392cea64371c7fbaf1da7999d",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "4bf664ea84d28cb1e32a11a1ebf68cdde30e5fb4b17b3a4b903e804e9f82fc44",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "cb5251fbadf39b25a908cbc53e2f416ad51bebc5ed0dc0e22f56197b7991d1a8",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "e23c3d4f9cfecedd28b92515ccdbdf8b6c013dfb6810b10cae5f321bd4984d12",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "c37d3dd634ff3172e525ad391f249b8ef70c08ae3df76185cffb53c95e1bbd8f",
         "stale": false
       },
       "recorded-assist": {
@@ -107204,6 +108634,11 @@
         "targetHash": "6b02ff782ea06a6670724c6653f5f0f5bb02cded4b0c3d6262549158e6d44929",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "afd0d807f260d888652afe96e23a3349e6f0d35d88e19944ac28b21a76d64068",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "a5dc2451e23adbd11ce15a2fd8535e1eaea55a068e6015b432e1df016b01dee2",
@@ -107740,8 +109175,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "698fb27925825f4e450f9b73033cba94bf94113af055c58febd78b3e5607c839",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "50681968400e0e32ff7164c6c60fcb79b48bce8d365de693f7d39a9e60392f39",
         "stale": false
       },
       "replay-map-load-error": {
@@ -107775,8 +109210,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "c9fd767fee3431ca14f90e588ff4cc794f0f8e4c75328ddc2d5b05270e24188d",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "0486fc2152936657940533d3eab39aa8d492df8afc875f1e225894ac1760df52",
         "stale": false
       },
       "replay-open-3d": {
@@ -109856,8 +111291,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "68a7aeefb750de5766c84f4d56e724ec07a489b84b60fd6042c073d269bc23e0",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "3101c5483f76276c23dd6cc870eccefca71ca4096fe748a4233434ea664c4f1c",
         "stale": false
       },
       "analytics-unavailable": {
@@ -110378,6 +111813,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "e4bfe5bba686865b2c377e894babd932bbb4e030a126e3e6765a1465b945d5d1",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "473bcc4e9b467ffd7ddaa5668349dd1f019be67abedaea98aecad651f46bee12",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "0a6b33c71d55d5864b83c337dee21e34d2dd8886e670e584542e31675a000513",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "e4f0784fe844bb5853db794939dec4cd6ab798c22b6fbc2374137d9313ddbd85",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "1f936f8f07f3146f3572118bdc8b3a6b86dff56f2590d2d821b525fcc82e01b3",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "bdd3483245bc07cdbc8553630c43a8a81beb616450a8432e3a3701f9fe57a0ee",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "cf9a13df539e81e64158580f87e7cce78db130b9ae1b51b3b25e23d7615d144b",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "5587af98c52d6001e7de0cba63e518108af407023126a3b80f1071ee85a9ae48",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "6c3c1200676efdfbdf7791de1d801933e650ad746d6f8f9ebd49193bdb916101",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "a3b18a3a922d505ee08437d85b89a9bfa15bc986c85937761b4e63b22bddbb0e",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "202b9814ea8b335914b5ca17f31a4c62c66f964db17d8e0acfb276b08bf467c3",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "f6c9a8ce93e2ab1c6cbd76d9f91a75b626d4b88be9baa9d9355402086fcdea6c",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "f09397a919d5c0848ea2aa74dfbef5584c878d0d919359f7124b95c4a563e614",
         "stale": false
       },
       "recorded-assist": {
@@ -112040,6 +113535,11 @@
         "targetHash": "7cd1555d516322b38a0e1937e767994ae4ad87b305e96a30caee1d3a654250d8",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "660f367a844e9055aff1a47137ab0cddf5cdcd40ab5f194d92c781979577b5bd",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "a94c49dd818a85a349880c9e108d14c34beba38d7a00bf314f800104f8d6af27",
@@ -112556,8 +114056,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "67e770ad0de2dde4cb9ead19e58ac7663fa776e6ee58b5d0125f0274a71f1af5",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "89a1861bf6abbbf80c91a8e5c0c99d23ca06b10500f90cbc1e21ce7c7dd44655",
         "stale": false
       },
       "replay-map-load-error": {
@@ -112591,8 +114091,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "5f841b2393f75b38a92240dc2f90d4c903ba0967a86925bc35c7deba05ca36eb",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "84c7cfc8adb28fbf26bffbd4eef198c52f851cbe74e7559c77bd26527251895f",
         "stale": false
       },
       "replay-open-3d": {
@@ -114652,8 +116152,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "e08b8c2700acc2f1620116184c93719f145ed65ebf82440acfdeeb1a604c34db",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "2e9e96a26ec94fe07c405c260e6edbefd3bdc1b695b8aff350872b7bc52cfed9",
         "stale": false
       },
       "analytics-unavailable": {
@@ -115174,6 +116674,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "e748ce8c36c000aee178603c283b88e12786d198aa92f26db52a461139070881",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "e76e63f0e54b7f2b6c87ce252480cf89ea6cc5c8d368983a26a8e7f63f4723b6",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "2fcc359267e45c736bf07c16599ce19e6685e14ef5ffe68484a3e7518889ed40",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "450e20857f23e6c4e7c0da460b1e2a540b6c84b5377674d7b22908eeb672ae72",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "d9a812af744eed860e2ffe143fe3d93e19b649cb3f9e60da25873fd8828b5ec5",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "0ee7e3dbdcea70f86a7d3f4ae7567d70789d279807f25af8cd6d9fd9c8bbeff6",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "77a9ce9a0b0dced5e3108361c380aef4e5898f66876100aa0ead9b79b8eb69c0",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "82c8b92ab751e038df1750605b3772a378232edf3b3813503462b2756fb4f9e6",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "0610eae57b751c27b2673aa197d674ceaf10dc2e7efd0664077884d3c2f51e1d",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "169a1a6d75a816c4f015e6bb44f96c7ff447764fc36ee72c3a6f3f465cf0c3e4",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "bd03238cc36a1774582708181213154e3886950e01628efd21ef5c77cd8ffcd2",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "b243e9f9ec5db4b7396f5b43a5686eb7f3dc94f8201290278967f5f49889010b",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "516ba4ac97afd7321f18d7b5d66b6267e7933621e2843c3e9ebaad9d750b1b49",
         "stale": false
       },
       "recorded-assist": {
@@ -116841,6 +118401,11 @@
         "targetHash": "b4ddf29e6dfcac1a651a5bd6f354650141a8adfeed5f0a60a6303c010fa50973",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "29eb88106ebedef15fa7a1b027f53f054cfb86986b637784c303128e8a3bcc78",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "590be76e8af5fcac8a3286f1de8757d3354fb58f218e2e40fa1936a0b3419f0c",
@@ -117362,8 +118927,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "691d282b959c1b06af62cda6906b06a4b6ec440a8251c7b200e23073f5fa1c44",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "cd3daebb5c8f869afb0df965c4c50c5c54019ab1e77ae19fb08c7c0f04ac7c70",
         "stale": false
       },
       "replay-map-load-error": {
@@ -117397,8 +118962,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "4eef73da0a7309199a1c7ad081f08ba30c773bd481911b0fb37a56b0b63c6b96",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "39dbed3ed71dbe3878403ba8982de58989a6a7067d9782c1c1313fb0b698ccf2",
         "stale": false
       },
       "replay-open-3d": {
@@ -119463,8 +121028,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "1f8aff79ae711cf4b55bc52e98c1e1d8b100e6d458d14a2e6ab81de9b38a9f20",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "ee4878b1c50f4bcf01d56ac39d22b41c697811d6f0ed1f21cacb669dff729417",
         "stale": false
       },
       "analytics-unavailable": {
@@ -119985,6 +121550,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "a4ca3fae0468eaceb02abd22d304e72a4acd61dfe83445b12a602adaabfc99a0",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "45f49ccd2732fb26de2ff323bf625a668bc076ff07e5ffa108ad8b6674fd168c",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "07ab3ec798be1e8e213d7b52bdf4dfeed9c0903dfeeceb42a9dad2e8c177c173",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "3f72f02a13c746cf4424cab34f2970abf917ec5b53164aa3f80c8f2a6b1e9d49",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "7162e8b7e0083bfd94fef3afea0e5df1f8f0bb7d335925ba15d81f4494de10e3",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "dcbe97cfd1042d64d9dfb82c3b6cccc44e51b9a59915ba9020b6c9a67446e835",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "24922c00936b1b42d0a9991548946e47034bdcd9539b5731bf5c29a5f973850b",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "ef699a4b36ccbcbffe42da4ac1c48f9758f3151b7a63412bc7e73055e174aea5",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "6be4aebf79d784e3f97ff78b5cd179181bb241165e496846e197272d2abc30a9",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "f73c1f4c5d77a0c03be9e5082fcb6fb479e697e743770850a267520e89f1325f",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "0d80e095f977c8f79ea7a1e6f1916893ea193893efb0231cd44cebfe51fbd5bc",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "8c76d8e3e78720cfbee00cf4f44373394809c6964b8b3f4c656679ce38eb9ba6",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "c35fb746bd9babd0a8c9fe3eb11e78ba3fdca5369d351a62abbb1eecb853ec02",
         "stale": false
       },
       "recorded-assist": {
@@ -121652,6 +123277,11 @@
         "targetHash": "40c957539a03bd4835dcb639874f074304219f977a69b47910644635b5496174",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "9fbe0061d16693fd3f18936ea2cc5d4555a0deb67f13a758d4a94fd7a14a7718",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "a1629ad039b1c265734d4325a0df53dfbd989328d96f2b26922465ec92635897",
@@ -122173,8 +123803,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "ee5dfba0f845dcbc931d496cd5ab63c6efa6121d2f4330acf464d694032dea35",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "895e4d83aed07471187fe230727ea5fba5b167ccb00ecea41c328ef171d07b6e",
         "stale": false
       },
       "replay-map-load-error": {
@@ -122208,8 +123838,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "1529a5f6d5a1bf4df172d856f525d55723b2a03bd79bf57f83642aa2ce58c1db",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "c8a899fee1b3fe77d383d88efe32ff790e226b63322e90447ee55cc1f9d96554",
         "stale": false
       },
       "replay-open-3d": {
@@ -124274,8 +125904,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "750249ebf02d2ef75370a7ae7a89a330330335f28e8c14e7af88a1dc43e70c0b",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "63acb4889e0efbdf77b60cf6546fff57252cfd0012212929e13edbbc4f2f2b66",
         "stale": false
       },
       "analytics-unavailable": {
@@ -124796,6 +126426,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "9dd532377b10c11640ca3fa7050bf9773125d35af30738b9dc2aad110f770dc8",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "5ffb69d8032e0304644c6d48cff5c278ac178c8efa284123fed0dbfeb8f82915",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "7fcf567886d6c09c1331c171c1574a39aca550c00626650a0f3de53523419301",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "b1086cc0b1ef6a3aa8da10b921eed62892de16cdc75350c960194d06c8cb4ce2",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "f6fa0214d43386b85da8f4f4746eadc9fe96c695a6720af571a4825ed2388724",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "18c5a793779f77e3e5466a8899d2eee0fe46b6ef19d6da9f07b786dd0578c5fc",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "63ead1ae91ec41db6f2aa8eddbf599188734a8987881842bcb4e897562ebbecb",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "669b56f0d61a7acd74c1114f097acb05922725c6412e9d9e5aded0a092fdfbf1",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "5ada0443cc8b8e080d05227fb18077941f2d4e1666267eb8595e548a3b44745e",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "bb25b0b2a8d11fecd2a3d9ef4a39b58202e5594e2faedbb2f4a5f10239673c4a",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "6124d20ab6b03dbf0894d8a91fc311fe6d446573b982352bbd1baa2d2fbb3193",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "16e429fdb1defb7cdb85c96646fa496febf3213e345b835545cb170fa432f5da",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "1eca36a6ea7c70cc2216ade42179c8de0e59a72db3bc4747f963f10495879f29",
         "stale": false
       },
       "recorded-assist": {
@@ -126468,6 +128158,11 @@
         "targetHash": "78e40a5ca7836a7562e187a834a40c792e570f2203f193c74124f74116c37d5c",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "dea366861b1e008e9bc6adb01aa546355c6a99d6d29a022ea213520fe608940b",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "b523bf937bc925d5982884feec7dc43b2fea9a4c8259f201e27bd102fe11c616",
@@ -126994,8 +128689,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "f0d14cf1d76b517804dd26b7396ec00597eec9aa0c49c44cf9c2caae5c638089",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "cfbf4d6c6835409efaa6837cee44da4579aec8b23737d5c7e6e49c8b576354f5",
         "stale": false
       },
       "replay-map-load-error": {
@@ -127029,8 +128724,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "97012a28ed7e066704edfe70074cf3c4cee04439525c132a251c767b33b3306f",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "97c06d1d3a0f7ca1289c171793bc5e88947773ae3e539014cfaae2e0f137088d",
         "stale": false
       },
       "replay-open-3d": {
@@ -129100,8 +130795,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "0b20987abb8be478005c0478f2289ae00530831e27f7b6df6d95b5eea32134d4",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "f7d3eba30bd63bad22feb528bbc9db2b4a1d92a5122a03c1a0041960dcd2d969",
         "stale": false
       },
       "analytics-unavailable": {
@@ -129622,6 +131317,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "39e6fbd33922442bc406b33dfb2861f5c251f590213d4146dc5e488a8a8f93a9",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "60a3496cf0defaca0a7f0c59dfe6d5c8e5963580dcea4ed15c65d0218430bf78",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "92dfd0dcb7f31c855d2f89c603c3b16771857bdbaca344ba805665af8016a2b0",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "beb930efb3694c8e0a67952ed4264295dff6a2c31692d807623363ea13f96b5a",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a8084750827ccdd2608a37a01e4eb7d34c3ed60014976f696b492a7f71121ccf",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "fa1d805d53916212f25096d67f7a784d418bf196bf301e0cfca64c3e851317d1",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "6769566293a966c0381887a69ff348984295e4e50c166a83ef281d38cc13d2a3",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "c11e49a04871b5d9c9cff4252e847bff4221b41883ec165591a3c7389f305468",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "5173db268371fc83b8633a776562a0d0471c8bf756d3b943f563c56c76b438e7",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "aa903eab513c97ce730f8ab9fd9dae92b9618c0337d9356e5a499a3f96260421",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "77a545aea1bb39bdec9df67f4a69e6415293cde6a72d5957bb676f2e421beb38",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "83ef49445526839f523c0049b8f47e0f45bb9ea6d7d567b947e9b6b1d8759b46",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "854f4063f8d4e0ec0596dbae4e668e55df082b023af4eb5d8e902652e181ac08",
         "stale": false
       },
       "recorded-assist": {
@@ -131284,6 +133039,11 @@
         "targetHash": "8c23761d3f4c9c88c6d21b3900dd5a2fb20abff947cfce21583e76ce90d01f56",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "f6f29d8fed82af8a3cb66e864abb323b67405486b237856c1ec7a546d4d86131",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "abcf27ce5cc83764bcde597cfee8299d49313d1cdf97a4a848534e15eb8c490f",
@@ -131800,8 +133560,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "bfcf98978cd25cadc0c17b9d22b4c8d80f015cbe289d29d14ab9dd146c5dbb55",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "1fb7c937c6fe5f79f352977b64cd6f1b73cadb384ce100c8adb5207b7be6bffb",
         "stale": false
       },
       "replay-map-load-error": {
@@ -131835,8 +133595,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "7624548d36a42bb3e8e695964b49a4b8e472505e1e90c6ea25b5941f98a4b285",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "52bc7879333bd93670e08eb5740a75afe68b5ea539937ccd3b4d8984a3f6f047",
         "stale": false
       },
       "replay-open-3d": {
@@ -133896,8 +135656,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "ab3149bd5d18028ba0e446389faa30deff0a4fdb57390c9965bac960849bf9a6",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "c9558ec520f05ebc2016a09301fd44ff9e45a0f79cc26c4b44daf47c443b9d50",
         "stale": false
       },
       "analytics-unavailable": {
@@ -134418,6 +136178,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "1e0a164d2bde28cc1f09d70cc897a72ecd0e9d96cf746d36826e4d0938625a22",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "a05ac77e68acc6fd61a51c7a5c9190b3cca921c88515efdce7c2eb002d8b3189",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "a95b01a75a6cdb9e00f2049d6a78c5a8628dd3a9958e47dbae3f5a68fb4fe608",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "3d6cfdb71036aa92a5e0a4b772b99c1a76e3259647aae36b33a4307b819bf957",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "306008c6fa13ec4e96063f4a87ed8ddc7075fbc1c8bd6937ba81c89f8b819015",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "ce150711611819321dc5495dd3d6a25e3f60d9e0a34b324ec84a6a5521dc6744",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "f22eb5e5ce926a3f17b9fd718ce38f83cd2ee69ffc250cdd24a3641ebee61a87",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "0ae04c69c49789bc89e52094f04f64554c470c5bd13b4774b05f168db14af178",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "8e6ed1aa27e2895ff32a75a7d7aa9a1fe2bf2a530f29b8b03514cbecb79fe6aa",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "8ab4c994331c58155bbe98f9a52dd9039dfd2b0b23644793177a45ef8af0274d",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "f739024096459499006c31d3249bebb7d1e548ed285b55e8646032398bb792e8",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "cfda109d930772664737120f66f745f359ea24d14624b11f3eb3f915031e7c9a",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "0e523985b1961ae15716b673e32a84d2b30c626446b5c18e6d9618ef532f6e05",
         "stale": false
       },
       "recorded-assist": {
@@ -136080,6 +137900,11 @@
         "targetHash": "88f0ad8cd6de865e8332a91e6815e0fafd94398df23936167bf93a65aee7ac00",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "7f25f4bb0b0417c47a5f3fcaad5f0c5b632d26e4f5749eb62de7cb7d5462eafc",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "f8b7291a1918a859f65934c7737abd035e0cb0ffd83c0dc4eb0598ee71329f50",
@@ -136596,8 +138421,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "02587f0afd284a2e825a92695ba57526e763470da94decd50aa59cf0bd98a928",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "31c09bf2ec4c4fafcba6c14f4a8a8a8d5261271951716796066fc1b60f5e3394",
         "stale": false
       },
       "replay-map-load-error": {
@@ -136631,8 +138456,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "f870b233a1f4263e0f4ee403595dac08189aad9f159238d8a41390a0a5c09a91",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "d84e94c505a7af1a8ae223173bd43bdb7e79219cc84e49c56585d5c039c39a25",
         "stale": false
       },
       "replay-open-3d": {
@@ -138692,8 +140517,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "280a81914406a26b3c0c6bda740913b887333384a724e7d72b112c7c101947ab",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "c4adfc9e2c6cf9ca6ef9a781c0c4c437edaffccc1b5240353ad6bbf5987b1afc",
         "stale": false
       },
       "analytics-unavailable": {
@@ -139214,6 +141039,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "c04845f6f75942704a65809e0fd9a7c167df6548e69dcd0ccefffc73d7bdc441",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "31101fb3ce37690ed59d2163367d14ff7fdd0650f35516059ec809cdeaa54b4f",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "661ec1023f1c4aa04ba8be02a4723f18cf6c94e01bdbabb8db2c9fa71706c1cc",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "65dab4ab9711b4cf7dcda554f06d008b8f1a5350f4822d99600eda9cf205b711",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "27298834574adc99e7a49d9725a99c57647067044f0ce372faa68ae218f1c6c3",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "3a80bcaa059cff2c600b864ddfa764a29767cddc29a469a0b1793e7f9ee5750d",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "10f222e7eac4fecdcc32bf06837ee1a1b3dbcd36168fd7ebff9bfe9477284945",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "514d8381c04661f6786244be6c57385f738ff29ba652eb490ac5326e45de1f4a",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "1e496ed445305b72523c1c44a4d12449339cdd6d854fc31a56af9a1ba168740a",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "fab17e8bd10554e6301b3ad117a3c014cc15b2f4e2959c39397ea540b436a1b8",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "3c3ce14b584f28869e3ae2558b27971b16374d37b0eab5b861360938a9bfad1f",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "f69c580041ef3a97da3ceda17db04b68ec7fed3225609f17b26544f4e451a2fa",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "46eadd0dcbf55ab06700fb6b192990e4abc64a4e44e4ac6a84b30304b888b0a4",
         "stale": false
       },
       "recorded-assist": {
@@ -140876,6 +142761,11 @@
         "targetHash": "9f85a0513f34f395bd382ed251af7396b2ad5f090e186574eaf3b14ef9efffcc",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "b5447378b4335d8651a3998cb5a9392614fed60df1ce1326a519288d46ff7cc4",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "eff77e6afe1829ebf7ad7ffa9b09c9f7a4260059e68da6b95fe40a431d17c69f",
@@ -141392,8 +143282,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "9a9e46c598eac4e2076d6f95104d54136fa876a3f27712b50f14d80e4abb8ca0",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "fc629ff054bdb0946c5c7e4c68f34f01d74f5c949ed88f933361c26b6f58ba9f",
         "stale": false
       },
       "replay-map-load-error": {
@@ -141427,8 +143317,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "80b9dbdd78111ec102bdf758381bca4c0d537ac78efd5c451ec266d0c87087e4",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "9cb89080df8292b06f767cdf723e4c24da58ad64abdf331a075c379184bd6a3c",
         "stale": false
       },
       "replay-open-3d": {
@@ -143488,8 +145378,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "0dc8b8070a30b106ee99bba86af4c67efcb0c2c3942bd934de09ce68218c7e65",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "c44f589f1120f48e70dc097bc8aa2882990a8ddef8e52ff378de9abb4acd90b3",
         "stale": false
       },
       "analytics-unavailable": {
@@ -144010,6 +145900,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "d560fea49dc5d4a0736f7862e5f339b90d988153ab21f7c5fe879a5c5a015735",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "5404ba6f788ddface864df73982a4b56dba114329efb021ec23e0566555b96f8",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "f55d2f08ee917255f58f495bbe7fc06945a544b56bdf75cbb3f387ef9938bfcc",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "53870744f5f844c6c8ae0def4196cfb97cb629c398afe13624d55ff01ae0c471",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a206566c612aae32a6e0349e96700ef9bb8bc28afa7f27a7899d6ae1f9e1208f",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "caeb232c9dc45b3755e5d5f8c4fc42e027a152883c2240a23df9f0eca8674bdd",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "30bd5a33c4456bbd94f2878831e714d67eb1c7ec60fc805a1dc8b7fe411eba22",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "85adeb60db5f984ee537239e8eacbdbd2dd2ec76d524f5d190a3b6c0af636fb5",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "89b7da213f875b779e017191e4a6ccbec7d90ce77203093a278152624b2b18c5",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "2504ed719dda76b853f850404a9f771ec02753d93b861e72cce5dc1382cc69c0",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "d197337cae6cf53f28d9a887461f98141000c618d7bb26de5d5e53319491071d",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "d2458851dd7b0b72599f07fd71a026cde8ac6aab3e1f3118a37c418d7b27d0fa",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "e55ea1451eecce3dd5f60c8acdeac8e905a802b7bc2b6eb5601d3f92fe26878e",
         "stale": false
       },
       "recorded-assist": {
@@ -145672,6 +147622,11 @@
         "targetHash": "34952bbc7642027c37073d532aa30909d853eeef473b54b731b1658cabf5e0d6",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "4bc1d4e3440cfda5dd14358c4e6da791f38926dec3473de287b80387bc3a2225",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "f17e0561e02f9d583b8d1c6d5dfe614c1d5b4fadd715bfca4e09405bb2e2ce25",
@@ -146188,8 +148143,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "22bbb771a0e4085581208ffe3e61278597358a90f5d349a9e8e1ac52a2aa6c9c",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "4a708f99510ac289c63e57130e63c9cd2c9616c1e3319bf75e6c4a9c1aed45bd",
         "stale": false
       },
       "replay-map-load-error": {
@@ -146223,8 +148178,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "38db7cacae00b0c10cad10d7ddef676cae4172abcbdb3e69b58ad4f12dcb96f6",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "745837a76cd438dc7a68fccbf9f68a3061c516abd20903685dbebb98ba8dd6e6",
         "stale": false
       },
       "replay-open-3d": {
@@ -148284,8 +150239,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "0a602c9f313f54cfeb58b2ffed1d99d239da9c82a86bfa1013ef7c420832e7ec",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "a6f810a7ad2b7e4ddd5dd1f915a84c3f9aed7a4bdb40387dda70c695724bca70",
         "stale": false
       },
       "analytics-unavailable": {
@@ -148806,6 +150761,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "4f5ff8a30ed3f986c5d21e79b5759ba7260b317b0bf3cc93faddaf1f3921d524",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "c36ac18f17bd7b666b908f267785304b1c105ab4218f917b8cb01dfb826c7520",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "d5a10d800d90241a6cffab6dbb23928841fcec5c636f57100ba5bf3ecf732d0b",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "55570f5dfb2ddd3748c0bfb017555ebda30d33667e422d8d5b0653c9fda007cb",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a6034cf649de2389d78166c4ee669dfd74e7c4e931a14f36630bc2555ead6c5c",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "54c8b5f657f75cc420ecb56ad7745d623544584a2a5a7546d625bab4c325fa36",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "a7d00c121b8cab6c2ddd7a7b6c364fbd919a75291161cf74e3c04dd32542eb76",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "18d011bf372a5ad89999161343480c2cc9d2bb47c5abc84c7cd2acbd9b2c9910",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "522e0ef015b123e2885051b6060f2d48c25c480835e3f2d4fde630c1ccd493ab",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "edb09526e88cdce9a7eb53865d58e6e6f258ee890911052fbc3c819e138f38bc",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "e57a063bf34f9508520a50e5449ee74dc8917d0c5a09fe0117692d8a7f7a8997",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "07e28fea0f86103b11a6a3f3949d8efad26e77a54f0f9b8f184fd31a79d96444",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "5493199b26ad36894fe6312b6e9e295e0d2a71b8d32e7e32804442b5eee0781a",
         "stale": false
       },
       "recorded-assist": {
@@ -150473,6 +152488,11 @@
         "targetHash": "c76ce6da4fdcd4022fd039a46fa06d5a3f57e6f70cb354d795f1097d913d9d5d",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "e21247d6ba6386c53f9bf59cf2302e0ddd950ce5f8d6701db8b2943ba181d5e6",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "6ead031e1f3e2eb3423fc5d547ee70a8bac35bde2bbbbd685a2f48630936cd0a",
@@ -150994,8 +153014,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "c04b8bfe283b675f148cf41f91fb6ede808cb7c31a3c40f167b0db03ca3ed659",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "e0bbfa75d60329de451f20fdc72aff45234d22c7dd71f62452377f58f4fd869d",
         "stale": false
       },
       "replay-map-load-error": {
@@ -151029,8 +153049,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "ba8326ce0d05c579aad3ac2a08a394fa5d15dfbecc156300fbee278ca46dd0f9",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "6ff7ce4287f2d6cbc4be7d5b526c5101f7c5c5fbc4865763cef98c9f1b9543e0",
         "stale": false
       },
       "replay-open-3d": {
@@ -153095,8 +155115,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "b340c44e65d49ab18f4835e38d300d8973e42d1061117286bb8fac496d107bfd",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "aa968a146899f05279f1a557ad29694cbff7e16763f63ca37805b344dd3b70e7",
         "stale": false
       },
       "analytics-unavailable": {
@@ -153617,6 +155637,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "a97bace6113f3466cca0b9aaabe8424618e85069d3733fe122a841fe4a5a50fd",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "db2ed006130255510cc895cdd6268fb23d89959d89da266d4733a5439dee2c35",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "2e91d7d4e70a00ad0b110af2c40ca91d0ec6d9bddc67eb9f5b1aa9773993653b",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "d4d527ebc8751e9b5f4d42435fc8f5d5b15735bc000de3332369440eb703fe0f",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "07b3c42dadb32dd6a154940e28a56c19a94c1b81557dc728272ada2961a9d86e",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "fd18c648c56dc8cab308309bc0d76defe040685b02e0f2b07e5d0cedfea89c0e",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "00010856237edf2353659377b852b7300bbd7266f348e7dc3625637058ac6416",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "2bd200f2114b2c1653d5c40d21686f32cc3a2043c920eedbb3311d2dabfc3c3c",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "d873e3c4cfcb538371a7e7a586ecb780c01f3fbdc9287a8ce6f99483412d43a0",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "c496645ab6ea7b0cf3e7b26aad89840df81208416e23ad8eafac476c60af4d33",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "118737ee0e888547c724afdaf2360b7fe9e3c3c00ce0fdf5877dfba4fc31fe05",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "62411443d6b10b8d801cf097ba45f3314c7ac01b9e7a0f55279c0ead141dc97a",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "ba96336c5dba05353fe5c9055b7c70b3f9f2668c4a49c8d48a171d7b11292d1a",
         "stale": false
       },
       "recorded-assist": {
@@ -155279,6 +157359,11 @@
         "targetHash": "60e21b29063fbbc678c422b0a41b977a9a3404454c5c3672643f955674fb89d3",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "ef2ffc74c10f051ae2ecb2ef68549c6eb20bd9a6ee3eab450b8c7a5c79d1519b",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "91b69e477df4e060b9bfc04c0a1438a90719bdb44055cfb67fdab04dc59e7a9f",
@@ -155795,8 +157880,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "56062a3bb99c1fafd97052a4cfaaa70118c1eaf4ccf5428c8d9e4526037cb450",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "dc269fe06d71d948d87053e54d6ff8c76ea6bf4c211e1211983fdfbac18d844c",
         "stale": false
       },
       "replay-map-load-error": {
@@ -155830,8 +157915,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "b1f4fca6bbe23d0dc6d0451311918475e8665c9793b5c64f4bbddafe39dfd35b",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "44b96ddfdd872f9d2ebb2b7855956c7676fac826f387c5f6c714a2ce8456e546",
         "stale": false
       },
       "replay-open-3d": {
@@ -157891,8 +159976,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "3bac4668fecb5e72670b8a53fa7a243d1caee178ca091402f68f0b1381018aa7",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "f1da4ea89b03f09445df76191914f3b96ef8f0fd0cbee5a4cb871f351301f926",
         "stale": false
       },
       "analytics-unavailable": {
@@ -158413,6 +160498,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "5527a2a2af0e9ee3d5ba5f7a51ab208d6f759d8efbea27cc8c3c2155426f7fd8",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "b4914e771575d01b341b3dcf7695fc7a87ddf98169ddbed8e271ede2c31f1f6a",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "59ed0af974eb7b184a05adbece9b0c7a178fb69cee839bb9ab3a871ed995af86",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "46bba9f06496ea930f327e7ecd1a6fd007fa95b5727c5dc1c2b273bf0fa2afe6",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "a50ce218db63143c28d41403b5b7a113fd3190b75ad636013aeaa14ffbb8bac4",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "5de2b2f8a18cac204a82f267ebfc2a6b4f78f6c22837717500129a1f0d6fafa0",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "83f37f1edd7a2db90fb5b8ee10349e264586e0f9747606f94d00f7b8af891e1b",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "c2e32449900b60f55e6e579c4d064b82d95666e65ed823157f61d2081e1beebc",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "3f2d6462c89f163abd4ba071ba54a212b54da363e212629cb098292a408e6128",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "d56629a16c3305374818648fe55e2bf43dfb0c2ca9a55c80ea659d7f97934e48",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "f898b0b071538c5f6f1f3e777cffada00c5870f8976a917888e7682d6daa2066",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "e4780f07541b052dc74f7d21173dad7af862dfcc79d1cbf5fb39b84973df569f",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "bd7a0ef17330e027d2842361bb6e71eba0c0db1138b8b2164b2bf6e11a65b592",
         "stale": false
       },
       "recorded-assist": {
@@ -160075,6 +162220,11 @@
         "targetHash": "17671985fc35b94bf8ef69a981fab85c14e7d171ed108a3b44ff532d589f0c09",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "3b3c5c6a0a8b1ea9d1e71751c3b37e91a0e9b96ba2b32b5c66d79d6819020455",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "eaa965923516cd941e1d1ea7d5578456f2f4167910a20cde20344eaa04d8098d",
@@ -160591,8 +162741,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "981964a94c477e0557050f85813a34e04b2009e14ca34f6dbd6d1092d84d212d",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "75d8bd5805c71ee78c3bf98bf7efde0728ee5757195f34184a2f5a83bf82bf38",
         "stale": false
       },
       "replay-map-load-error": {
@@ -160626,8 +162776,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "f87ef6150e60589e3ef92a8ccc3135785c00ab84d368998891fd6274082da2dd",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "87a5d61c28c4ee735a33c200556b1a19a3cd7dce0cd54ce2f3f6184513e9457b",
         "stale": false
       },
       "replay-open-3d": {
@@ -162687,8 +164837,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "d11af86e29077011a1032715cde7e7d7f1e515c08c2fc66e0313bef25dac1b98",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "cf1bc9f61531ba96ec98d0563b9fba8cdba9f502f458342046e0b403619deb39",
         "stale": false
       },
       "analytics-unavailable": {
@@ -163209,6 +165359,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "cc4b1b540d18299b43fd13086f5d3723a6ae3063a582f1096a93fc9295dc03a4",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "16568ca70867ace15c762851b7fe0525f4d64f8a0c1859523eb1c471b4485b4d",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "384fd13bc2ae7fc1b706be15d887c8fe84a2b9b45c39bd13782e22bdeac00915",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "4a47a7c9fe476efdcc7654c89f74c696d1217f3f7379277d3c716b7ad5b95af2",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "2dae85534398b85319d7a13abf08c95fb8c320cbc1c81a8ab5c25ad786740e58",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "eff67be05239bcc9c195f609fe8f95e5926bed6002877237c8c1af7af86b41ea",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "ac6c76f2776860f45371fb4d90a99eff622d4b089ac9980bc4dc21b536f39168",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "22c128a1e0c3421002eed33e138e63ba6b118164dda88a2a13e452f20d4d991e",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "aab3cf724fe386c1921d19d1e8f755f6e48ac7b770f761f49c880cfc903214d0",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "ed6e5072ea261c590cc04b99fafb1a0bdfcf640fa95cd376a8f5333f5f96657f",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "a8dbdca46f5e0e390989cb2405a4086d292810c1026fd4adf3723c9064931f3a",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "845a121d8004420daeee3be024b1991cba30076c2ce34c8fd61a491dd07ba9b3",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "0ba5b3c223675fcd7e5306d0aa3e7950bca1e4d115beb6a5b647a6f5957b4294",
         "stale": false
       },
       "recorded-assist": {
@@ -164871,6 +167081,11 @@
         "targetHash": "eead83883ac00c6e63ef966cf48ccc996198ddf4c88381707650668e595b0d4f",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "d91fecd441b5e68ea629fb664a01183678a7e9d12bda2f9285fc2b5f1717d9b8",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "9f67e59ea9e3980ae542fd33aa0eca5eb86614459959e273dd91dab747da3c81",
@@ -165387,8 +167602,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "8529d3f292f77ccfcea32dbaaa1abffbd0b4d97a0799fafadc47741a6d693138",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "4a8f2827ea99691bc085a6065c52988fa1f9b606770d4a2dba78ae8b3cc4211d",
         "stale": false
       },
       "replay-map-load-error": {
@@ -165422,8 +167637,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "9ff37b1d04294bdd9ca1127db850c8eb96b06fefb77fd2bdaf3ca2642c710b40",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "43117aca55484f2f5e5ff226ba1451cd5d74fe75b5d58368b6dbccb47ea1e569",
         "stale": false
       },
       "replay-open-3d": {
@@ -167483,8 +169698,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "98022eba35a249a7a03812612c1bdc3b945d948176ef77406ebc519e26b92b78",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "ed830864feef0feb73f11e6a19c77f1491a6dabf3ff7d38cb7d0c6366bd66668",
         "stale": false
       },
       "analytics-unavailable": {
@@ -168005,6 +170220,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "26785bcb02f9ef1b52a183dc9fe0cddcef27ee992b8e8c258f3d3061ef2a4420",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "43b1157b5900cbe9d300b47a7771f5c26421e787d43f0c6969e85c5c2ebef4aa",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "280f6a971d3f29eb871f1335f5c091f29fc2cb3e3f18432c36a50d5de13dcd44",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "b7b535fac32b18e8cfffe4ff7b91e52ed611026d75deb84d6a0fdc1853af11b1",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "c4aa76142652f8a240419c1e847435947d117abf5922c56d56f95841c825960e",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "815e074f2e2c2293a497e90ef17cf54683960e941cee9c4bc23a68ae0e12ce91",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "a0526bbe68349bc15a01aa8683cad1717244f3112fc87067fe0642d22d847b31",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "c4bd1156c946d7b713a9effda60b45df42e3eb3ec4a00efb426458f2de0169f9",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "ed73ffd19f0c12c31365aee34539d9d52d7dee39c27fec29e83285541eaf0f1c",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "7aeccdbe1693be694a88940ed1a6c409ec8fc7e5dc9e6aaed97d1b4db049da64",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "fb40023f0c6d868e419a06ad57a984e85fc0bd341d0e0fdff5fef0f6eed79641",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "13f64fabbd9610f0950995cf62178a603d24b26f066ea1ccbf5d85fd09d00ea9",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "7bafef79eda5dba8a9753cde7895b1ba08240a170213006d770b22ab429e444f",
         "stale": false
       },
       "recorded-assist": {
@@ -169667,6 +171942,11 @@
         "targetHash": "89265d616a5160be516004c196ab7eec76b6b5c6a78879be5b7c299cf8a45e98",
         "stale": false
       },
+      "mr-player-disconnected": {
+        "sourceHash": "5fb898c2c08aec8c88c87e687e9034c724ce39d3165fb107c4c9ac2e4b02e068",
+        "targetHash": "3761cdc71b6492d9b64822d12276e05fd9a39eeac2439f329b114487f50352dd",
+        "stale": false
+      },
       "mr-progress": {
         "sourceHash": "cb47c164b1c84e3c6f5b3969f41bf6e8e82d8a766a8dc88000d8b2a0aec902bc",
         "targetHash": "90c87d1e8a8fd06303b3f331bee97fbdcd3b4a621cbec3c3b78ac02fd1b0b011",
@@ -170183,8 +172463,8 @@
         "stale": false
       },
       "replay-map-level-note": {
-        "sourceHash": "e16d742f5b69b65a93083b71650f58fbba466a8603a5b24fc34b79839fbe4964",
-        "targetHash": "fa36aa4ddd9e303bef756576c24e3663816f3f196c7d87c570318da52bda92ef",
+        "sourceHash": "608b307522d833685d50aa46b498e7599273039be973ab737354b4315bef463e",
+        "targetHash": "a16c90d270b0c190dd54a858f0adc84a48928c5bcff5317e625ef1c4e869c029",
         "stale": false
       },
       "replay-map-load-error": {
@@ -170218,8 +172498,8 @@
         "stale": false
       },
       "replay-no-positions": {
-        "sourceHash": "3f610d9c95de76b892f52ef7ba899a8c186c7694dcc8900a22d20a5c03e7ebdf",
-        "targetHash": "fbd4d0c4d60fb2488b4d4b5d8ba73ff6c74b07cc9317e7e4698bbac895122278",
+        "sourceHash": "c849c62f267ddeb5923735a85ae48d5d03c93bb98aadcf0301f0fbd508e00baf",
+        "targetHash": "9bcc4ec4e5b1fc636306d7c2f7dd08afd052463674c1359359bcb086aeee21be",
         "stale": false
       },
       "replay-open-3d": {
@@ -172279,8 +174559,8 @@
         "stale": false
       },
       "account-password-note": {
-        "sourceHash": "b46e3217f4cd18a40183aef61b538602349860f15cca38676e86ba26114e5fed",
-        "targetHash": "165cac91b5cd4cee282d334e506d05bbc30e4c9d5a6eb5424f01d97c5aab2cd9",
+        "sourceHash": "498f01e61120dc761bf274bdb4e022c65f837335996ccf771ec299b5900fe623",
+        "targetHash": "f75b98d4a7e45a8d82a825b42d74204a229d136a091656f18652784973d2a23d",
         "stale": false
       },
       "analytics-unavailable": {
@@ -172801,6 +175081,66 @@
       "page-not-found-note": {
         "sourceHash": "f1c48f0e5ccff21aad9737d367681006cfddd91ba26b1984287825b51f8833d2",
         "targetHash": "f473d15ba03d48e109e7117dfbad60bb73a39b588cda03db07829ae344950694",
+        "stale": false
+      },
+      "password-change": {
+        "sourceHash": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
+        "targetHash": "53c84fd5167c847dd19398fa69d841371a013fcddb33f5218b77276606d2a87f",
+        "stale": false
+      },
+      "password-confirm": {
+        "sourceHash": "0c89ec93844fbbff3ab51a8f728c6e5ee80006ea0232e974cdeb6105ffc15c76",
+        "targetHash": "8293c135d7a8ab38b210d2f34a33df1bdcbfc6d3b8d11e5ab6c991317ace4753",
+        "stale": false
+      },
+      "password-current": {
+        "sourceHash": "72ed2bd767cef62711f4293e17fef76dfe2858fe169db0a6b5c757193d45aa0c",
+        "targetHash": "dd77957f056d25d17a1d244d3a36b20f168002fdab13b25e0d4954f8d8c9edce",
+        "stale": false
+      },
+      "password-first": {
+        "sourceHash": "51b8ff6eab4649bf8fca049a93e5202c76c8d1c3bbc42679d47307930157733d",
+        "targetHash": "74173d43e52f96bdeae77a6f55f9f04382c622b170ea32104b316cd80b6ef644",
+        "stale": false
+      },
+      "password-forgot": {
+        "sourceHash": "30c1d8d3e912889307433b5fec7c012faf4c224ce8e0526ce2879c7a52cbd6cd",
+        "targetHash": "9f5e7612a60298986db20b7e8f29dd39ef7613064bbd4897fa61d0d559fd5bff",
+        "stale": false
+      },
+      "password-incorrect": {
+        "sourceHash": "91704d51ddbb682938292a191de42e2e4f25aa1708e30d14e533101901afee11",
+        "targetHash": "b6bdcff47f765c2d46f013e7f43f41db2d52abd69728396053fe682fe2cdff96",
+        "stale": false
+      },
+      "password-invalid": {
+        "sourceHash": "572119fe7744c634e8339a6d39ff0d6862fee25e114eaaa12e04af3e38f2d300",
+        "targetHash": "ff6fa5ec0746ecaf8f4eddea7dd1b58cf957d3b0640cfe0b0ad28f9cc90644c8",
+        "stale": false
+      },
+      "password-link-required": {
+        "sourceHash": "a5ac778427693a66a4d233668eb96193c326511377c6c25bcdbe8c0dfe7b5b32",
+        "targetHash": "0011846063df8b609033fa3286f2eae1e963fdfbc34bd83e58d55ff5691f8e9a",
+        "stale": false
+      },
+      "password-mismatch": {
+        "sourceHash": "6c6e178ad2a856ca5ef833b947c98dffb8476349703d1720f28dbff9ee503cac",
+        "targetHash": "2c7ffdbcd585d5eb5178f48cade95d1ed3c76450877ccd219dcee7d5233fd239",
+        "stale": false
+      },
+      "password-new": {
+        "sourceHash": "3dd9df4441fb348f669bdae9739d50a873549c30e3344415f6ea098d9050db81",
+        "targetHash": "353768872746c34cb2c847897384a786a65db0158a0cfa8fba9631cfe97be8b9",
+        "stale": false
+      },
+      "password-recover": {
+        "sourceHash": "c57681f8f0e46736beecd7fb39484a761d722a08d4712b520a764f7477f23486",
+        "targetHash": "efa1d1bafb64307c9b064ab7c2a52dfcbd8aa0f2e2583a31f3a95df4db41f6af",
+        "stale": false
+      },
+      "password-saved": {
+        "sourceHash": "63b6d287266940cda1fc48842bdbf924d34dcd9d1b64d73a12ae22ccd956768a",
+        "targetHash": "d5ad131073c2d6287e1c44ec1c23e27813e7f8270f49b59540bc8454f4e60730",
         "stale": false
       },
       "recorded-assist": {

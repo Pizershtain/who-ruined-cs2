@@ -130,7 +130,7 @@ export function PlayerDetails({ match, player, metrics, loading, select, open, r
       <div className="mr-heading"><div><h2 id="metrics-title">{title}</h2><p><bdi>{name}</bdi> · <bdi>{team?.label ?? '—'}</bdi> · {displayMapName(match.map)}</p></div>
         <div className="mr-actions" data-share-exclude="">
           <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => open(player.id)}>{t('mr-card', 'Open {{name}}’s card', { name })}</button>
-          {!demoBuild && metrics && <ShareButton context={context} title={title} image={mapCover(match.map)}
+          {!demoBuild && metrics && <ShareButton context={name + ' · ' + context} title={title} image={mapCover(match.map)}
             url={pathname + '?' + search.toString() + '#metrics'}/>}
         </div>
       </div>

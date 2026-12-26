@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { authLoginSchema, authRegistrationSchema, authSteamStateSchema } from '@who-ruined/contracts';
@@ -7,6 +7,7 @@ import { ApiClientError } from '../../shared/api/transport.js';
 import { demoBuild } from '../../shared/env.js';
 import { mapBackground } from '../../shared/map-art.js';
 import { useAuth } from './AuthProvider.js';
+import { NewPasswordHint } from './PasswordForm.js';
 import { SteamStartButton, steamErrorMessage } from './SteamSignIn.js';
 
 function authMessage(error: unknown, t: TFunction, registering = false): string {
@@ -79,6 +80,7 @@ function AuthForm({ registering }: { registering: boolean }) {
   const passwordInput = useRef<HTMLInputElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [validation, setValidation] = useState<string[]>([]);
+  const location = useLocation();
   const action = registering ? 'register' : 'login';
   const [retryUntil, setRetryUntil] = useState(() => session.retryDeadline(action));
   const [submissionError, setSubmissionError] = useState<unknown>(null);
@@ -146,6 +148,9 @@ function AuthForm({ registering }: { registering: boolean }) {
     <section className="account-form">
     <p className="kit-eyebrow">{t('account-heading', 'Who Ruined account')}</p>
     <h1>{claim ? t('auth-steam-link', 'Link Steam') : title}</h1>
+    {!registering && location.state?.passwordChanged === true && <p role="status">
+      {t('password-saved', 'Password updated. Sign in again.')}
+    </p>}
     {claim && params.get('manual') === '1' && <p className="account-claim-note">{t('auth-steam-claim-help', 'This SteamID is already on an account. Sign in to the account you want to keep, then confirm the link.')}</p>}
     <form onSubmit={event => void submit(event)} noValidate aria-busy={busy || checking}>
       <label htmlFor="auth-username">{t('auth-username', 'Username')}</label>
@@ -172,7 +177,7 @@ function AuthForm({ registering }: { registering: boolean }) {
         </button>
       </div>
       {registering && <>
-        <p id="auth-password-note" role={passwordInvalid ? 'alert' : undefined}>{t('account-password-note', 'At least 12 characters.')}</p>
+        <p id="auth-password-note" role={passwordInvalid ? 'alert' : undefined}><NewPasswordHint/></p>
         <label htmlFor="auth-steam-id">{t('auth-register-steam-id', 'SteamID64 (optional)')}</label>
         <input id="auth-steam-id" name="steamId" dir="ltr" inputMode="numeric" autoComplete="off" aria-invalid={steamInvalid}
           onChange={() => { if (steamInvalid) setValidation(fields => fields.filter(field => field !== 'steamId')); }}
@@ -185,6 +190,10 @@ function AuthForm({ registering }: { registering: boolean }) {
         {checking ? t('auth-checking', 'Checking session…') : busy ? registering ? t('auth-registering', 'Creating account…') : t('auth-signing-in', 'Signing in…') : title}
       </button>
       {!claim && <SteamStartButton mode="LOGIN" disabled={busy || checking}/>}
+      {!claim && !registering && <details className="forgot-password">
+        <summary>{t('password-forgot', 'Forgot password?')}</summary>
+        <SteamStartButton mode="RECOVERY" disabled={busy || checking}/>
+      </details>}
       {!claim && (registering
         ? <Link to="/login">{t('auth-register-to-login', 'Already have an account? Sign in')}</Link>
         : <Link to="/register">{t('auth-login-to-register', 'No account? Create one')}</Link>)}

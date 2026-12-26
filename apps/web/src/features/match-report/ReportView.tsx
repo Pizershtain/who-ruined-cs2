@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import material from '../../shared/ui/share-material.js';
 import './report-view.css';
 
 export function useReportView(initialSection?: string) {
@@ -10,7 +11,8 @@ export function useReportView(initialSection?: string) {
   const anchors = location.pathname.includes('/players/')
     ? [['player-radar', 'player-rating', 'player-sides'], ['player-events'], ['player-statistics', 'player-comparison'], ['player-timeline']]
     : [['scoreboard', 'discipline'], ['rounds', 'progress'], ['metrics', 'statistics', 'fields'], ['moments']];
-  const target = location.hash.slice(1) || initial.current;
+  const shared = new URLSearchParams(location.search).get('share');
+  const target = location.hash.slice(1) || (shared && Object.hasOwn(material.keys, shared) ? shared : initial.current);
   const slide = Math.max(0, anchors.findIndex(ids => target && ids.includes(target)));
   const handled = useRef<string | undefined>(undefined);
   useEffect(() => {

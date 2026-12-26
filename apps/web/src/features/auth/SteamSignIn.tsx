@@ -6,6 +6,7 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../../shared/api/transport.js';
 import { useAuth } from './AuthProvider.js';
 import { authApi } from './api.js';
+import { PasswordForm } from './PasswordForm.js';
 import './auth.css';
 
 export function steamErrorMessage(error: unknown, t: TFunction): string {
@@ -41,13 +42,13 @@ function useSteamStart() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  async function start(input: AuthSteamStart) {
+  async function start(input: AuthSteamStart | { mode: 'RECOVERY' }) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError(null);
     try {
-      const { url } = input.mode === 'LOGIN'
+      const { url } = input.mode === 'RECOVERY' ? await authApi.recoveryStart() : input.mode === 'LOGIN'
         ? await authApi.steamStart(input)
         : await session.withAccess(token => authApi.steamStart(input, token));
       window.location.assign(url);
@@ -60,13 +61,13 @@ function useSteamStart() {
   return { busy, start, message: error == null ? null : steamErrorMessage(error, t) };
 }
 
-export function SteamStartButton({ mode, disabled }: { mode: 'LOGIN' | 'LINK'; disabled?: boolean }) {
+export function SteamStartButton({ mode, disabled }: { mode: 'LOGIN' | 'LINK' | 'RECOVERY'; disabled?: boolean }) {
   const { t } = useTranslation();
   const { busy, start, message } = useSteamStart();
   return <>
     <button className="button secondary" type="button" disabled={disabled || busy} aria-busy={busy} onClick={() => void start({ mode })}>
       {busy ? <span className="spinner" aria-hidden="true"/> : <img src="/who-ruined/ui/steam.svg" alt="" width="21" height="21"/>}
-      {mode === 'LINK' ? t('auth-steam-link', 'Link Steam') : t('auth-steam-sign-in', 'Sign in with Steam')}
+      {mode === 'RECOVERY' ? t('password-recover', 'Reset password via Steam') : mode === 'LINK' ? t('auth-steam-link', 'Link Steam') : t('auth-steam-sign-in', 'Sign in with Steam')}
     </button>
     {message && <p className="inline-alert danger" role="alert">{message}</p>}
   </>;
@@ -140,6 +141,19 @@ export function SteamReturnPage() {
   const checking = snapshot.state === 'CHECKING' || snapshot.busy;
   const confirmed = needsClaim && !checking ? snapshot.user : null;
   const pending = !choice && result === 'ready' && state && error == null;
+  if (result === 'recovery' && state || result === 'no-recovery' || result === 'first-password') {
+    return <section className="steam-return account-form">
+      <h1>{t('password-recover', 'Reset password via Steam')}</h1>
+      {result === 'recovery' && state ? <PasswordForm key={state} state={state}/>
+        : result === 'first-password' ? <>
+          <p>{t('password-first', 'Sign in with Steam to set your first password in account settings.')}</p>
+          <SteamStartButton mode="LOGIN" disabled={checking}/>
+        </> : <p role="status">{t('password-link-required', 'Password recovery is unavailable without a verified Steam link.')}</p>}
+      <div className="steam-return-actions"><Link className="button secondary" replace to="/login">
+        {t('auth-login', 'Sign in')}
+      </Link></div>
+    </section>;
+  }
   const message = error != null ? steamErrorMessage(error, t)
     : choice ? t('auth-steam-choice', 'Create a Who Ruined account or sign in to link Steam to an existing account.')
     : result === 'cancelled' ? t('auth-steam-cancelled', 'Steam sign-in was cancelled.')

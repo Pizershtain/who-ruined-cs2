@@ -1,4 +1,4 @@
-import { authSteamRedirectSchema, authTokensSchema, authUserSchema, type AuthSteamFinish, type AuthLoginChange, type AuthRegistrationInput, type AuthSteamStart } from '@who-ruined/contracts';
+import { authSteamRedirectSchema, authTokensSchema, authUserSchema, type AuthSteamFinish, type AuthPasswordChange, type AuthPasswordReset, type AuthLoginChange, type AuthRegistrationInput, type AuthSteamStart } from '@who-ruined/contracts';
 import { z } from 'zod';
 import { request } from '../../shared/api/transport.js';
 
@@ -12,6 +12,14 @@ export const authApi = {
   register: (input: AuthRegistrationInput) => request('/api/v1/auth/register', {
     ...post(), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
   }, authTokensSchema),
+  recoveryStart: () => request('/api/v1/auth/password/recovery/start', {
+    ...post(), headers: { 'Content-Type': 'application/json' }, body: '{}',
+  }, authSteamRedirectSchema),
+  savePassword: (input: AuthPasswordChange | AuthPasswordReset, token?: string) =>
+    request('state' in input ? '/api/v1/auth/password/reset' : '/api/v1/auth/password/change', {
+      ...post(), body: JSON.stringify(input),
+      headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    }, z.undefined()),
   steamStart: (input: AuthSteamStart, token?: string) => request('/api/v1/auth/steam/start', {
     ...post(), headers: {
       'Content-Type': 'application/json',

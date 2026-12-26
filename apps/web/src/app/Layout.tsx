@@ -87,11 +87,18 @@ export function Layout() {
   useEffect(() => {
     document.documentElement.lang = i18n.resolvedLanguage ?? 'en';
     document.documentElement.dir = i18n.dir();
+    const canonical = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (canonical?.content === window.location.origin + location.pathname + location.search) return;
+    if (canonical) {
+      canonical.remove();
+      document.querySelector('meta[property="og:image"]')?.remove();
+      document.querySelector('meta[property="og:title"]')?.setAttribute('content', brand.name);
+    }
     document.title = brand.name;
     const description = t('site-description', 'CS2 match analysis. Explore players, rounds and the evidence behind every result.');
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
-  }, [i18n, i18n.resolvedLanguage, t]);
+  }, [i18n, i18n.resolvedLanguage, t, location.pathname, location.search]);
   useEffect(() => {
     if (demoBuild || !window.location.hash) window.scrollTo(0, 0);
     document.getElementById('main')?.focus({ preventScroll: true });

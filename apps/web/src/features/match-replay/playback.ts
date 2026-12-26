@@ -21,6 +21,12 @@ export function resumeReplayTick(tick: number, startTick: number, endTick: numbe
   return tick >= endTick ? startTick : tick;
 }
 
+export function advanceReplayTick(tick: number, elapsedMs: number, tickRate: number, speed: number, endTick: number): number {
+  // The first animation frame timestamp can predate the play or speed-change handler.
+  const elapsed = Math.max(0, Math.min(250, elapsedMs));
+  return Math.min(endTick, tick + elapsed / 1000 * tickRate * speed);
+}
+
 export function eventFitsRound(tick: number, { startTick, endTick }: { startTick: number; endTick: number }): boolean {
   return Number.isSafeInteger(tick) && tick >= startTick && tick <= endTick;
 }

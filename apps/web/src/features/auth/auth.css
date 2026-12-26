@@ -1,6 +1,9 @@
 .account-form .account-claim-note { margin: -1rem 0 1.5rem; color: var(--muted); line-height: 1.55; }
 .account-form input[aria-invalid="true"], .account-form .password-control:has([aria-invalid="true"]) { border-color: var(--danger); }
 .account-form form > p[role="alert"]:not(.inline-alert) { color: var(--danger); font-size: .8125rem; line-height: 1.48; }
+.forgot-password { text-align: center; margin-block-start: .5rem; }
+.forgot-password summary { color: var(--accent); cursor: pointer; font-size: .875rem; }
+.forgot-password .button { margin-block-start: .75rem; }
 .steam-return {
   max-width: 43.125rem; margin-inline: auto; min-height: 27.5rem; padding-block: 5.25rem 6.25rem;
   overflow-wrap: anywhere;

@@ -9,6 +9,7 @@ import { playableRound, reportRounds, replayKeys, useReplayMetadata, useReplayRo
 import { errorMessage } from '../../shared/messages.js';
 import { demoBuild } from '../../shared/env.js';
 import { ReplayCanvas } from './ReplayCanvas.js';
+import { useRadarFloor } from './useRadarFloor.js';
 import { ReplayKillFeed } from './ReplayKillFeed.js';
 import { ReplayTacticalNotices, tacticalEventLabel } from './ReplayTacticalNotices.js';
 import { Icon } from '../../shared/ui/Icon.js';
@@ -16,7 +17,7 @@ import { displayMapName } from '../../shared/map-art.js';
 import { Skeleton } from '../../shared/ui/Skeleton.js';
 import { countReplayEventsAtTick, elapsedReplaySeconds, eventFitsRound, eventReplayTick, orderedReplayEvents, replayPath, visibleReplayRange } from './playback.js';
 import { useReplayPlayback } from './useReplayPlayback.js';
-import { activeTacticalEvents, boundReplayEvents, boundReplayRound, tacticalEventsFrom, tacticalAppearance, tacticalMarks } from './tactical-events.js';
+import { activeTacticalEvents, boundReplayEvents, boundReplayRound, tacticalEventsFrom, tacticalAppearance } from './tactical-events.js';
 import { replayLookahead, startReplayPrefetch } from './round-cache.js';
 
 import { projectPlayerEvidence } from './visual-evidence.js';
@@ -228,6 +229,7 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
   const height = states.find(s => showingDuel && duel ? s.playerIndex === duel.actor : metadata.players[s.playerIndex]?.id === selectedPlayerId)?.z;
   const observedFloor = height != null ? layers.find(l => l.minZ != null && l.maxZ != null && height >= l.minZ && height < l.maxZ) : undefined;
   const layer = layers.find(l => l.id === floor) ?? observedFloor ?? layers.find(l => l.id === 'default') ?? layers[0] ?? null;
+  const background = useRadarFloor(mode === '2D' ? layer : null, layers);
   const snapshots = useMemo(() => new Map(metadata.players.map((_, index) => [index, evidence.playerAt(index, tick)])), [metadata.players, evidence, tick]);
   const activeTactics = showTactical ? activeTacticalEvents(tacticalEvents, tick, round.tickRate) : [];
   const numbers = useMemo(() => new Intl.NumberFormat(i18n.resolvedLanguage, { minimumIntegerDigits: 2, useGrouping: false }), [i18n.resolvedLanguage]);
@@ -310,8 +312,8 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
         binding={binding} facts={facts} playerEvidence={evidence} hudStates={states} snapshots={snapshots} onReady={setSceneReady} onSelect={selectPlayer} visuals={visuals} showTactical={showTactical}
         eventFocus={eventFocus?.roundId === round.round.id ? eventFocus : null} transport={transport} timer={timer}/>
     </Suspense>
-  </SceneBoundary> : calibration && layer ? <ReplayCanvas metadata={metadata} calibration={calibration} layer={layer}
-    round={round} tick={tick} selectedPlayerId={selectedPlayerId} onSelect={togglePlayer} states={displayedStates} marks={tacticalMarks(activeTactics, calibration, layer)}
+  </SceneBoundary> : calibration && layer ? <ReplayCanvas metadata={metadata} calibration={calibration} layer={layer} background={background}
+    round={round} tick={tick} selectedPlayerId={selectedPlayerId} onSelect={togglePlayer} states={displayedStates} tactics={activeTactics}
     evidence={evidence} binding={binding} snapshots={snapshots} bomb={bomb} visuals={visuals} showTactical={showTactical}
     label={t('replay-canvas-label', 'Top-down reconstruction of player positions for the selected round')}/> : <UnsupportedRadar/>}
     {mode === '2D' && timer}
@@ -343,7 +345,17 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
         {selectedPlayerId && <button type="button" className="button secondary" aria-pressed={floor === null}
           onClick={() => setFloor(null)}>{t('replay-3d-follow', 'Follow player')}</button>}
         {layers.map((item, index) => <button type="button" className="button secondary" key={item.id}
-          aria-pressed={item.id === layer.id} onClick={() => setFloor(item.id)}>{levelLabel(index)}</button>)}
+          aria-pressed={item === background.displayed?.layer} onClick={() => setFloor(item.id)}>{levelLabel(index)}</button>)}
+        {background.displayed && (background.loading || background.failed) && <>
+          <span className="data-note" role="status">
+            {levelLabel(layers.indexOf(layer))} · {background.failed
+              ? t('replay-map-load-error', 'Could not load the map image.')
+              : t('loading', { ns: 'translation', defaultValue: 'Loading…' })}
+          </span>
+          {background.failed && <button type="button" className="button secondary" onClick={background.retry}>
+            {t('retry', 'Try again')}
+          </button>}
+        </>}
       </div>}
       <div className={full2d ? 'replay-viewer-layout rb-court' : mode === '2D' && !calibration ? 'rb-events-only' : 'replay-viewer-layout'}>
         {map}
@@ -380,8 +392,8 @@ function ReplayRoundView({ metadata, calibration, round, focusTick, selectedPlay
       </div>}
     {full2d && layers.length > 1 && <section className="rb-layers">
       <h2>{t('replay-levels', 'Map levels')}</h2>
-      <p>{t('replay-map-level-note', 'Only players with a known height on this level are shown.')}</p>
-      <div>{layers.map((item, index) => <button key={item.id} type="button" aria-pressed={item.id === layer.id}
+      <p>{t('replay-map-level-note', 'Players from all levels stay visible when you switch levels.')}</p>
+      <div>{layers.map((item, index) => <button key={item.id} type="button" aria-pressed={item === background.displayed?.layer}
         onClick={() => switchLevel(item.id)}>{levelLabel(index)}
         <img loading="lazy" alt="" src={item.imageUrl} width="380" height="380" />
       </button>)}</div>

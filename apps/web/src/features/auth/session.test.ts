@@ -37,7 +37,7 @@ function browser(canRefresh = true) {
 
 function api() {
   return { login: vi.fn(async () => tokens), register: vi.fn(async () => tokens), refresh: vi.fn(async () => tokens),
-    logout: vi.fn(async () => undefined), me: vi.fn(async () => user),
+    savePassword: vi.fn(async () => undefined), logout: vi.fn(async () => undefined), me: vi.fn(async () => user),
     changeLogin: vi.fn<(input: AuthLoginChange, token: string) => Promise<AuthTokensDto>>(async () => tokens),
     steamFinish: vi.fn<(input: AuthSteamFinish) => Promise<AuthTokensDto>>(async () => tokens) };
 }
@@ -89,6 +89,27 @@ describe('Auth session on a shared browser origin', () => {
     expect(a.getSnapshot()).toMatchObject({ state: 'AUTHENTICATED', user });
     expect(service.register).toHaveBeenCalledTimes(2);
     expect(service.login).not.toHaveBeenCalled();
+  });
+
+  it('keeps the session after rejection and clears both tabs after a successful password update', async () => {
+    const makeTab = browser();
+    const service = api();
+    const a = new AuthSession(true, service, makeTab());
+    const b = new AuthSession(true, service, makeTab());
+    const stop = b.connect();
+    await Promise.all([a.restore(), b.restore()]);
+    const input = { currentPassword: 'fixture', newPassword: 'synthetic', confirmation: 'synthetic' };
+    service.savePassword.mockRejectedValueOnce(new ApiClientError('INVALID_CREDENTIALS', 401));
+    await expect(a.savePassword(input)).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect(a.getSnapshot().user).toEqual(user);
+    await a.savePassword(input);
+    expect(service.savePassword).toHaveBeenCalledWith(input, tokens.accessToken);
+    for (const tab of [a, b]) expect(tab.getSnapshot()).toMatchObject({ state: 'GUEST', user: null });
+    const recovery = { state: 'a'.repeat(43), newPassword: 'synthetic', confirmation: 'synthetic' };
+    await a.savePassword(recovery);
+    expect(service.savePassword).toHaveBeenLastCalledWith(recovery, undefined);
+    expect(service.login).not.toHaveBeenCalled();
+    stop();
   });
 
   it('coalesces parallel readers on expiry and serializes refresh requests across tabs', async () => {

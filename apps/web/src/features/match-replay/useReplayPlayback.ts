@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { clampReplayTick, initialReplayTick, resumeReplayTick, type ReplayRange } from './playback.js';
+import { advanceReplayTick, clampReplayTick, initialReplayTick, resumeReplayTick, type ReplayRange } from './playback.js';
 
 const interactive = 'input, select, textarea, button, a, summary, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
 const seekSeconds = 5;
@@ -21,9 +21,8 @@ export function useReplayPlayback({ startTick, endTick, tickRate }: ReplayRange 
     let previous = performance.now();
     let cursor = tickRef.current;
     const advance = (now: number) => {
-      const elapsed = Math.min(250, now - previous);
-      previous = now;
-      cursor = Math.min(endTick, cursor + elapsed / 1000 * tickRate * speed);
+      cursor = advanceReplayTick(cursor, now - previous, tickRate, speed, endTick);
+      previous = Math.max(previous, now);
       setTick(cursor);
       if (cursor >= endTick) setPlaying(false);
       else frame = requestAnimationFrame(advance);
