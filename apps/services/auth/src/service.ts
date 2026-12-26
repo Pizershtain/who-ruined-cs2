@@ -1,5 +1,7 @@
 import { hash, verify } from '@node-rs/argon2';
-import { authUsernameSchema, type AuthPlayerLink, type AuthPlayerLinkInput, type AuthRegistrationInput, type AuthSteamFinish, type AuthLoginChange, type AuthTokensDto, type AuthUserDto } from '@who-ruined/contracts';
+import { replaceLocalPassword } from './local-users.js';
+import { authPasswordChangeSchema, authPasswordResetSchema, type AuthPasswordChange, type AuthPasswordReset } from '@who-ruined/contracts';
+import { authNewPasswordSchema, authUsernameSchema, type AuthPlayerLink, type AuthPlayerLinkInput, type AuthRegistrationInput, type AuthSteamFinish, type AuthLoginChange, type AuthTokensDto, type AuthUserDto } from '@who-ruined/contracts';
 import { Prisma, type PrismaClient } from '../generated/client/index.js';
 import { FaceitAccounts } from './faceit-accounts.js';
 import { AuthFault } from './fault.js';
@@ -125,15 +127,14 @@ export class AuthService {
     input: Pick<AuthRegistrationInput, 'username' | 'password'>, ip: string,
     save: (username: string, passwordHash: string) => Promise<Issued>,
   ) {
+    if (!authNewPasswordSchema.safeParse(input.password).success) throw new AuthFault('INVALID_REQUEST');
     const source = await countAttempt(this.db, 'register:ip:' + ip);
     if (source.attempts > Math.min(registrationsPerIpPerMinute, this.config.perIp)) {
       throw new AuthFault('RATE_LIMITED', source.retryAfter);
     }
-    if (this.argon.inUse >= this.config.argonSlots) throw new AuthFault('RATE_LIMITED', 1);
-    this.argon.inUse++;
     try {
       const username = authUsernameSchema.parse(input.username);
-      const passwordHash = await hash(input.password, this.config.passwordCost);
+      const passwordHash = await this.hashPassword(input.password);
       return await save(username, passwordHash);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
@@ -141,9 +142,33 @@ export class AuthService {
         throw new AuthFault('USERNAME_TAKEN');
       }
       throw error;
+    }
+  }
+
+  private async hashPassword(password: string) {
+    if (this.argon.inUse >= this.config.argonSlots) throw new AuthFault('RATE_LIMITED', 1);
+    this.argon.inUse++;
+    try {
+      return await hash(password, this.config.passwordCost);
     } finally {
       this.argon.inUse--;
     }
+  }
+
+  async changePassword(accessToken: string, input: AuthPasswordChange, ip: string) {
+    if (!authPasswordChangeSchema.safeParse(input).success) throw new AuthFault('INVALID_REQUEST');
+    const session = await this.activeSession(accessToken);
+    if (!session.user.password) throw new AuthFault('INVALID_CREDENTIALS');
+    const credential = await this.verifyPassword(session.user.password.username, input.currentPassword, ip);
+    const hash = await this.hashPassword(input.newPassword);
+    await this.db.$transaction(async tx => {
+      const current = await this.activeSession(accessToken, tx);
+      const password = await tx.authPassword.findUnique({ where: { userId: current.userId } });
+      if (current.userId !== credential.userId || password?.passwordHash !== credential.passwordHash) {
+        throw new AuthFault('INVALID_CREDENTIALS');
+      }
+      await replaceLocalPassword(tx, current.userId, hash, this.now());
+    });
   }
 
   async changeLogin(accessToken: string, input: AuthLoginChange, ip: string, refreshToken: string | null): Promise<Issued> {
@@ -195,6 +220,7 @@ export class AuthService {
   }
 
   private async replaceSessions(tx: Prisma.TransactionClient, user: User, steamVerifiedAt: Date | null = null) {
+    await tx.authSteamFlow.deleteMany({ where: { recovery: true, userId: user.id } });
     await tx.authSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: this.now() } });
     return this.startSession(tx, user, steamVerifiedAt);
   }
@@ -205,7 +231,15 @@ export class AuthService {
     }
   }
 
-  async startSteam(ip: string, accessToken?: string, replacementPassword?: string) {
+  startPasswordRecovery(ip: string) {
+    return this.beginSteam(ip, true);
+  }
+
+  startSteam(ip: string, accessToken?: string, replacementPassword?: string) {
+    return this.beginSteam(ip, false, accessToken, replacementPassword);
+  }
+
+  private async beginSteam(ip: string, recovery: boolean, accessToken?: string, replacementPassword?: string) {
     const limit = await countAttempt(this.db, 'steam:ip:' + ip);
     if (limit.attempts > this.config.perIp) throw new AuthFault('RATE_LIMITED', limit.retryAfter);
     const session = accessToken ? await this.activeSession(accessToken) : null;
@@ -223,7 +257,7 @@ export class AuthService {
     const proof = newRefreshToken();
     await this.db.authSteamFlow.create({ data: {
       digest: secretDigest(state), proofDigest: secretDigest(proof), origin: this.config.origin.origin,
-      userId: session?.userId ?? null, sessionId: session?.id ?? null, replacesId, expiresAt: later(this.now(), steamFlowLifetime),
+      recovery, userId: session?.userId ?? null, sessionId: session?.id ?? null, replacesId, expiresAt: later(this.now(), steamFlowLifetime),
     } });
     return { key: state + '.' + proof, url: steamSignIn(this.config.origin, state) };
   }
@@ -243,10 +277,11 @@ export class AuthService {
       if ((await this.db.authSteamFlow.deleteMany({ where })).count !== 1) throw new AuthFault('STEAM_FLOW_INVALID');
       return { result: 'cancelled' } as const;
     }
-    const rows = await this.db.authSteamFlow.updateManyAndReturn({ where, data: { claimedAt: now }, select: { expiresAt: true } });
+    const rows = await this.db.authSteamFlow.updateManyAndReturn({ where, data: { claimedAt: now }, select: { expiresAt: true, recovery: true } });
     const flow = rows[0];
     if (!flow) throw new AuthFault('STEAM_FLOW_INVALID');
     const steamId = await verifySteamAssertion(params, this.config.origin, key.state, now, flow.expiresAt, this.providerFetch);
+    if (flow.recovery) return this.authorizeRecovery(key, steamId, now);
     const profile = await steamProfile(steamId, this.config.steamWebApiKey, this.providerFetch);
     const verified = await this.db.authSteamFlow.updateMany({
       where: { ...this.steamFlowWhere(key), claimedAt: now }, data: { steamId, ...profile },
@@ -255,10 +290,62 @@ export class AuthService {
     return { result: 'ready', state: key.state } as const;
   }
 
+  private async recoveryAccount(tx: Prisma.TransactionClient, userId: string, steamId: string) {
+    // All link changes and password writes serialize on the same account before the final check.
+    await tx.$queryRaw`SELECT id FROM "AuthUser" WHERE id = ${userId}::uuid FOR UPDATE`;
+    const user = await tx.authUser.findFirst({
+      where: {
+        id: userId, status: 'ACTIVE',
+        identities: { some: { provider: steamProvider, providerUserId: steamId } },
+        playerLink: { is: { source: 'STEAM', verificationStatus: 'VERIFIED', steamId } },
+      },
+      select: userInclude,
+    });
+    return user;
+  }
+
+  private async authorizeRecovery(key: ReturnType<typeof readSteamFlowKey>, steamId: string, claimedAt: Date) {
+    return this.db.$transaction(async tx => {
+      const owner = await tx.authExternalIdentity.findUnique({ where: steamIdentity(steamId) });
+      const account = owner && await this.recoveryAccount(tx, owner.userId, steamId);
+      const where = { ...this.steamFlowWhere(key), recovery: true, claimedAt, userId: null };
+      if (!owner || !account?.password) {
+        await tx.authSteamFlow.deleteMany({ where });
+        return { result: account ? 'first-password' : 'no-recovery' } as const;
+      }
+      const grant = await tx.authSteamFlow.updateMany({ where, data: { userId: owner.userId, steamId } });
+      if (grant.count !== 1) throw new AuthFault('STEAM_FLOW_INVALID');
+      return { result: 'recovery', state: key.state } as const;
+    });
+  }
+
+  async resetPassword(browserKey: string, input: AuthPasswordReset, ip: string) {
+    if (!authPasswordResetSchema.safeParse(input).success) throw new AuthFault('INVALID_REQUEST');
+    const key = readSteamFlowKey(browserKey);
+    if (key.state !== input.state) throw new AuthFault('STEAM_FLOW_INVALID');
+    const limit = await countAttempt(this.db, 'reset:ip:' + ip);
+    if (limit.attempts > this.config.perIp) throw new AuthFault('RATE_LIMITED', limit.retryAfter);
+    const grant = await this.db.authSteamFlow.findUnique({
+      where: { ...this.steamFlowWhere(key), recovery: true, claimedAt: { not: null } },
+    });
+    if (!grant?.userId || !grant.steamId) throw new AuthFault('STEAM_FLOW_INVALID');
+    const { userId, steamId } = grant;
+    const hash = await this.hashPassword(input.newPassword);
+    await this.db.$transaction(async tx => {
+      const account = await this.recoveryAccount(tx, userId, steamId);
+      if (!account?.password) throw new AuthFault('STEAM_FLOW_INVALID');
+      const consumed = await tx.authSteamFlow.deleteMany({
+        where: { ...this.steamFlowWhere(key), recovery: true, userId, steamId, claimedAt: grant.claimedAt },
+      });
+      if (consumed.count !== 1) throw new AuthFault('STEAM_FLOW_INVALID');
+      await replaceLocalPassword(tx, userId, hash, this.now());
+    });
+  }
+
   async finishSteam(browserKey: string, input: AuthSteamFinish, refreshToken: string | null): Promise<Issued> {
     const key = readSteamFlowKey(browserKey);
     if (key.state !== input.state) throw new AuthFault('STEAM_FLOW_INVALID');
-    const where = this.steamFlowWhere(key);
+    const where = { ...this.steamFlowWhere(key), recovery: false };
     return this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT digest FROM "AuthSteamFlow" WHERE digest = ${where.digest} FOR UPDATE`;
       const flow = await tx.authSteamFlow.findUnique({ where: { ...where, expiresAt: { gt: this.now() } } });

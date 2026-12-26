@@ -48,6 +48,12 @@ try {
     next();
   });
   app.useGlobalFilters(new AuthExceptions());
+  // Three 1,024-byte values can expand to six bytes per byte with JSON escapes.
+  app.useBodyParser('json', {
+    type: request => /^\/api\/v1\/auth\/password\/(?:change|reset)\/?$/u.test(request.url ?? '')
+      && /^application\/json(?:;|$)/iu.test(request.headers['content-type'] ?? ''),
+    limit: 20 * 1024, strict: true, inflate: false,
+  });
   app.useBodyParser('json', { limit: 4096, strict: true, inflate: false });
   app.enableShutdownHooks();
   const server = await app.listen(runtime.port, runtime.bindHost);

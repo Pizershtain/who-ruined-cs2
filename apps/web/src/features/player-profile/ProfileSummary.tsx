@@ -5,12 +5,12 @@ import { useFamilyLabels } from '../../entities/match/family-labels.js';
 import { specializationAxis, useRadarLabels } from '../../entities/match/radar.js';
 import type { PlayerProfile } from './api.js';
 import { axes, type Row } from './analytics/model.js';
-import { GroupedMetric, Metric, ProfileScope } from './metrics.js';
+import { GroupedMetric, Metric, ProfileScope, useRoundCount } from './metrics.js';
 import { ProfileStylePanel } from './ProfileStylePanel.js';
 import { ProfileRadar } from './ProfileRadar.js';
 import { ProfileTrends } from './ProfileTrends.js';
 import { ProfileSection } from './ProfileSection.js';
-import { SideTabs, type ProfileSide } from './ProfileTabs.js';
+import { SideTabs, useSharedSide, type ProfileSide } from './ProfileTabs.js';
 import { SideStatistics } from './SideStatistics.js';
 
 export function ProfileSummary({
@@ -24,11 +24,12 @@ export function ProfileSummary({
 }) {
   const { t, i18n } = useTranslation('player');
   const { t: tm } = useTranslation('match');
-  const [side, setSide] = useState<ProfileSide>('all');
+  const [side, setSide] = useState<ProfileSide>(useSharedSide());
   const families = useFamilyLabels();
   const names = useRadarLabels();
   const { measurements: m, results, awards, ratings } = profile;
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
+  const roundCount = useRoundCount();
   const scope = <ProfileScope matches={profile.matchCount} rounds={m.verifiedRounds.value} />;
   const chart = axes.map((id) => {
     const axis = profile.radar.axes[id];
@@ -43,7 +44,7 @@ export function ProfileSummary({
   const stat = (label: string, key: keyof typeof m) => <Metric label={label} value={m[key].value} datum={m[key]} />;
   return (
     <>
-      <ProfileSection title={t('profile-statistics', 'Player statistics')} subtitle={scope} nickname={nickname}>
+      <ProfileSection id="profile-stats" shareParams={{ side }} title={t('profile-statistics', 'Player statistics')} subtitle={scope} nickname={nickname}>
         <SideTabs side={side} onChange={setSide} />
         {side === 'all' ? (
           <dl className="ac-stats">
@@ -60,10 +61,11 @@ export function ProfileSummary({
               hint={
                 m.adr.numerator !== null &&
                 m.adr.denominator !== null &&
-                t('profile-damage-rounds', '{{damage}} damage / {{rounds}} rounds', {
-                  damage: format.format(m.adr.numerator),
-                  rounds: format.format(m.adr.denominator),
-                })
+                <>
+                  <bdi>{tm('replay-3d-hp', '{{value}} HP', { value: format.format(m.adr.numerator) })}</bdi>
+                  {' / '}
+                  <bdi>{roundCount(m.adr.denominator)}</bdi>
+                </>
               }
             />
             <Metric
@@ -86,7 +88,7 @@ export function ProfileSummary({
         )}
       </ProfileSection>
       <ProfileTrends matches={matches} />
-      <ProfileSection
+      <ProfileSection id="profile-results"
         title={t('profile-results-awards', 'Results and awards')}
         subtitle={scope}
         nickname={nickname}
@@ -140,7 +142,7 @@ export function ProfileSummary({
           </div>
         </div>
       </ProfileSection>
-      <ProfileSection
+      <ProfileSection id="profile-performance"
         title={t('profile-metrics', 'Performance metrics')}
         subtitle={t('profile-totals', 'Totals across all matches')}
         nickname={nickname}
@@ -192,7 +194,7 @@ export function ProfileSummary({
           </div>
         </div>
       </ProfileSection>
-      <ProfileSection
+      <ProfileSection id="profile-rating"
         title={t('profile-h3-breakdown', 'How the H3 rating was formed')}
         subtitle={t('profile-contributions', 'Average contribution of each event group')}
         nickname={nickname}
@@ -229,7 +231,7 @@ export function ProfileSummary({
         ))}
       </ProfileSection>
       {profile.style && <ProfileStylePanel style={profile.style} />}
-      <ProfileSection
+      <ProfileSection id="profile-style"
         title={t('profile-playing-style', 'Playing profile')}
         subtitle={t('profile-radar-explanation', 'Contribution per round')}
         nickname={nickname}

@@ -2,6 +2,13 @@ import type { ReactNode } from 'react';
 import type { PlayerMeasurement, ProfileAggregate } from '@who-ruined/contracts';
 import { useTranslation } from 'react-i18next';
 
+export function useRoundCount() {
+  const { t } = useTranslation('match');
+  return (count: number) => t('round-count', '{{count}} rounds', {
+    count, defaultValue_one: '{{count}} round', defaultValue_other: '{{count}} rounds',
+  });
+}
+
 export function measurementValue(measurement: PlayerMeasurement, scale = 1): number | null {
   if (measurement.numerator === null) return null;
   if (measurement.denominator === null) return measurement.numerator;
@@ -33,13 +40,11 @@ export function Metric({
   });
   const count = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 3 });
   const observed = datum?.observedRounds ?? null;
+  const roundCount = useRoundCount();
   const coverage =
     datum?.status === 'PARTIAL' &&
-    (observed !== null && datum.expectedRounds > 0
-      ? t('profile-round-coverage', '{{observed}}/{{expected}} rounds', {
-          observed: count.format(observed),
-          expected: count.format(datum.expectedRounds),
-        })
+    (observed !== null
+      ? roundCount(observed)
       : 'observedMatches' in datum && datum.applicableMatches > 0
         ? t('profile-match-coverage', '{{observed}}/{{expected}} matches', {
             observed: count.format(datum.observedMatches),
@@ -71,7 +76,9 @@ export function Metric({
       {hint && <dd className="ac-note">{hint}</dd>}
       {coverage && (
         <dd className="ac-note">
-          {coverage}
+          {hint && observed !== null && observed === datum.denominator
+            ? t('partial', { ns: 'match', defaultValue: 'Partial data' })
+            : coverage}
           {!hint && datum.denominator !== null && (
             <>
               {' '}
@@ -91,9 +98,8 @@ export function GroupedMetric({ label, data }: { label: ReactNode; data: readonl
   const { t, i18n } = useTranslation('player');
   const fmt = new Intl.NumberFormat(i18n.resolvedLanguage);
   const partial = data.some((d) => d.status === 'PARTIAL');
-  const scope = data.map((d) =>
-    d.observedRounds === null ? '—' : fmt.format(d.observedRounds) + '/' + fmt.format(d.expectedRounds),
-  );
+  const roundCount = useRoundCount();
+  const scope = data.map((d) => d.observedRounds === null ? '—' : roundCount(d.observedRounds));
   return (
     <div>
       <dt>{label}</dt>
@@ -104,7 +110,7 @@ export function GroupedMetric({ label, data }: { label: ReactNode; data: readonl
         <dd className="ac-note">
           {t('partial', { ns: 'match', defaultValue: 'Partial data' })}
           {' · '}
-          <bdi dir="ltr">{new Set(scope).size === 1 ? scope[0] : scope.join(' · ')}</bdi>
+          <bdi>{new Set(scope).size === 1 ? scope[0] : scope.join(' · ')}</bdi>
         </dd>
       )}
     </div>

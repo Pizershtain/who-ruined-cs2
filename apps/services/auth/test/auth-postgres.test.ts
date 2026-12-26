@@ -73,7 +73,7 @@ describe.skipIf(!target)('Auth transactions on PostgreSQL', () => {
     db = new PrismaClient({ datasourceUrl: url.href });
     second = new PrismaClient({ datasourceUrl: url.href });
     await db.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
-    for (const migration of ['20261127220000_auth_initial', '20261128123000_auth_player_link', '20261201120000_auth_steam_openid', '20261221120000_auth_steam_account', '20261221220000_auth_faceit']) {
+    for (const migration of ['20261127220000_auth_initial', '20261128123000_auth_player_link', '20261201120000_auth_steam_openid', '20261221120000_auth_steam_account', '20261221220000_auth_faceit', '20261225000000_auth_password_recovery']) {
       const sql = await readFile(new URL(`../prisma/migrations/${migration}/migration.sql`, import.meta.url), 'utf8');
       for (const part of sql.split(';').map(value => value.trim()).filter(Boolean)) await db.$executeRawUnsafe(part);
     }
@@ -90,6 +90,124 @@ describe.skipIf(!target)('Auth transactions on PostgreSQL', () => {
       finally { await db.$disconnect(); }
     }
   }, 20_000);
+
+  const ip = '192.0.2.77';
+  const next = { newPassword: 'new-pass', confirmation: 'new-pass' };
+  const change = { currentPassword: fixturePassword, ...next };
+  const invalidFlow = { code: 'STEAM_FLOW_INVALID' };
+  async function linked(name: string, steamId: string) {
+    await create(name);
+    const initial = await login(name);
+    return finish(await verified(steamId, initial.body.accessToken), false, initial.refreshToken);
+  }
+  async function recovery(steamId: string, result = 'recovery') {
+    const flow = await auth.startPasswordRecovery(ip);
+    const query = assertion(flow, steamId).toString();
+    const outcome = await auth.acceptSteamCallback(query, flow.key);
+    expect(outcome.result).toBe(result);
+    return { ...flow, query, input: { ...next, state: flow.key.split('.')[0]! } };
+  }
+  async function revoked(session: Awaited<ReturnType<typeof login>>) {
+    await expect(other.me(session.body.accessToken)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(other.refresh(session.refreshToken)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+  }
+
+  it('checks the current password and serializes changes across sessions, preserving user and link', async () => {
+    const name = 'pwd-change';
+    const a = await linked(name, '76561197960265901');
+    const b = await login(name);
+    const link = await db.authPlayerLink.findUnique({ where: { userId: a.body.user.id } });
+    const grant = await recovery('76561197960265901');
+    await expect(auth.changePassword(a.body.accessToken, { ...change, currentPassword: 'wrong' }, ip))
+      .rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    await expect(auth.changePassword(a.body.accessToken, { ...change, confirmation: 'mismatch' }, ip))
+      .rejects.toMatchObject({ code: 'INVALID_REQUEST' });
+    expect(await auth.me(a.body.accessToken)).toEqual(a.body.user);
+    const results = await Promise.allSettled([auth.changePassword(a.body.accessToken, change, ip),
+      other.changePassword(b.body.accessToken, change, ip)]);
+    expect(results.filter(x => x.status === 'fulfilled')).toHaveLength(1);
+    await revoked(a);
+    await revoked(b);
+    await expect(auth.resetPassword(grant.key, grant.input, ip)).rejects.toMatchObject(invalidFlow);
+    await expect(login(name)).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect((await login(name, next.newPassword)).body.user).toEqual(a.body.user);
+    expect(await db.authPlayerLink.findUnique({ where: { userId: a.body.user.id } })).toEqual(link);
+  });
+
+  it('requires a new browser-bound recovery proof and consumes exactly one grant across connections', async () => {
+    const name = 'pwd-recovery';
+    const id = '76561197960265902';
+    const a = await linked(name, id);
+    const b = await login(name);
+    const regular = await verified(id);
+    await expect(auth.resetPassword(regular.key, { ...next, state: regular.key.split('.')[0]! }, ip)).rejects.toMatchObject(invalidFlow);
+    const pending = await auth.startPasswordRecovery(ip);
+    await expect(auth.resetPassword(pending.key, { ...next, state: pending.key.split('.')[0]! }, ip)).rejects.toMatchObject(invalidFlow);
+    const grant = await recovery(id);
+    const sibling = await recovery(id);
+    await expect(auth.acceptSteamCallback(grant.query, grant.key)).rejects.toMatchObject(invalidFlow);
+    await expect(finish(grant)).rejects.toMatchObject(invalidFlow);
+    await expect(signup(grant)).rejects.toMatchObject(invalidFlow);
+    await expect(auth.resetPassword(grant.input.state + '.' + newRefreshToken(), grant.input, ip)).rejects.toMatchObject(invalidFlow);
+    await expect(auth.resetPassword(grant.key, sibling.input, ip)).rejects.toMatchObject(invalidFlow);
+    const results = await Promise.allSettled([auth, other].map(service => service.resetPassword(grant.key, grant.input, ip)));
+    expect(results.filter(x => x.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find(x => x.status === 'rejected')?.reason).toMatchObject(invalidFlow);
+    await expect(auth.resetPassword(grant.key, grant.input, ip)).rejects.toMatchObject(invalidFlow);
+    await expect(auth.resetPassword(sibling.key, sibling.input, ip)).rejects.toMatchObject(invalidFlow);
+    await revoked(a);
+    await revoked(b);
+    await expect(login(name)).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect((await login(name, next.newPassword)).body.user).toEqual(a.body.user);
+  });
+
+  it('denies manual, unknown and passwordless identities without creating an account', async () => {
+    const manual = '76561197960265903';
+    const steamOnly = '76561197960265904';
+    await auth.register({ username: 'pwd-manual', password: fixturePassword, steamId: manual }, ip);
+    await signup(await verified(steamOnly));
+    const users = await db.authUser.count();
+    for (const id of [manual, steamOnly, '76561197960265905']) {
+      const flow = await recovery(id, id === steamOnly ? 'first-password' : 'no-recovery');
+      await expect(auth.resetPassword(flow.key, flow.input, ip)).rejects.toMatchObject(invalidFlow);
+    }
+    expect(await db.authUser.count()).toBe(users);
+    await login('pwd-manual');
+  });
+
+  it.each(['unlink', 'replace', 'expire', 'lost-link'])('rejects grants after %s', async mode => {
+    const name = 'pwd-' + mode;
+    const id = '7656119796026591' + ['unlink', 'replace', 'expire', 'lost-link'].indexOf(mode);
+    const a = await linked(name, id);
+    const grant = await recovery(id);
+    if (mode === 'expire') {
+      await db.authSteamFlow.update({ where: { digest: secretDigest(grant.input.state) }, data: { expiresAt: new Date(0) } });
+    } else if (mode === 'unlink') {
+      await auth.changeLogin(a.body.accessToken, { steamId: id, password: fixturePassword }, ip, a.refreshToken);
+    } else if (mode === 'replace') {
+      await finish(await verified('76561197960265920', a.body.accessToken, auth, fixturePassword), false, a.refreshToken);
+    } else {
+      await db.authPlayerLink.delete({ where: { userId: a.body.user.id } });
+    }
+    await expect(other.resetPassword(grant.key, grant.input, ip)).rejects.toMatchObject(invalidFlow);
+    expect((await login(name)).body.user.id).toBe(a.body.user.id);
+  });
+
+  it('rolls back both password and grant if revocation fails', async () => {
+    const id = '76561197960265906';
+    const a = await linked('pwd-rollback', id);
+    const grant = await recovery(id);
+    await db.$executeRawUnsafe('ALTER TABLE "AuthSession" ADD CONSTRAINT test_revoke CHECK ("revokedAt" IS NULL) NOT VALID');
+    try {
+      await expect(auth.resetPassword(grant.key, grant.input, ip)).rejects.toThrow();
+      expect(await auth.me(a.body.accessToken)).toEqual(a.body.user);
+      await login('pwd-rollback');
+    } finally {
+      await db.$executeRawUnsafe('ALTER TABLE "AuthSession" DROP CONSTRAINT test_revoke');
+    }
+    await other.resetPassword(grant.key, grant.input, ip);
+    await revoked(a);
+  });
 
   function faceitFixture() {
     const source = { playerId: randomUUID(), steamId: '76561197960265897', elo: 2001, offline: false, calls: 0 };

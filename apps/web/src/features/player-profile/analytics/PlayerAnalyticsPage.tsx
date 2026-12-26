@@ -9,6 +9,7 @@ import { ErrorState, Skeleton } from '../../../shared/ui/index.js';
 import { usePlayerProfile, useProfileHistory, uniqueProfileMatches } from '../queries.js';
 import { playerProfilePath } from '../../../entities/match/player.js';
 import { ProfilePublicLink } from '../ProfileSection.js';
+import { useProfileSection } from '../ProfileTabs.js';
 import { Dashboard } from './Dashboard.js';
 import { AnalyticsSkeleton } from './AnalyticsSkeleton.js';
 import { useAnalyticsText } from './locale.js';
@@ -80,7 +81,7 @@ function LinkedHistory({ account }: { account: string }) {
     );
   return <History key={link.data.steamId} steamId={link.data.steamId} />;
 }
-function History({ steamId }: { steamId: string }) {
+export function History({ steamId }: { steamId: string }) {
   const { label, number } = useAnalyticsText();
   const { t } = useTranslation('player');
   const summary = usePlayerProfile(steamId);
@@ -89,6 +90,7 @@ function History({ steamId }: { steamId: string }) {
   useEffect(() => {
     if (hasNextPage && !isFetching && !isError) void fetchNextPage({ cancelRefetch: false });
   }, [hasNextPage, isFetching, isError, fetchNextPage, query.data?.pages.length]);
+  useProfileSection(!!query.data && (!hasNextPage || isError));
   if (!query.data)
     return query.error ? (
       <ErrorState message={label('error')} busy={query.isFetching} retry={() => void query.refetch()} />

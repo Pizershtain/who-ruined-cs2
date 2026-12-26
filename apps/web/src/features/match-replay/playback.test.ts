@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { ReplayRoundArtifact } from '@who-ruined/contracts';
-import { clampReplayTick, countReplayEventsAtTick, elapsedReplaySeconds, eventFitsRound, eventReplayTick, initialReplayTick, latestReplayEvents, orderedReplayEvents, parseReplayTick, replayPath, resumeReplayTick, visibleReplayRange, type ReplayEvent } from './playback.js';
+import { advanceReplayTick, clampReplayTick, countReplayEventsAtTick, elapsedReplaySeconds, eventFitsRound, eventReplayTick, initialReplayTick, latestReplayEvents, orderedReplayEvents, parseReplayTick, replayPath, resumeReplayTick, visibleReplayRange, type ReplayEvent } from './playback.js';
 
 describe('replay pre-roll compatibility', () => {
+  it('never steps behind the first snapshot or back across a floor boundary on a speed change', () => {
+    expect(advanceReplayTick(0, -3.1, 64, 1, 500)).toBe(0);
+    expect(advanceReplayTick(128, -2.5, 64, 4, 500)).toBe(128);
+    expect(advanceReplayTick(128, 125, 64, 4, 500)).toBe(160);
+    expect(advanceReplayTick(128, 1000, 64, 1, 500)).toBe(144);
+    expect(advanceReplayTick(499, 125, 64, 1, 500)).toBe(500);
+  });
+
   it('starts five seconds before a focused tick and clamps to round bounds', () => {
     expect(initialReplayTick(1_000, 9_000, 64, 2_000)).toBe(1_680);
     expect(initialReplayTick(1_000, 9_000, 64, 1_100)).toBe(1_000);

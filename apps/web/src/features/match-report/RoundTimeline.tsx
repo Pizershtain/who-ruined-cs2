@@ -1,6 +1,6 @@
 import type { ReplayMetadata } from '@who-ruined/contracts';
 import { useReportSearch } from '../../entities/match/ScopePicker.js';
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MatchData } from '@who-ruined/contracts';
@@ -33,10 +33,21 @@ export function RoundTimeline({ match, player, metrics, pending, playerReport, r
   const title = reportTitle(match, i18n.resolvedLanguage, t('unknown-map', 'Unknown map'));
   const name = player.displayName || t('unnamed-player', 'Unnamed player');
   const heading = t('mr-progress', '{{name}}’s game', { name });
-  const byId = new Map(match.rounds.map(round => [round.id, round]));
-  const points = (metrics?.analytics?.splits?.timeline ?? []).flatMap(row => {
-    const round = byId.get(row.roundId);
-    return round ? [{ row, round }] : [];
+  const disconnects = useMemo(() => {
+    const ids = new Set<string>();
+    if (playerReport) {
+      for (const event of match.events) {
+        if (event.kind === 'PLAYER_DISCONNECT' && event.actorId === player.id) ids.add(event.roundId);
+      }
+    }
+    return ids;
+  }, [match.events, player.id, playerReport]);
+  const disconnectLabel = t('mr-player-disconnected', 'Player disconnected during this round');
+  // Splits only cover counted rounds. The player timeline also shows rounds without a snapshot.
+  const snapshots = new Map(metrics?.analytics?.splits?.timeline.map(row => [row.roundId, row]));
+  const points = match.rounds.flatMap(round => {
+    const row = snapshots.get(round.id);
+    return playerReport || row ? [{ row, round, disconnected: disconnects.has(round.id) }] : [];
   });
   const current = points.findIndex(item => item.round.id === picked);
   const index = current < 0 ? points.length - 1 : current;
@@ -97,7 +108,7 @@ export function RoundTimeline({ match, player, metrics, pending, playerReport, r
   }
 
   const totals = t('mr-accumulated', 'Since the start of the match');
-  const summary = point && [
+  const summary = point?.row && [
     ['K / D / A', format.kda(point.row), totals],
     ['ADR', format.value('adr', point.row.adr), t('mr-average-round', 'Average per round')],
     [t('he-damage', 'HE damage'), format.value('heDamage', point.row.heDamage), totals],
@@ -110,16 +121,20 @@ export function RoundTimeline({ match, player, metrics, pending, playerReport, r
         {select && <select className="mr-player-select" aria-label={t('select-player', 'Select player')} value={player.id} onChange={event => select(event.target.value)}>
           {match.players.map(item => <option key={item.id} value={item.id}>{item.displayName || t('unnamed-player', 'Unnamed player')}</option>)}
         </select>}
-        {point && !demoBuild && <ShareButton context={playerReport ? name : title.context} title={heading}
+        {point && !demoBuild && <ShareButton context={[title.name, t('round', { ns: 'player', defaultValue: 'Round {{round}}', round: point.round.ordinal }), score].join(' · ')} title={heading}
           image={mapCover(match.map)} url={pathname + '?' + params.toString() + '#' + section}/>}
       </div>
     </div>
     {point ? <>
       <div className="mr-panel mr-card">
         <div className="wr-timeline-heading">
-          <strong aria-live="polite">{t('replay-round-position', 'Round {{round}} of {{total}}', {
+          <strong aria-live="polite">{playerReport
+            ? t('round-label', 'Round {{round}}', { round: format.number(point.round.ordinal) })
+            : t('replay-round-position', 'Round {{round}} of {{total}}', {
             round: format.number(point.round.ordinal), total: format.number(match.rounds.length),
-          })}{(side === 'CT' || side === 'T') && <> · <bdi>{side}</bdi></>}{point.row.partial && <> · {t('partial', 'Partial data')}</>}</strong>
+          })}{(side === 'CT' || side === 'T') && <> · <bdi>{side}</bdi></>}
+            {point.disconnected && <> · {disconnectLabel}</>}
+            {point.row?.partial && <> · {t('partial', 'Partial data')}</>}</strong>
           <bdi className="mr-chip" dir="ltr">{score || '—'}</bdi>
         </div>
         <div className="wr-timeline-track" data-share-wrap="" ref={rail} role="group" aria-label={heading}
@@ -138,11 +153,16 @@ export function RoundTimeline({ match, player, metrics, pending, playerReport, r
           }}
           onPointerUp={() => { drag.current = null; }}
           onPointerCancel={() => { drag.current = null; }}>
-          {points.map(({ row, round }, i) => <button key={round.id} type="button" aria-pressed={i === index}
+          {points.map(({ row, round, disconnected }, i) => <button key={round.id} type="button" aria-pressed={i === index}
+            title={disconnected ? disconnectLabel : undefined}
             tabIndex={i === index ? 0 : -1} aria-label={t('round-label', 'Round {{round}}', { round: round.ordinal }) +
-              ' · ' + t('mr-kills', 'Kills') + ' ' + format.number(row.roundKills)}
+              ' · ' + t('mr-kills', 'Kills') + ' ' + format.number(row?.roundKills) + (disconnected ? ' · ' + disconnectLabel : '')}
             onKeyDown={event => move(event, i)} onClick={() => setPicked(round.id)}>
-            <span>{row.roundKills === null ? '—' : row.roundKills > 12 ? format.number(row.roundKills)
+            {disconnected && <svg className="wr-timeline-disconnect" aria-hidden="true" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M3 3l18 18M2 8a16 16 0 0 1 3-2M9 4.3A16 16 0 0 1 22 8M5 12a11 11 0 0 1 4-2.2M14 9.2a11 11 0 0 1 5 2.8M8.5 16a5 5 0 0 1 6-1M12 20h.01"/>
+            </svg>}
+            <span>{row?.roundKills == null ? '—' : row.roundKills > 12 ? format.number(row.roundKills)
               : Array.from({ length: row.roundKills }, (_, j) => <i key={j}/>)}</span>
             <b>{format.number(round.ordinal)}</b>
           </button>)}
@@ -155,11 +175,11 @@ export function RoundTimeline({ match, player, metrics, pending, playerReport, r
             onClick={() => setPicked(points[index + 1]?.round.id)}>→</button>
         </div>
       </div>
-      <div className="wr-timeline-summary">
-        {summary?.map(([label, value, caption]) => <article key={label} className="mr-card mr-panel">
+      {summary ? <div className="wr-timeline-summary">
+        {summary.map(([label, value, caption]) => <article key={label} className="mr-card mr-panel">
           <span>{label}</span><bdi dir="ltr">{value}</bdi><small>{caption}</small>
         </article>)}
-      </div>
+      </div> : pending ? <DetailsSkeleton/> : <p className="mr-note">{t('unavailable', { ns: 'translation', defaultValue: 'Not available yet' })}</p>}
       {replayRounds?.some(round => round.id === point.round.id) && !demoBuild && <Link className="mr-link" data-share-exclude=""
         to={replayPath(match.matchId, { roundId: point.round.id, tick: point.round.startTick, playerId: player.id })}>
         {t('replay-open-page', 'Open 2D replay')} ↗

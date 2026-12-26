@@ -1,5 +1,5 @@
 import { hash } from '@node-rs/argon2';
-import { authNewPasswordSchema, authUsernameSchema } from '@who-ruined/contracts';
+import { authNewPasswordMinLength, authNewPasswordSchema, authUsernameSchema } from '@who-ruined/contracts';
 import { Prisma, type PrismaClient } from '../generated/client/index.js';
 import type { passwordCost } from './runtime.js';
 
@@ -13,7 +13,7 @@ export function localDisplayName(value: string): string {
 
 function checkPassword(value: string): void {
   if (!authNewPasswordSchema.safeParse(value).success) {
-    throw new Error('A password must have at least 12 characters and at most 1024 UTF-8 bytes');
+    throw new Error(`A password must have at least ${authNewPasswordMinLength} characters and at most 1024 UTF-8 bytes`);
   }
 }
 
@@ -36,6 +36,13 @@ export async function createLocalUser(db: PrismaClient, name: string, label: str
   }
 }
 
+// Caller holds the AuthUser row lock. Invalidate every outstanding grant, including other browsers.
+export async function replaceLocalPassword(tx: Prisma.TransactionClient, userId: string, passwordHash: string, now: Date) {
+  await tx.authPassword.update({ where: { userId }, data: { passwordHash } });
+  await tx.authSteamFlow.deleteMany({ where: { recovery: true, userId } });
+  await tx.authSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
+}
+
 export async function maintainLocalUser(
   db: PrismaClient, name: string,
   action: { kind: 'rotate-password'; password: string; cost: Cost } | { kind: 'disable' | 'revoke-sessions' },
@@ -48,8 +55,8 @@ export async function maintainLocalUser(
     if (!row) return false;
     await tx.$queryRaw`SELECT id FROM "AuthUser" WHERE id = ${row.userId}::uuid FOR UPDATE`;
     if (action.kind === 'disable') await tx.authUser.update({ where: { id: row.userId }, data: { status: 'DISABLED' } });
-    if (passwordHash) await tx.authPassword.update({ where: { userId: row.userId }, data: { passwordHash } });
-    await tx.authSession.updateMany({ where: { userId: row.userId, revokedAt: null }, data: { revokedAt: new Date() } });
+    if (passwordHash) await replaceLocalPassword(tx, row.userId, passwordHash, new Date());
+    else await tx.authSession.updateMany({ where: { userId: row.userId, revokedAt: null }, data: { revokedAt: new Date() } });
     return true;
   });
 }
